@@ -1,0 +1,351 @@
+<div id="cambio-replay">
+  <style>
+    #cambio-replay { color:var(--foreground); display:grid; gap:calc(var(--font-size-base,14px)*.85); --cw:clamp(28px,4.9vw,45px); --cg:4px; }
+    #cambio-replay .cv-head { display:grid; gap:calc(var(--font-size-base,14px)*.55); }
+    #cambio-replay .cv-view { display:flex; flex-wrap:wrap; align-items:center; gap:5px; }
+    #cambio-replay .cv-view-label { margin-inline-end:5px; }
+    #cambio-replay .cv-view .form-check { margin-inline-start:auto; }
+    #cambio-replay .cv-layout { display:grid; grid-template-columns:minmax(0,2fr) minmax(216px,.86fr); gap:calc(var(--font-size-base,14px)*1.4); }
+    #cambio-replay .cv-table-and-hand { display:grid; gap:12px; min-width:0; }
+    #cambio-replay .cv-board { position:relative; isolation:isolate; display:grid; grid-template-columns:minmax(0,1fr) minmax(110px,1.11fr) minmax(0,1fr); grid-template-rows:auto minmax(124px,auto); grid-template-areas:". north ." "west piles east"; gap:10px 2px; min-width:0; align-items:center; justify-items:center; padding:10px 0 22px; }
+    #cambio-replay .cv-board::before { content:""; position:absolute; inset:9% 2%; background:color-mix(in srgb,var(--green,var(--viz-series-2)) 9%,var(--background)); border:1px solid color-mix(in srgb,var(--border) 85%,var(--green,var(--viz-series-2))); border-radius:35%; z-index:-1; }
+    #cambio-replay .cv-board::after { content:""; position:absolute; inset:13% 5%; border:1px solid color-mix(in srgb,var(--border) 74%,transparent); border-radius:33%; z-index:-1; pointer-events:none; }
+    #cambio-replay .cv-seat { display:grid; gap:4px; text-align:center; min-width:0; justify-items:center; width:100%; }
+    #cambio-replay .cv-seat-label { font-weight:500; white-space:nowrap; padding:2px 6px; border-radius:6px; }
+    #cambio-replay .cv-seat[data-active="true"] .cv-seat-label { background:var(--accent); color:var(--accent-foreground); }
+    #cambio-replay .cv-seat-meta { white-space:nowrap; color:var(--muted-foreground); }
+    #cambio-replay .cv-hand { display:grid; grid-template-columns:repeat(2,var(--cw)); gap:var(--cg); }
+    #cambio-replay .cv-card { position:relative; display:grid; place-items:center; isolation:isolate; width:var(--cw); aspect-ratio: .72; border:1px solid var(--border); border-radius:6px; background:var(--card); color:var(--card-foreground); font-weight:500; box-sizing:border-box; user-select:none; }
+    #cambio-replay .cv-card.cv-red { color:var(--red,var(--destructive)); }
+    #cambio-replay .cv-card.cv-back { background-color:var(--secondary); background-image:repeating-linear-gradient(135deg,transparent 0 3px,color-mix(in srgb,var(--secondary-foreground) 12%,transparent) 3px 4px); }
+    #cambio-replay .cv-card.cv-back::before { content:""; position:absolute; inset:4px; border:1px solid color-mix(in srgb,var(--secondary-foreground) 18%,transparent); border-radius:3px; pointer-events:none; }
+    #cambio-replay .cv-card.cv-empty { background:transparent; border-style:dashed; opacity:.48; }
+    #cambio-replay .cv-card.cv-xray { background:color-mix(in srgb,var(--viz-series-1) 12%,var(--card)); border-style:dashed; }
+    #cambio-replay .cv-own-hand { --cw:clamp(38px,6.8vw,56px); --cg:6px; }
+    #cambio-replay .cv-own-hand .cv-card[data-known="true"] { background:color-mix(in srgb,var(--accent) 35%,var(--card)); border-color:var(--viz-series-1); }
+    #cambio-replay .cv-own-hand .cv-card[data-known="true"] [data-card-face] { font-size:var(--font-size-xl,1.4em); }
+    #cambio-replay .cv-own-hand .cv-hand { grid-auto-rows:auto; }
+    #cambio-replay .cv-memory-label { color:var(--muted-foreground); text-align:center; }
+    #cambio-replay .cv-card[data-focus="true"] { border-color:var(--viz-series-1); }
+    #cambio-replay .cv-piles { grid-area:piles; display:grid; gap:6px; text-align:center; justify-items:center; min-width:0; }
+    #cambio-replay .cv-pile-row { display:flex; gap:8px; justify-content:center; }
+    #cambio-replay .cv-pile { display:grid; gap:4px; justify-items:center; }
+    #cambio-replay .cv-aside { display:grid; align-content:center; gap:calc(var(--font-size-base,14px)*.65); min-width:0; }
+    #cambio-replay .cv-chance { display:flex; gap:8px; align-items:baseline; flex-wrap:wrap; }
+    #cambio-replay .cv-value { font-size:var(--font-size-xl,1.5em); font-weight:500; }
+    #cambio-replay .cv-odds { display:grid; gap:5px; }
+    #cambio-replay .cv-odds-line { display:grid; grid-template-columns:3.4em 1fr 3.3em; align-items:center; gap:6px; }
+    #cambio-replay .cv-odds-line > :last-child { text-align:right; }
+    #cambio-replay .cv-odds-track { height:5px; overflow:hidden; background:var(--muted); }
+    #cambio-replay .cv-odds-fill { height:100%; background:var(--viz-series-1); width:0; transition:width .22s ease; }
+    #cambio-replay .cv-odds-line:not(.cv-current) .cv-odds-fill { opacity:.55; }
+    #cambio-replay .cv-timeline { display:grid; gap:6px; }
+    #cambio-replay .cv-actions { display:flex; gap:5px; flex-wrap:wrap; align-items:center; }
+    #cambio-replay .cv-actions .cv-step { margin-inline-start:auto; }
+    #cambio-replay .cv-range { display:grid; gap:2px; }
+    #cambio-replay .cv-range .form-range { width:100%; }
+    #cambio-replay .cv-event { min-block-size:2.65em; }
+    #cambio-replay .cv-hint { min-block-size:1.3em; }
+    @media (max-width:660px) {
+      #cambio-replay .cv-layout { grid-template-columns:1fr; gap:4px; }
+      #cambio-replay .cv-aside { grid-template-columns:minmax(0,.86fr) minmax(0,1fr); align-content:start; gap:6px 10px; }
+      #cambio-replay .cv-aside h3,#cambio-replay .cv-aside .cv-hint { grid-column:1/-1; }
+      #cambio-replay .cv-board { grid-template-rows:auto minmax(110px,auto); }
+    }
+    @media (max-width:380px) {
+      #cambio-replay .cv-view .form-check { margin-inline-start:0; }
+      #cambio-replay .cv-aside { grid-template-columns:1fr; }
+    }
+    @media (prefers-reduced-motion:reduce) {
+      #cambio-replay .cv-odds-fill { transition:none; }
+    }
+  </style>
+  <div class="cv-head">
+    <h1>Cambio at the table</h1>
+    <div class="cv-view" role="group" aria-label="Player perspective">
+      <span class="cv-view-label">Watch as</span>
+      <button type="button" class="btn" data-view="0" aria-pressed="true">Maya</button>
+      <button type="button" class="btn" data-view="1" aria-pressed="false">Theo</button>
+      <button type="button" class="btn" data-view="2" aria-pressed="false">Inez</button>
+      <button type="button" class="btn" data-view="3" aria-pressed="false">Jules</button>
+      <label class="form-check form-switch"><input class="form-check-input" data-xray type="checkbox"><span class="form-check-label">X-ray</span></label>
+    </div>
+  </div>
+  <div class="cv-layout">
+    <div class="cv-table-and-hand">
+    <div class="cv-board" aria-label="Cambio table">
+      <div class="cv-seat" data-position="north" style="grid-area:north"></div>
+      <div class="cv-seat" data-position="west" style="grid-area:west"></div>
+      <div class="cv-seat" data-position="east" style="grid-area:east"></div>
+      <div class="cv-piles">
+        <div class="cv-pile-row">
+          <div class="cv-pile"><div data-deck></div><span class="text-small" data-deck-count></span></div>
+          <div class="cv-pile"><div data-discard></div><span class="text-small">Discard</span></div>
+        </div>
+        <div data-pending></div>
+        <div class="text-small" data-caller></div>
+      </div>
+    </div>
+    <div class="cv-seat cv-own-hand" data-position="south" aria-label="Selected player’s own hand"></div>
+    </div>
+    <aside class="cv-aside" aria-label="Selected player's information and estimates">
+      <h3 data-mind>Maya’s view</h3>
+      <div>
+        <div class="cv-chance"><span class="cv-value tabular-nums" data-win></span><span>estimated game win</span></div>
+        <div class="text-small" data-estimate></div>
+        <div class="text-small text-muted" data-knowledge></div>
+        <div class="text-small text-muted" data-round-low></div>
+      </div>
+      <div class="cv-odds" data-odds aria-label="Selected player's estimated game odds for all seats"></div>
+      <div class="text-small text-muted cv-hint" data-clues></div>
+    </aside>
+  </div>
+  <div class="cv-timeline">
+    <div class="cv-actions">
+      <button type="button" class="btn btn-primary" data-play>Play</button>
+      <button type="button" class="btn" data-prev aria-label="Previous event">←</button>
+      <button type="button" class="btn" data-next aria-label="Next event">→</button>
+      <label class="form-label"><span class="sr-only">Playback speed</span><select class="form-select" data-speed><option value=".65">0.65×</option><option value="1" selected>1×</option><option value="2">2×</option><option value="4">4×</option></select></label>
+      <label class="form-label"><span class="sr-only">Jump to round</span><select class="form-select" data-round></select></label>
+      <output class="text-small tabular-nums cv-step" data-step></output>
+    </div>
+    <label class="cv-range"><span class="sr-only">Replay position</span><input class="form-range" data-timeline type="range" min="0" value="0"></label>
+    <div class="cv-event"><div data-event></div><div class="text-small text-muted" data-detail></div></div>
+    <div class="sr-only" aria-live="polite" data-announcement></div>
+  </div>
+  <script type="application/json" data-replay-json>__CAMBIO_DATA__</script>
+  <script>
+  (() => {
+    const root=document.getElementById('cambio-replay');
+    const find=k=>root.querySelector('[data-'+k+']');
+    const data=JSON.parse(find('replay-json').textContent);
+    const {frames,names,cards}=data;
+    const timeline=find('timeline'), playButton=find('play');
+    const reduceMotion=window.matchMedia('(prefers-reduced-motion: reduce)');
+    const oddsGrid=find('odds');
+    const saved=()=>window.openai?.widgetState?.privateContent;
+    const state={index:0,viewer:0,xray:false};
+    let timer=null;
+    const maps={north:2,west:1,east:3,south:0};
+    const capture=()=>({privateContent:{...state},modelContent:{round:frames[state.index].r,
+      turn:frames[state.index].t,player:names[state.viewer],xray:state.xray}});
+    const persist=()=>window.openai?.setWidgetState?.(capture())?.catch(()=>{});
+    const sync=value=>{
+      if(!value)return;
+      state.index=Number.isInteger(value.index)?Math.max(0,Math.min(frames.length-1,value.index)):0;
+      state.viewer=Number.isInteger(value.viewer)&&value.viewer>=0&&value.viewer<4?value.viewer:0;
+      state.xray=value.xray===true;
+      find('xray').checked=state.xray;
+    };
+    function card(id,actual,focused=false){
+      const mark=document.createElement('span');
+      mark.className='cv-card';
+      mark.setAttribute('role','img');
+      if(id===-1){mark.classList.add('cv-empty');mark.setAttribute('aria-label','Empty slot');return mark;}
+      const shown=id===null&&state.xray?actual:id;
+      if(shown===null||shown===undefined){
+        mark.classList.add('cv-back');mark.setAttribute('aria-label','Face-down card');
+      } else {
+        const name=cards[shown];
+        const face=document.createElement('span');
+        face.dataset.cardFace='';
+        face.textContent=name;
+        mark.append(face);
+        mark.setAttribute('aria-label',(id===null?'X-ray, ':'')+name);
+        if(/[♥♦]/u.test(name))mark.classList.add('cv-red');
+        if(id===null)mark.classList.add('cv-xray');
+      }
+      if(focused){mark.dataset.focus='true';mark.dataset.motion='true';}
+      return mark;
+    }
+    function message(f){
+      const a=f.a, who=names[a.player], target=names[a.target], visible=state.xray||state.viewer===a.player;
+      const label=id=>cards[id];
+      switch(f.e) {
+        case 'opening':return [names[f.starter]+' opens round '+f.r+'.','Each player privately checks the two closest cards. The discard pile is empty.'];
+        case 'draw':return [a.source==='discard'?who+' takes '+label(a.card)+' from the discard pile.':
+           who+(visible?' draws '+label(a.card)+'.':' draws from the face-down deck.'),a.source==='discard'?'The drawn card is public.':'The drawer sees the card privately.'];
+        case 'replace':return [who+' replaces card '+(a.slot+1)+'.',visible?'The outgoing card is '+label(a.outgoing)+'. '+who+' sees it before the table.':'The outgoing card is still private.'];
+        case 'discard':return [who+' discards '+label(a.card)+'.','This starts a new matching stack.'];
+        case 'own_peek':return [who+' peeks at their own card '+(a.slot+1)+'.',visible?'Card '+(a.slot+1)+' is '+label(a.card)+'.':'Only '+who+' sees the card.'];
+        case 'opponent_peek':return [who+' peeks at '+target+'’s card '+(a.slot+1)+'.',visible?'The peek reveals '+label(a.card)+'.':'Only '+who+' sees the face.'];
+        case 'blind_swap':return [who+' swaps cards with '+target+'.','Anyone who knew either card can track where it went.'];
+        case 'king_exchange':return [who+' keeps '+target+'’s card in a black-King exchange.','The exchanged cards keep their exact slots.'];
+        case 'match':return [who+' matches '+label(a.card)+(a.player===a.target?' from their own set.':' from '+target+'’s set.'),'That is card '+a.stack_count+' in '+names[a.owner]+'’s stack.'];
+        case 'stack_penalty':return [who+' gives '+target+' a face-down punishment card.',f.views[state.viewer][a.target]?.[a.slot]===a.card||state.xray?'Transferred card · '+label(a.card):'It goes into a new slot.'];
+        case 'deck_penalty':return [who+' draws a face-down punishment card.',state.xray?'X-ray · '+label(a.card):'The face stays hidden.'];
+        case 'wrong_grab':return [who+' reveals '+label(a.card)+' in a wrong grab.','The table learns that card’s exact position.'];
+        case 'forget_position':return [visible?who+' loses track of '+(a.slots.length===1?'a card’s slot.':'some card slots.'):'The table is between turns.',visible?'A forgotten position can still leave a clue.':''];
+        case 'call':return [who+' calls Cambio.','The other players each get one turn, then '+who+' goes last.'];
+        case 'call_canceled':return [who+'’s Cambio call is canceled.','The caller went out with zero cards.'];
+        case 'go_out':return [who+' runs out of cards.','Their round score is zero.'];
+        case 'reshuffle':return ['The draw pile is reshuffled.','The top discard stays face up.'];
+        case 'score':{
+          const scores=a.scores.map((s,i)=>names[i]+' '+s).join(' · ');
+          const fail=a.scores.findIndex((s,i)=>s>a.raw_scores[i]);
+          return [f.winner===undefined?'Round '+f.r+' scores':names[f.winner]+' wins the game.',
+                  (fail>=0?names[fail]+' takes +10. ':'')+scores];
+        }
+        default:return ['', ''];
+      }
+    }
+    function drawOdds(odds){
+      if(!oddsGrid.childElementCount){
+        names.forEach(name=>{
+          const row=document.createElement('div');
+          row.className='cv-odds-line text-small';
+          const text=document.createElement('span');
+          text.textContent=name;
+          const track=document.createElement('div');
+          track.className='cv-odds-track';track.setAttribute('aria-hidden','true');
+          const fill=document.createElement('div');fill.className='cv-odds-fill';track.append(fill);
+          const number=document.createElement('span');number.className='tabular-nums';
+          row.append(text,track,number);oddsGrid.append(row);
+        });
+      }
+      [...oddsGrid.children].forEach((row,i)=>{
+        row.classList.toggle('cv-current',i===state.viewer);
+        row.querySelector('.cv-odds-fill').style.width=odds[i]+'%';
+        row.lastChild.textContent=odds[i]+'%';
+      });
+    }
+    function render(animate=false,announce=false){
+      const f=frames[state.index], a=f.a, perspective=f.views[state.viewer], forecast=f.odds[state.viewer];
+      const motion=animate&&!reduceMotion.matches;
+      const old=new Map();
+      const record=(key,el)=>{if(motion&&el)old.set(key,el.getBoundingClientRect());};
+      if(motion){
+        root.querySelectorAll('[data-card-slot],[data-seat]').forEach(el=>record(el.dataset.cardSlot??'seat-'+el.dataset.seat,el));
+        for(const pile of ['deck','discard','pending'])record(pile,find(pile).firstElementChild);
+      }
+      const slot=(p,s)=>p+'-'+s;
+      function move(mark,source){
+        if(source)mark.dataset.motionSource=source;
+        return mark;
+      }
+      Object.entries(maps).forEach(([position,offset])=>{
+        const p=(offset+state.viewer)%4;
+        const row=root.querySelector('[data-position="'+position+'"]');
+        row.dataset.seat=p;
+        row.dataset.active=String(p===f.active&&f.e!=='score');
+        const name=document.createElement('div');name.className='cv-seat-label';
+        name.textContent=names[p]+(p===f.caller&&f.e!=='score'?' · Cambio':'');
+        const score=document.createElement('div');score.className='cv-seat-meta text-small tabular-nums';
+        const total=f.totals[p]+(f.e==='score'?a.scores[p]:0);
+        score.textContent=total+' total'+(f.out[p]?' · Out':'');
+        const hand=document.createElement('div');hand.className='cv-hand';hand.setAttribute('aria-label',names[p]+'’s set');
+        perspective[p].forEach((id,j)=>{
+          const swap=['blind_swap','king_exchange'].includes(f.e);
+          const focus=(swap?((a.player===p&&a.slot===j)||(a.target===p&&a.target_slot===j)):
+            (a.target??a.player)===p&&a.slot===j)&&(!['opponent_peek','own_peek','forget_position'].includes(f.e)||a.player===state.viewer||state.xray);
+          const mark=card(id,f.actual[p][j],focus);mark.dataset.cardSlot=slot(p,j);
+          if(id!==null&&id!==-1)mark.dataset.known='true';
+          if(position==='south'&&j<4){
+            mark.style.gridRow=j<2?'2':'1';
+            mark.style.gridColumn=String(j%2+1);
+          }
+          if(focus&&f.e==='replace')move(mark,'pending');
+          if(focus&&swap)move(mark,p===a.player?slot(a.target,a.target_slot):slot(a.player,a.slot));
+          if(focus&&f.e==='stack_penalty')move(mark,'seat-'+a.player);
+          if(focus&&f.e==='deck_penalty')move(mark,'deck');
+          hand.append(mark);
+        });
+        if(position==='south'){
+          const memory=document.createElement('div');
+          memory.className='text-small cv-memory-label';
+          const faces=perspective[p].filter(c=>c!==null&&c!==-1).map(c=>cards[c]);
+          memory.textContent=faces.length?'You remember '+faces.join(' · '):'No card positions remembered';
+          row.replaceChildren(name,score,hand,memory);
+        } else {
+          row.replaceChildren(name,score,hand);
+        }
+      });
+      find('deck').replaceChildren(card(f.deck>0?null:-1));
+      find('deck-count').textContent='Deck · '+f.deck;
+      const discarded=card(f.top===null?-1:f.top,undefined,['discard','match'].includes(f.e));
+      if(f.e==='discard')move(discarded,'pending');
+      if(f.e==='match')move(discarded,slot(a.target,a.slot));
+      find('discard').replaceChildren(discarded);
+      const pending=find('pending');
+      pending.replaceChildren();
+      if(f.pending){
+        const [player,id,publicCard]=f.pending;
+        const visible=publicCard||state.viewer===player;
+        const held=card(visible?id:null,id,true);
+        held.setAttribute('aria-label',(f.e==='replace'?'Outgoing card, ':'Drawn card, ')+held.getAttribute('aria-label'));
+        pending.append(move(held,f.e==='replace'?slot(a.player,a.slot):a.source==='discard'?'discard':'deck'));
+      }
+      find('caller').textContent=f.caller!==null&&f.e!=='score'?'Final turns are underway':'';
+      find('mind').textContent=names[state.viewer]+'’s view';
+      find('win').textContent=forecast.self+'%';
+      find('estimate').textContent='Set estimate '+forecast.estimate.toFixed(1)+' · middle 80% '+forecast.range.join('–')+' pts';
+      const own=perspective[state.viewer],known=own.filter(c=>c!==null&&c!==-1).length;
+      const rival=perspective.reduce((s,hand,i)=>s+(i===state.viewer?0:hand.filter(c=>c!==null&&c!==-1).length),0);
+      find('knowledge').textContent=known+' own cards located · '+rival+' rival cards located';
+      find('round-low').textContent=forecast.round+'% chance of tying or scoring lowest this round';
+      const clues=f.clues[state.viewer];
+      find('clues').textContent=clues.length?'Unplaced clues · '+clues.map(([id])=>cards[id]).join(', '):'';
+      drawOdds(forecast.all);
+      find('step').textContent='Round '+f.r+(f.t?' · Turn '+f.t:'')+' · '+(state.index+1)+' / '+frames.length;
+      const [event,detail]=message(f);
+      find('event').textContent=event;
+      find('detail').textContent=detail;
+      if(announce)find('announcement').textContent=event+' '+detail;
+      timeline.value=state.index;
+      find('round').value=String(f.r);
+      root.querySelectorAll('[data-view]').forEach(b=>b.setAttribute('aria-pressed',String(Number(b.dataset.view)===state.viewer)));
+      find('prev').disabled=state.index===0;
+      find('next').disabled=state.index===frames.length-1;
+      if(motion){
+        root.querySelectorAll('[data-motion]').forEach(el=>{
+          const source=old.get(el.dataset.motionSource), end=el.getBoundingClientRect();
+          const dx=source?(source.x+source.width/2)-(end.x+end.width/2):0;
+          const dy=source?(source.y+source.height/2)-(end.y+end.height/2):5;
+          el.animate([{transform:'translate('+dx+'px,'+dy+'px) scale(.96)',opacity:.77},
+                      {transform:'translate(0,0)',opacity:1}],{duration:260,easing:'cubic-bezier(.2,.62,.34,1)'});
+        });
+      }
+    }
+    function stop(){
+      if(timer!==null){clearTimeout(timer);timer=null;}
+      playButton.textContent=state.index===frames.length-1?'Replay':'Play';
+    }
+    function tick(){
+      if(state.index>=frames.length-1){stop();persist();return;}
+      do{state.index++;}
+      while(state.index<frames.length-1&&frames[state.index].e==='forget_position'&&frames[state.index].a.player!==state.viewer&&!state.xray);
+      render(true);
+      const duration=['opening','call','score'].includes(frames[state.index].e)?1050:520;
+      timer=setTimeout(tick,duration/Number(find('speed').value));
+    }
+    function step(value){
+      stop();state.index=Math.max(0,Math.min(frames.length-1,value));
+      render(true,true);persist();
+    }
+    playButton.addEventListener('click',()=>{
+      if(timer!==null){stop();persist();return;}
+      if(state.index===frames.length-1){state.index=0;render();}
+      playButton.textContent='Pause';timer=setTimeout(tick,100);
+    });
+    find('prev').addEventListener('click',()=>step(state.index-1));
+    find('next').addEventListener('click',()=>step(state.index+1));
+    timeline.addEventListener('input',()=>step(Number(timeline.value)));
+    find('round').addEventListener('change',e=>step(frames.findIndex(f=>f.r===Number(e.target.value))));
+    find('xray').addEventListener('change',e=>{state.xray=e.target.checked;render(false,true);persist();});
+    root.querySelectorAll('[data-view]').forEach(b=>b.addEventListener('click',()=>{
+      state.viewer=Number(b.dataset.view);render(false,true);persist();
+    }));
+    window.addEventListener('openai:set_globals',e=>{
+      const value=e.detail?.globals?.widgetState?.privateContent;
+      if(value){sync(value);render();}
+    });
+    timeline.max=frames.length-1;
+    for(const round of new Set(frames.map(f=>f.r))){
+      const option=document.createElement('option');option.value=round;option.textContent='Round '+round;
+      find('round').append(option);
+    }
+    sync(saved());
+    render();
+  })();
+  </script>
+</div>

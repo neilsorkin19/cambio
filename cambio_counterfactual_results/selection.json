@@ -1,0 +1,57 @@
+{
+  "settings": {
+    "threshold": 0.018,
+    "endgame_only": false
+  },
+  "selection": [
+    {
+      "games": 140,
+      "wins": 37,
+      "win_rate": 0.2642857142857143,
+      "delta": -0.03571428571428571,
+      "lo": -0.1357142857142857,
+      "hi": 0.06428571428571428,
+      "score": 86.12142857142857,
+      "calls": 431,
+      "failed": 138
+    },
+    {
+      "games": 140,
+      "wins": 47,
+      "win_rate": 0.3357142857142857,
+      "delta": 0.03571428571428571,
+      "lo": -0.06428571428571428,
+      "hi": 0.1357142857142857,
+      "score": 84.64285714285714,
+      "calls": 380,
+      "failed": 107
+    },
+    {
+      "games": 140,
+      "wins": 40,
+      "win_rate": 0.2857142857142857,
+      "delta": -0.014285714285714285,
+      "lo": -0.08571428571428572,
+      "hi": 0.05714285714285714,
+      "score": 83.97857142857143,
+      "calls": 417,
+      "failed": 128
+    }
+  ],
+  "candidates": [
+    {
+      "threshold": 0.005,
+      "endgame_only": false
+    },
+    {
+      "threshold": 0.018,
+      "endgame_only": false
+    },
+    {
+      "threshold": 0.005,
+      "endgame_only": true
+    }
+  ],
+  "training_examples": 6468,
+  "training_games": 300
+}

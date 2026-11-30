@@ -1,0 +1,33 @@
+{
+  "imitation": {
+    "draw": {
+      "n": 801,
+      "accuracy": 0.9950062421972534,
+      "positive_recall": 0.2,
+      "positive_rate": 0.006242197253433208
+    },
+    "play": {
+      "n": 805,
+      "accuracy": 0.968944099378882,
+      "positive_recall": 0.9565217391304348,
+      "positive_rate": 0.37142857142857144
+    },
+    "call": {
+      "n": 633,
+      "accuracy": 0.9936808846761453,
+      "positive_recall": 0.9166666666666666,
+      "positive_rate": 0.037914691943127965
+    }
+  },
+  "playoff_wins": [
+    63,
+    59,
+    53
+  ],
+  "training_examples": [
+    5446,
+    5676,
+    4557
+  ],
+  "seed": 7184725
+}

@@ -1,0 +1,6363 @@
+{
+  "evolved": {
+    "seed": 8380834778421036199,
+    "winner": 1,
+    "totals": [
+      117,
+      80,
+      92,
+      84
+    ],
+    "rounds": [
+      {
+        "starter": 2,
+        "opening": [
+          [
+            15,
+            41
+          ],
+          [
+            23,
+            27
+          ],
+          [
+            51,
+            48
+          ],
+          [
+            32,
+            11
+          ]
+        ],
+        "opening_hands": [
+          [
+            15,
+            41,
+            12,
+            5
+          ],
+          [
+            23,
+            27,
+            4,
+            46
+          ],
+          [
+            51,
+            48,
+            24,
+            10
+          ],
+          [
+            32,
+            11,
+            21,
+            47
+          ]
+        ],
+        "raw_scores": [
+          0,
+          0,
+          1,
+          -1
+        ],
+        "scores": [
+          0,
+          0,
+          1,
+          -1
+        ],
+        "turns": 63,
+        "caller": 3,
+        "call": {
+          "player": 3,
+          "turn": 60,
+          "status": "success",
+          "hands": [
+            [
+              -1,
+              -1,
+              -1,
+              -1
+            ],
+            [
+              null,
+              -1,
+              null,
+              -1,
+              -1
+            ],
+            [
+              -1,
+              1,
+              -1,
+              -1,
+              -1,
+              -1
+            ],
+            [
+              -1,
+              -1,
+              -1,
+              48
+            ]
+          ],
+          "seen": [
+            1,
+            4,
+            5,
+            9,
+            10,
+            11,
+            12,
+            17,
+            20,
+            21,
+            23,
+            26,
+            29,
+            31,
+            32,
+            34,
+            35,
+            37,
+            38,
+            40,
+            42,
+            44,
+            45,
+            47,
+            48
+          ],
+          "top": 34,
+          "out": [
+            true,
+            false,
+            false,
+            false
+          ],
+          "totals": [
+            0,
+            0,
+            0,
+            0
+          ],
+          "stack_count": 1,
+          "stack_owner": 3,
+          "resolved_turn": 63,
+          "raw_scores": [
+            0,
+            0,
+            1,
+            -1
+          ]
+        },
+        "calls": [
+          {
+            "player": 0,
+            "turn": 11,
+            "status": "canceled",
+            "hands": [
+              [
+                -1,
+                -1,
+                12,
+                -1
+              ],
+              [
+                null,
+                -1,
+                null,
+                null
+              ],
+              [
+                -1,
+                null,
+                null,
+                null,
+                18
+              ],
+              [
+                null,
+                null,
+                -1,
+                null
+              ]
+            ],
+            "seen": [
+              4,
+              5,
+              6,
+              12,
+              14,
+              15,
+              18,
+              20,
+              21,
+              27,
+              32,
+              34,
+              40,
+              41,
+              44,
+              45,
+              51
+            ],
+            "top": 6,
+            "out": [
+              false,
+              false,
+              false,
+              false
+            ],
+            "totals": [
+              0,
+              0,
+              0,
+              0
+            ],
+            "stack_count": 2,
+            "stack_owner": 0,
+            "resolved_turn": 15
+          },
+          {
+            "player": 3,
+            "turn": 60,
+            "status": "success",
+            "hands": [
+              [
+                -1,
+                -1,
+                -1,
+                -1
+              ],
+              [
+                null,
+                -1,
+                null,
+                -1,
+                -1
+              ],
+              [
+                -1,
+                1,
+                -1,
+                -1,
+                -1,
+                -1
+              ],
+              [
+                -1,
+                -1,
+                -1,
+                48
+              ]
+            ],
+            "seen": [
+              1,
+              4,
+              5,
+              9,
+              10,
+              11,
+              12,
+              17,
+              20,
+              21,
+              23,
+              26,
+              29,
+              31,
+              32,
+              34,
+              35,
+              37,
+              38,
+              40,
+              42,
+              44,
+              45,
+              47,
+              48
+            ],
+            "top": 34,
+            "out": [
+              true,
+              false,
+              false,
+              false
+            ],
+            "totals": [
+              0,
+              0,
+              0,
+              0
+            ],
+            "stack_count": 1,
+            "stack_owner": 3,
+            "resolved_turn": 63,
+            "raw_scores": [
+              0,
+              0,
+              1,
+              -1
+            ]
+          }
+        ],
+        "go_out": [
+          0
+        ],
+        "counts": {
+          "opening": 1,
+          "draw": 63,
+          "discard": 63,
+          "opponent_peek": 7,
+          "reaction_tie": 1,
+          "blind_swap": 5,
+          "match": 12,
+          "replace": 13,
+          "own_peek": 6,
+          "stack_penalty": 3,
+          "call": 2,
+          "go_out": 1,
+          "call_canceled": 1,
+          "reshuffle": 1,
+          "call_success": 1,
+          "score": 1
+        },
+        "tiebreak": false,
+        "trace": [
+          {
+            "turn": 0,
+            "event": "opening",
+            "starter": 2,
+            "cards": [
+              [
+                15,
+                41,
+                12,
+                5
+              ],
+              [
+                23,
+                27,
+                4,
+                46
+              ],
+              [
+                51,
+                48,
+                24,
+                10
+              ],
+              [
+                32,
+                11,
+                21,
+                47
+              ]
+            ]
+          },
+          {
+            "turn": 1,
+            "event": "draw",
+            "player": 2,
+            "source": "deck",
+            "card": 45
+          },
+          {
+            "turn": 1,
+            "event": "discard",
+            "player": 2,
+            "card": 45,
+            "from_draw": true
+          },
+          {
+            "turn": 1,
+            "event": "opponent_peek",
+            "player": 2,
+            "target": 3,
+            "slot": 0,
+            "card": 32,
+            "power": 12
+          },
+          {
+            "turn": 2,
+            "event": "draw",
+            "player": 3,
+            "source": "deck",
+            "card": 40
+          },
+          {
+            "turn": 2,
+            "event": "discard",
+            "player": 3,
+            "card": 40,
+            "from_draw": true
+          },
+          {
+            "turn": 2,
+            "event": "reaction_tie",
+            "contestants": [
+              0,
+              3
+            ]
+          },
+          {
+            "turn": 2,
+            "event": "blind_swap",
+            "player": 3,
+            "target": 0,
+            "slot": 0,
+            "target_slot": 0
+          },
+          {
+            "turn": 2,
+            "event": "match",
+            "player": 0,
+            "target": 0,
+            "slot": 1,
+            "card": 41,
+            "stack_count": 2,
+            "owner": 3,
+            "cue": "public"
+          },
+          {
+            "turn": 3,
+            "event": "draw",
+            "player": 0,
+            "source": "deck",
+            "card": 6
+          },
+          {
+            "turn": 3,
+            "event": "replace",
+            "player": 0,
+            "slot": 0,
+            "card": 6,
+            "outgoing": 32
+          },
+          {
+            "turn": 3,
+            "event": "discard",
+            "player": 0,
+            "card": 32,
+            "from_draw": false
+          },
+          {
+            "turn": 4,
+            "event": "draw",
+            "player": 1,
+            "source": "deck",
+            "card": 14
+          },
+          {
+            "turn": 4,
+            "event": "replace",
+            "player": 1,
+            "slot": 1,
+            "card": 14,
+            "outgoing": 27
+          },
+          {
+            "turn": 4,
+            "event": "discard",
+            "player": 1,
+            "card": 27,
+            "from_draw": false
+          },
+          {
+            "turn": 5,
+            "event": "draw",
+            "player": 2,
+            "source": "deck",
+            "card": 44
+          },
+          {
+            "turn": 5,
+            "event": "discard",
+            "player": 2,
+            "card": 44,
+            "from_draw": true
+          },
+          {
+            "turn": 5,
+            "event": "opponent_peek",
+            "player": 2,
+            "target": 0,
+            "slot": 0,
+            "card": 6,
+            "power": 12
+          },
+          {
+            "turn": 6,
+            "event": "draw",
+            "player": 3,
+            "source": "deck",
+            "card": 19
+          },
+          {
+            "turn": 6,
+            "event": "replace",
+            "player": 3,
+            "slot": 0,
+            "card": 19,
+            "outgoing": 15
+          },
+          {
+            "turn": 6,
+            "event": "discard",
+            "player": 3,
+            "card": 15,
+            "from_draw": false
+          },
+          {
+            "turn": 6,
+            "event": "match",
+            "player": 1,
+            "target": 1,
+            "slot": 1,
+            "card": 14,
+            "stack_count": 2,
+            "owner": 3,
+            "cue": "public"
+          },
+          {
+            "turn": 7,
+            "event": "draw",
+            "player": 0,
+            "source": "deck",
+            "card": 34
+          },
+          {
+            "turn": 7,
+            "event": "discard",
+            "player": 0,
+            "card": 34,
+            "from_draw": true
+          },
+          {
+            "turn": 7,
+            "event": "own_peek",
+            "player": 0,
+            "slot": 2,
+            "card": 12
+          },
+          {
+            "turn": 8,
+            "event": "draw",
+            "player": 1,
+            "source": "deck",
+            "card": 49
+          },
+          {
+            "turn": 8,
+            "event": "replace",
+            "player": 1,
+            "slot": 2,
+            "card": 49,
+            "outgoing": 4
+          },
+          {
+            "turn": 8,
+            "event": "discard",
+            "player": 1,
+            "card": 4,
+            "from_draw": false
+          },
+          {
+            "turn": 8,
+            "event": "match",
+            "player": 0,
+            "target": 0,
+            "slot": 0,
+            "card": 6,
+            "stack_count": 2,
+            "owner": 1,
+            "cue": "public"
+          },
+          {
+            "turn": 9,
+            "event": "draw",
+            "player": 2,
+            "source": "discard",
+            "card": 6
+          },
+          {
+            "turn": 9,
+            "event": "replace",
+            "player": 2,
+            "slot": 0,
+            "card": 6,
+            "outgoing": 51
+          },
+          {
+            "turn": 9,
+            "event": "discard",
+            "player": 2,
+            "card": 51,
+            "from_draw": false
+          },
+          {
+            "turn": 10,
+            "event": "draw",
+            "player": 3,
+            "source": "deck",
+            "card": 20
+          },
+          {
+            "turn": 10,
+            "event": "replace",
+            "player": 3,
+            "slot": 2,
+            "card": 20,
+            "outgoing": 21
+          },
+          {
+            "turn": 10,
+            "event": "discard",
+            "player": 3,
+            "card": 21,
+            "from_draw": false
+          },
+          {
+            "turn": 10,
+            "event": "match",
+            "player": 3,
+            "target": 3,
+            "slot": 2,
+            "card": 20,
+            "stack_count": 2,
+            "owner": 3,
+            "cue": "private_discard"
+          },
+          {
+            "turn": 11,
+            "event": "draw",
+            "player": 0,
+            "source": "deck",
+            "card": 18
+          },
+          {
+            "turn": 11,
+            "event": "replace",
+            "player": 0,
+            "slot": 3,
+            "card": 18,
+            "outgoing": 5
+          },
+          {
+            "turn": 11,
+            "event": "discard",
+            "player": 0,
+            "card": 5,
+            "from_draw": false
+          },
+          {
+            "turn": 11,
+            "event": "match",
+            "player": 0,
+            "target": 2,
+            "slot": 0,
+            "card": 6,
+            "stack_count": 2,
+            "owner": 0,
+            "cue": "private_discard"
+          },
+          {
+            "turn": 11,
+            "event": "stack_penalty",
+            "player": 0,
+            "target": 2,
+            "slot": 4,
+            "card": 18
+          },
+          {
+            "turn": 11,
+            "event": "call",
+            "player": 0
+          },
+          {
+            "turn": 12,
+            "event": "draw",
+            "player": 1,
+            "source": "deck",
+            "card": 30
+          },
+          {
+            "turn": 12,
+            "event": "discard",
+            "player": 1,
+            "card": 30,
+            "from_draw": true
+          },
+          {
+            "turn": 12,
+            "event": "own_peek",
+            "player": 1,
+            "slot": 3,
+            "card": 46
+          },
+          {
+            "turn": 13,
+            "event": "draw",
+            "player": 2,
+            "source": "deck",
+            "card": 31
+          },
+          {
+            "turn": 13,
+            "event": "discard",
+            "player": 2,
+            "card": 31,
+            "from_draw": true
+          },
+          {
+            "turn": 13,
+            "event": "own_peek",
+            "player": 2,
+            "slot": 2,
+            "card": 24
+          },
+          {
+            "turn": 14,
+            "event": "draw",
+            "player": 3,
+            "source": "deck",
+            "card": 36
+          },
+          {
+            "turn": 14,
+            "event": "discard",
+            "player": 3,
+            "card": 36,
+            "from_draw": true
+          },
+          {
+            "turn": 15,
+            "event": "draw",
+            "player": 0,
+            "source": "deck",
+            "card": 17
+          },
+          {
+            "turn": 15,
+            "event": "discard",
+            "player": 0,
+            "card": 17,
+            "from_draw": true
+          },
+          {
+            "turn": 15,
+            "event": "match",
+            "player": 0,
+            "target": 2,
+            "slot": 4,
+            "card": 18,
+            "stack_count": 2,
+            "owner": 0,
+            "cue": "private_discard"
+          },
+          {
+            "turn": 15,
+            "event": "stack_penalty",
+            "player": 0,
+            "target": 2,
+            "slot": 5,
+            "card": 12
+          },
+          {
+            "turn": 15,
+            "event": "go_out",
+            "player": 0
+          },
+          {
+            "turn": 15,
+            "event": "call_canceled",
+            "player": 0
+          },
+          {
+            "turn": 16,
+            "event": "draw",
+            "player": 1,
+            "source": "discard",
+            "card": 18
+          },
+          {
+            "turn": 16,
+            "event": "replace",
+            "player": 1,
+            "slot": 3,
+            "card": 18,
+            "outgoing": 46
+          },
+          {
+            "turn": 16,
+            "event": "discard",
+            "player": 1,
+            "card": 46,
+            "from_draw": false
+          },
+          {
+            "turn": 17,
+            "event": "draw",
+            "player": 2,
+            "source": "deck",
+            "card": 37
+          },
+          {
+            "turn": 17,
+            "event": "discard",
+            "player": 2,
+            "card": 37,
+            "from_draw": true
+          },
+          {
+            "turn": 17,
+            "event": "blind_swap",
+            "player": 2,
+            "target": 1,
+            "slot": 2,
+            "target_slot": 3
+          },
+          {
+            "turn": 18,
+            "event": "draw",
+            "player": 3,
+            "source": "deck",
+            "card": 1
+          },
+          {
+            "turn": 18,
+            "event": "replace",
+            "player": 3,
+            "slot": 3,
+            "card": 1,
+            "outgoing": 47
+          },
+          {
+            "turn": 18,
+            "event": "discard",
+            "player": 3,
+            "card": 47,
+            "from_draw": false
+          },
+          {
+            "turn": 19,
+            "event": "draw",
+            "player": 1,
+            "source": "deck",
+            "card": 43
+          },
+          {
+            "turn": 19,
+            "event": "discard",
+            "player": 1,
+            "card": 43,
+            "from_draw": true
+          },
+          {
+            "turn": 19,
+            "event": "blind_swap",
+            "player": 1,
+            "target": 2,
+            "slot": 0,
+            "target_slot": 2
+          },
+          {
+            "turn": 20,
+            "event": "draw",
+            "player": 2,
+            "source": "deck",
+            "card": 38
+          },
+          {
+            "turn": 20,
+            "event": "discard",
+            "player": 2,
+            "card": 38,
+            "from_draw": true
+          },
+          {
+            "turn": 20,
+            "event": "blind_swap",
+            "player": 2,
+            "target": 1,
+            "slot": 2,
+            "target_slot": 0
+          },
+          {
+            "turn": 21,
+            "event": "draw",
+            "player": 3,
+            "source": "deck",
+            "card": 50
+          },
+          {
+            "turn": 21,
+            "event": "discard",
+            "player": 3,
+            "card": 50,
+            "from_draw": true
+          },
+          {
+            "turn": 21,
+            "event": "opponent_peek",
+            "player": 3,
+            "target": 1,
+            "slot": 0,
+            "card": 23,
+            "power": 13
+          },
+          {
+            "turn": 22,
+            "event": "draw",
+            "player": 1,
+            "source": "deck",
+            "card": 7
+          },
+          {
+            "turn": 22,
+            "event": "replace",
+            "player": 1,
+            "slot": 0,
+            "card": 7,
+            "outgoing": 23
+          },
+          {
+            "turn": 22,
+            "event": "discard",
+            "player": 1,
+            "card": 23,
+            "from_draw": false
+          },
+          {
+            "turn": 23,
+            "event": "draw",
+            "player": 2,
+            "source": "deck",
+            "card": 0
+          },
+          {
+            "turn": 23,
+            "event": "replace",
+            "player": 2,
+            "slot": 2,
+            "card": 0,
+            "outgoing": 18
+          },
+          {
+            "turn": 23,
+            "event": "discard",
+            "player": 2,
+            "card": 18,
+            "from_draw": false
+          },
+          {
+            "turn": 23,
+            "event": "match",
+            "player": 3,
+            "target": 3,
+            "slot": 0,
+            "card": 19,
+            "stack_count": 2,
+            "owner": 2,
+            "cue": "public"
+          },
+          {
+            "turn": 24,
+            "event": "draw",
+            "player": 3,
+            "source": "deck",
+            "card": 42
+          },
+          {
+            "turn": 24,
+            "event": "discard",
+            "player": 3,
+            "card": 42,
+            "from_draw": true
+          },
+          {
+            "turn": 25,
+            "event": "draw",
+            "player": 1,
+            "source": "deck",
+            "card": 35
+          },
+          {
+            "turn": 25,
+            "event": "discard",
+            "player": 1,
+            "card": 35,
+            "from_draw": true
+          },
+          {
+            "turn": 25,
+            "event": "own_peek",
+            "player": 1,
+            "slot": 3,
+            "card": 24
+          },
+          {
+            "turn": 26,
+            "event": "draw",
+            "player": 2,
+            "source": "deck",
+            "card": 25
+          },
+          {
+            "turn": 26,
+            "event": "discard",
+            "player": 2,
+            "card": 25,
+            "from_draw": true
+          },
+          {
+            "turn": 26,
+            "event": "match",
+            "player": 2,
+            "target": 1,
+            "slot": 3,
+            "card": 24,
+            "stack_count": 2,
+            "owner": 2,
+            "cue": "private_discard"
+          },
+          {
+            "turn": 26,
+            "event": "stack_penalty",
+            "player": 2,
+            "target": 1,
+            "slot": 4,
+            "card": 10
+          },
+          {
+            "turn": 26,
+            "event": "own_peek",
+            "player": 2,
+            "slot": 5,
+            "card": 12
+          },
+          {
+            "turn": 27,
+            "event": "draw",
+            "player": 3,
+            "source": "deck",
+            "card": 22
+          },
+          {
+            "turn": 27,
+            "event": "discard",
+            "player": 3,
+            "card": 22,
+            "from_draw": true
+          },
+          {
+            "turn": 28,
+            "event": "draw",
+            "player": 1,
+            "source": "deck",
+            "card": 9
+          },
+          {
+            "turn": 28,
+            "event": "replace",
+            "player": 1,
+            "slot": 4,
+            "card": 9,
+            "outgoing": 10
+          },
+          {
+            "turn": 28,
+            "event": "discard",
+            "player": 1,
+            "card": 10,
+            "from_draw": false
+          },
+          {
+            "turn": 28,
+            "event": "match",
+            "player": 1,
+            "target": 1,
+            "slot": 4,
+            "card": 9,
+            "stack_count": 2,
+            "owner": 1,
+            "cue": "private_discard"
+          },
+          {
+            "turn": 29,
+            "event": "draw",
+            "player": 2,
+            "source": "deck",
+            "card": 13
+          },
+          {
+            "turn": 29,
+            "event": "discard",
+            "player": 2,
+            "card": 13,
+            "from_draw": true
+          },
+          {
+            "turn": 29,
+            "event": "match",
+            "player": 2,
+            "target": 2,
+            "slot": 5,
+            "card": 12,
+            "stack_count": 2,
+            "owner": 2,
+            "cue": "private_discard"
+          },
+          {
+            "turn": 30,
+            "event": "draw",
+            "player": 3,
+            "source": "deck",
+            "card": 26
+          },
+          {
+            "turn": 30,
+            "event": "discard",
+            "player": 3,
+            "card": 26,
+            "from_draw": true
+          },
+          {
+            "turn": 31,
+            "event": "draw",
+            "player": 1,
+            "source": "deck",
+            "card": 33
+          },
+          {
+            "turn": 31,
+            "event": "discard",
+            "player": 1,
+            "card": 33,
+            "from_draw": true
+          },
+          {
+            "turn": 32,
+            "event": "draw",
+            "player": 2,
+            "source": "deck",
+            "card": 16
+          },
+          {
+            "turn": 32,
+            "event": "discard",
+            "player": 2,
+            "card": 16,
+            "from_draw": true
+          },
+          {
+            "turn": 33,
+            "event": "draw",
+            "player": 3,
+            "source": "deck",
+            "card": 8
+          },
+          {
+            "turn": 33,
+            "event": "discard",
+            "player": 3,
+            "card": 8,
+            "from_draw": true
+          },
+          {
+            "turn": 33,
+            "event": "match",
+            "player": 3,
+            "target": 3,
+            "slot": 1,
+            "card": 11,
+            "stack_count": 2,
+            "owner": 3,
+            "cue": "private_discard"
+          },
+          {
+            "turn": 34,
+            "event": "draw",
+            "player": 1,
+            "source": "deck",
+            "card": 28
+          },
+          {
+            "turn": 34,
+            "event": "discard",
+            "player": 1,
+            "card": 28,
+            "from_draw": true
+          },
+          {
+            "turn": 35,
+            "event": "draw",
+            "player": 2,
+            "source": "deck",
+            "card": 2
+          },
+          {
+            "turn": 35,
+            "event": "discard",
+            "player": 2,
+            "card": 2,
+            "from_draw": true
+          },
+          {
+            "turn": 35,
+            "event": "match",
+            "player": 2,
+            "target": 2,
+            "slot": 2,
+            "card": 0,
+            "stack_count": 2,
+            "owner": 2,
+            "cue": "private_discard"
+          },
+          {
+            "turn": 36,
+            "event": "draw",
+            "player": 3,
+            "source": "deck",
+            "card": 39
+          },
+          {
+            "turn": 36,
+            "event": "discard",
+            "player": 3,
+            "card": 39,
+            "from_draw": true
+          },
+          {
+            "turn": 37,
+            "event": "draw",
+            "player": 1,
+            "source": "deck",
+            "card": 3
+          },
+          {
+            "turn": 37,
+            "event": "replace",
+            "player": 1,
+            "slot": 0,
+            "card": 3,
+            "outgoing": 7
+          },
+          {
+            "turn": 37,
+            "event": "discard",
+            "player": 1,
+            "card": 7,
+            "from_draw": false
+          },
+          {
+            "turn": 38,
+            "event": "draw",
+            "player": 2,
+            "source": "deck",
+            "card": 29
+          },
+          {
+            "turn": 38,
+            "event": "discard",
+            "player": 2,
+            "card": 29,
+            "from_draw": true
+          },
+          {
+            "turn": 39,
+            "event": "reshuffle"
+          },
+          {
+            "turn": 39,
+            "event": "draw",
+            "player": 3,
+            "source": "deck",
+            "card": 45
+          },
+          {
+            "turn": 39,
+            "event": "discard",
+            "player": 3,
+            "card": 45,
+            "from_draw": true
+          },
+          {
+            "turn": 39,
+            "event": "opponent_peek",
+            "player": 3,
+            "target": 2,
+            "slot": 1,
+            "card": 48,
+            "power": 12
+          },
+          {
+            "turn": 40,
+            "event": "draw",
+            "player": 1,
+            "source": "deck",
+            "card": 10
+          },
+          {
+            "turn": 40,
+            "event": "discard",
+            "player": 1,
+            "card": 10,
+            "from_draw": true
+          },
+          {
+            "turn": 41,
+            "event": "draw",
+            "player": 2,
+            "source": "deck",
+            "card": 37
+          },
+          {
+            "turn": 41,
+            "event": "discard",
+            "player": 2,
+            "card": 37,
+            "from_draw": true
+          },
+          {
+            "turn": 42,
+            "event": "draw",
+            "player": 3,
+            "source": "deck",
+            "card": 17
+          },
+          {
+            "turn": 42,
+            "event": "discard",
+            "player": 3,
+            "card": 17,
+            "from_draw": true
+          },
+          {
+            "turn": 43,
+            "event": "draw",
+            "player": 1,
+            "source": "deck",
+            "card": 4
+          },
+          {
+            "turn": 43,
+            "event": "discard",
+            "player": 1,
+            "card": 4,
+            "from_draw": true
+          },
+          {
+            "turn": 44,
+            "event": "draw",
+            "player": 2,
+            "source": "deck",
+            "card": 20
+          },
+          {
+            "turn": 44,
+            "event": "discard",
+            "player": 2,
+            "card": 20,
+            "from_draw": true
+          },
+          {
+            "turn": 45,
+            "event": "draw",
+            "player": 3,
+            "source": "deck",
+            "card": 42
+          },
+          {
+            "turn": 45,
+            "event": "discard",
+            "player": 3,
+            "card": 42,
+            "from_draw": true
+          },
+          {
+            "turn": 45,
+            "event": "blind_swap",
+            "player": 3,
+            "target": 2,
+            "slot": 3,
+            "target_slot": 1
+          },
+          {
+            "turn": 46,
+            "event": "draw",
+            "player": 1,
+            "source": "deck",
+            "card": 9
+          },
+          {
+            "turn": 46,
+            "event": "discard",
+            "player": 1,
+            "card": 9,
+            "from_draw": true
+          },
+          {
+            "turn": 47,
+            "event": "draw",
+            "player": 2,
+            "source": "deck",
+            "card": 32
+          },
+          {
+            "turn": 47,
+            "event": "discard",
+            "player": 2,
+            "card": 32,
+            "from_draw": true
+          },
+          {
+            "turn": 47,
+            "event": "own_peek",
+            "player": 2,
+            "slot": 1,
+            "card": 1
+          },
+          {
+            "turn": 48,
+            "event": "draw",
+            "player": 3,
+            "source": "deck",
+            "card": 11
+          },
+          {
+            "turn": 48,
+            "event": "discard",
+            "player": 3,
+            "card": 11,
+            "from_draw": true
+          },
+          {
+            "turn": 49,
+            "event": "draw",
+            "player": 1,
+            "source": "deck",
+            "card": 5
+          },
+          {
+            "turn": 49,
+            "event": "discard",
+            "player": 1,
+            "card": 5,
+            "from_draw": true
+          },
+          {
+            "turn": 50,
+            "event": "draw",
+            "player": 2,
+            "source": "deck",
+            "card": 23
+          },
+          {
+            "turn": 50,
+            "event": "discard",
+            "player": 2,
+            "card": 23,
+            "from_draw": true
+          },
+          {
+            "turn": 51,
+            "event": "draw",
+            "player": 3,
+            "source": "deck",
+            "card": 31
+          },
+          {
+            "turn": 51,
+            "event": "discard",
+            "player": 3,
+            "card": 31,
+            "from_draw": true
+          },
+          {
+            "turn": 52,
+            "event": "draw",
+            "player": 1,
+            "source": "deck",
+            "card": 44
+          },
+          {
+            "turn": 52,
+            "event": "discard",
+            "player": 1,
+            "card": 44,
+            "from_draw": true
+          },
+          {
+            "turn": 52,
+            "event": "opponent_peek",
+            "player": 1,
+            "target": 2,
+            "slot": 1,
+            "card": 1,
+            "power": 12
+          },
+          {
+            "turn": 53,
+            "event": "draw",
+            "player": 2,
+            "source": "deck",
+            "card": 12
+          },
+          {
+            "turn": 53,
+            "event": "discard",
+            "player": 2,
+            "card": 12,
+            "from_draw": true
+          },
+          {
+            "turn": 54,
+            "event": "draw",
+            "player": 3,
+            "source": "deck",
+            "card": 40
+          },
+          {
+            "turn": 54,
+            "event": "discard",
+            "player": 3,
+            "card": 40,
+            "from_draw": true
+          },
+          {
+            "turn": 55,
+            "event": "draw",
+            "player": 1,
+            "source": "deck",
+            "card": 38
+          },
+          {
+            "turn": 55,
+            "event": "discard",
+            "player": 1,
+            "card": 38,
+            "from_draw": true
+          },
+          {
+            "turn": 56,
+            "event": "draw",
+            "player": 2,
+            "source": "deck",
+            "card": 47
+          },
+          {
+            "turn": 56,
+            "event": "discard",
+            "player": 2,
+            "card": 47,
+            "from_draw": true
+          },
+          {
+            "turn": 56,
+            "event": "opponent_peek",
+            "player": 2,
+            "target": 1,
+            "slot": 0,
+            "card": 3,
+            "power": 12
+          },
+          {
+            "turn": 57,
+            "event": "draw",
+            "player": 3,
+            "source": "deck",
+            "card": 35
+          },
+          {
+            "turn": 57,
+            "event": "discard",
+            "player": 3,
+            "card": 35,
+            "from_draw": true
+          },
+          {
+            "turn": 58,
+            "event": "draw",
+            "player": 1,
+            "source": "deck",
+            "card": 26
+          },
+          {
+            "turn": 58,
+            "event": "discard",
+            "player": 1,
+            "card": 26,
+            "from_draw": true
+          },
+          {
+            "turn": 59,
+            "event": "draw",
+            "player": 2,
+            "source": "deck",
+            "card": 21
+          },
+          {
+            "turn": 59,
+            "event": "discard",
+            "player": 2,
+            "card": 21,
+            "from_draw": true
+          },
+          {
+            "turn": 60,
+            "event": "draw",
+            "player": 3,
+            "source": "deck",
+            "card": 34
+          },
+          {
+            "turn": 60,
+            "event": "discard",
+            "player": 3,
+            "card": 34,
+            "from_draw": true
+          },
+          {
+            "turn": 60,
+            "event": "call",
+            "player": 3
+          },
+          {
+            "turn": 61,
+            "event": "draw",
+            "player": 1,
+            "source": "deck",
+            "card": 8
+          },
+          {
+            "turn": 61,
+            "event": "discard",
+            "player": 1,
+            "card": 8,
+            "from_draw": true
+          },
+          {
+            "turn": 62,
+            "event": "draw",
+            "player": 2,
+            "source": "deck",
+            "card": 14
+          },
+          {
+            "turn": 62,
+            "event": "discard",
+            "player": 2,
+            "card": 14,
+            "from_draw": true
+          },
+          {
+            "turn": 63,
+            "event": "draw",
+            "player": 3,
+            "source": "deck",
+            "card": 50
+          },
+          {
+            "turn": 63,
+            "event": "discard",
+            "player": 3,
+            "card": 50,
+            "from_draw": true
+          },
+          {
+            "turn": 63,
+            "event": "opponent_peek",
+            "player": 3,
+            "target": 1,
+            "slot": 0,
+            "card": 3,
+            "power": 13
+          },
+          {
+            "turn": 63,
+            "event": "call_success",
+            "player": 3
+          },
+          {
+            "turn": 63,
+            "event": "score",
+            "raw_scores": [
+              0,
+              0,
+              1,
+              -1
+            ],
+            "scores": [
+              0,
+              0,
+              1,
+              -1
+            ]
+          }
+        ]
+      },
+      {
+        "starter": 3,
+        "opening": [
+          [
+            51,
+            28
+          ],
+          [
+            23,
+            47
+          ],
+          [
+            43,
+            38
+          ],
+          [
+            17,
+            42
+          ]
+        ],
+        "opening_hands": [
+          [
+            51,
+            28,
+            34,
+            16
+          ],
+          [
+            23,
+            47,
+            27,
+            48
+          ],
+          [
+            43,
+            38,
+            22,
+            7
+          ],
+          [
+            17,
+            42,
+            19,
+            36
+          ]
+        ],
+        "raw_scores": [
+          3,
+          6,
+          -1,
+          1
+        ],
+        "scores": [
+          3,
+          6,
+          -1,
+          1
+        ],
+        "turns": 24,
+        "caller": 2,
+        "call": {
+          "player": 2,
+          "turn": 20,
+          "status": "success",
+          "hands": [
+            [
+              null,
+              null,
+              7,
+              null
+            ],
+            [
+              null,
+              -1,
+              -1,
+              null
+            ],
+            [
+              -1,
+              -1,
+              -1,
+              48
+            ],
+            [
+              -1,
+              null,
+              null,
+              null
+            ]
+          ],
+          "seen": [
+            7,
+            17,
+            19,
+            20,
+            21,
+            22,
+            23,
+            24,
+            25,
+            27,
+            28,
+            29,
+            31,
+            32,
+            34,
+            35,
+            36,
+            37,
+            38,
+            40,
+            42,
+            43,
+            44,
+            46,
+            47,
+            48,
+            51
+          ],
+          "top": 37,
+          "out": [
+            false,
+            false,
+            false,
+            false
+          ],
+          "totals": [
+            0,
+            0,
+            1,
+            -1
+          ],
+          "stack_count": 1,
+          "stack_owner": 2,
+          "resolved_turn": 24,
+          "raw_scores": [
+            3,
+            6,
+            -1,
+            1
+          ]
+        },
+        "calls": [
+          {
+            "player": 2,
+            "turn": 20,
+            "status": "success",
+            "hands": [
+              [
+                null,
+                null,
+                7,
+                null
+              ],
+              [
+                null,
+                -1,
+                -1,
+                null
+              ],
+              [
+                -1,
+                -1,
+                -1,
+                48
+              ],
+              [
+                -1,
+                null,
+                null,
+                null
+              ]
+            ],
+            "seen": [
+              7,
+              17,
+              19,
+              20,
+              21,
+              22,
+              23,
+              24,
+              25,
+              27,
+              28,
+              29,
+              31,
+              32,
+              34,
+              35,
+              36,
+              37,
+              38,
+              40,
+              42,
+              43,
+              44,
+              46,
+              47,
+              48,
+              51
+            ],
+            "top": 37,
+            "out": [
+              false,
+              false,
+              false,
+              false
+            ],
+            "totals": [
+              0,
+              0,
+              1,
+              -1
+            ],
+            "stack_count": 1,
+            "stack_owner": 2,
+            "resolved_turn": 24,
+            "raw_scores": [
+              3,
+              6,
+              -1,
+              1
+            ]
+          }
+        ],
+        "go_out": [],
+        "counts": {
+          "opening": 1,
+          "draw": 24,
+          "replace": 11,
+          "discard": 24,
+          "match": 9,
+          "own_peek": 4,
+          "reaction_tie": 2,
+          "opponent_peek": 2,
+          "blind_swap": 2,
+          "call": 1,
+          "stack_penalty": 1,
+          "call_success": 1,
+          "score": 1
+        },
+        "tiebreak": false,
+        "trace": [
+          {
+            "turn": 0,
+            "event": "opening",
+            "starter": 3,
+            "cards": [
+              [
+                51,
+                28,
+                34,
+                16
+              ],
+              [
+                23,
+                47,
+                27,
+                48
+              ],
+              [
+                43,
+                38,
+                22,
+                7
+              ],
+              [
+                17,
+                42,
+                19,
+                36
+              ]
+            ]
+          },
+          {
+            "turn": 1,
+            "event": "draw",
+            "player": 3,
+            "source": "deck",
+            "card": 1
+          },
+          {
+            "turn": 1,
+            "event": "replace",
+            "player": 3,
+            "slot": 1,
+            "card": 1,
+            "outgoing": 42
+          },
+          {
+            "turn": 1,
+            "event": "discard",
+            "player": 3,
+            "card": 42,
+            "from_draw": false
+          },
+          {
+            "turn": 1,
+            "event": "match",
+            "player": 2,
+            "target": 2,
+            "slot": 0,
+            "card": 43,
+            "stack_count": 2,
+            "owner": 3,
+            "cue": "public"
+          },
+          {
+            "turn": 2,
+            "event": "draw",
+            "player": 0,
+            "source": "deck",
+            "card": 9
+          },
+          {
+            "turn": 2,
+            "event": "replace",
+            "player": 0,
+            "slot": 0,
+            "card": 9,
+            "outgoing": 51
+          },
+          {
+            "turn": 2,
+            "event": "discard",
+            "player": 0,
+            "card": 51,
+            "from_draw": false
+          },
+          {
+            "turn": 3,
+            "event": "draw",
+            "player": 1,
+            "source": "deck",
+            "card": 35
+          },
+          {
+            "turn": 3,
+            "event": "discard",
+            "player": 1,
+            "card": 35,
+            "from_draw": true
+          },
+          {
+            "turn": 3,
+            "event": "own_peek",
+            "player": 1,
+            "slot": 2,
+            "card": 27
+          },
+          {
+            "turn": 4,
+            "event": "draw",
+            "player": 2,
+            "source": "deck",
+            "card": 25
+          },
+          {
+            "turn": 4,
+            "event": "discard",
+            "player": 2,
+            "card": 25,
+            "from_draw": true
+          },
+          {
+            "turn": 4,
+            "event": "reaction_tie",
+            "contestants": [
+              1,
+              2
+            ]
+          },
+          {
+            "turn": 4,
+            "event": "match",
+            "player": 1,
+            "target": 1,
+            "slot": 2,
+            "card": 27,
+            "stack_count": 2,
+            "owner": 2,
+            "cue": "public"
+          },
+          {
+            "turn": 4,
+            "event": "own_peek",
+            "player": 2,
+            "slot": 2,
+            "card": 22
+          },
+          {
+            "turn": 5,
+            "event": "draw",
+            "player": 3,
+            "source": "deck",
+            "card": 44
+          },
+          {
+            "turn": 5,
+            "event": "discard",
+            "player": 3,
+            "card": 44,
+            "from_draw": true
+          },
+          {
+            "turn": 5,
+            "event": "reaction_tie",
+            "contestants": [
+              1,
+              3
+            ]
+          },
+          {
+            "turn": 5,
+            "event": "match",
+            "player": 1,
+            "target": 1,
+            "slot": 1,
+            "card": 47,
+            "stack_count": 2,
+            "owner": 3,
+            "cue": "public"
+          },
+          {
+            "turn": 5,
+            "event": "opponent_peek",
+            "player": 3,
+            "target": 1,
+            "slot": 0,
+            "card": 23,
+            "power": 12
+          },
+          {
+            "turn": 6,
+            "event": "draw",
+            "player": 0,
+            "source": "deck",
+            "card": 49
+          },
+          {
+            "turn": 6,
+            "event": "replace",
+            "player": 0,
+            "slot": 1,
+            "card": 49,
+            "outgoing": 28
+          },
+          {
+            "turn": 6,
+            "event": "discard",
+            "player": 0,
+            "card": 28,
+            "from_draw": false
+          },
+          {
+            "turn": 7,
+            "event": "draw",
+            "player": 1,
+            "source": "deck",
+            "card": 15
+          },
+          {
+            "turn": 7,
+            "event": "replace",
+            "player": 1,
+            "slot": 3,
+            "card": 15,
+            "outgoing": 48
+          },
+          {
+            "turn": 7,
+            "event": "discard",
+            "player": 1,
+            "card": 48,
+            "from_draw": false
+          },
+          {
+            "turn": 8,
+            "event": "draw",
+            "player": 2,
+            "source": "discard",
+            "card": 48
+          },
+          {
+            "turn": 8,
+            "event": "replace",
+            "player": 2,
+            "slot": 1,
+            "card": 48,
+            "outgoing": 38
+          },
+          {
+            "turn": 8,
+            "event": "discard",
+            "player": 2,
+            "card": 38,
+            "from_draw": false
+          },
+          {
+            "turn": 9,
+            "event": "draw",
+            "player": 3,
+            "source": "deck",
+            "card": 46
+          },
+          {
+            "turn": 9,
+            "event": "discard",
+            "player": 3,
+            "card": 46,
+            "from_draw": true
+          },
+          {
+            "turn": 9,
+            "event": "opponent_peek",
+            "player": 3,
+            "target": 1,
+            "slot": 3,
+            "card": 15,
+            "power": 12
+          },
+          {
+            "turn": 10,
+            "event": "draw",
+            "player": 0,
+            "source": "deck",
+            "card": 40
+          },
+          {
+            "turn": 10,
+            "event": "discard",
+            "player": 0,
+            "card": 40,
+            "from_draw": true
+          },
+          {
+            "turn": 10,
+            "event": "blind_swap",
+            "player": 0,
+            "target": 2,
+            "slot": 2,
+            "target_slot": 1
+          },
+          {
+            "turn": 11,
+            "event": "draw",
+            "player": 1,
+            "source": "deck",
+            "card": 8
+          },
+          {
+            "turn": 11,
+            "event": "replace",
+            "player": 1,
+            "slot": 0,
+            "card": 8,
+            "outgoing": 23
+          },
+          {
+            "turn": 11,
+            "event": "discard",
+            "player": 1,
+            "card": 23,
+            "from_draw": false
+          },
+          {
+            "turn": 11,
+            "event": "match",
+            "player": 2,
+            "target": 2,
+            "slot": 2,
+            "card": 22,
+            "stack_count": 2,
+            "owner": 1,
+            "cue": "public"
+          },
+          {
+            "turn": 12,
+            "event": "draw",
+            "player": 2,
+            "source": "deck",
+            "card": 21
+          },
+          {
+            "turn": 12,
+            "event": "replace",
+            "player": 2,
+            "slot": 1,
+            "card": 21,
+            "outgoing": 34
+          },
+          {
+            "turn": 12,
+            "event": "discard",
+            "player": 2,
+            "card": 34,
+            "from_draw": false
+          },
+          {
+            "turn": 13,
+            "event": "draw",
+            "player": 3,
+            "source": "deck",
+            "card": 4
+          },
+          {
+            "turn": 13,
+            "event": "replace",
+            "player": 3,
+            "slot": 2,
+            "card": 4,
+            "outgoing": 19
+          },
+          {
+            "turn": 13,
+            "event": "discard",
+            "player": 3,
+            "card": 19,
+            "from_draw": false
+          },
+          {
+            "turn": 13,
+            "event": "match",
+            "player": 3,
+            "target": 3,
+            "slot": 0,
+            "card": 17,
+            "stack_count": 2,
+            "owner": 3,
+            "cue": "private_discard"
+          },
+          {
+            "turn": 14,
+            "event": "draw",
+            "player": 0,
+            "source": "deck",
+            "card": 32
+          },
+          {
+            "turn": 14,
+            "event": "discard",
+            "player": 0,
+            "card": 32,
+            "from_draw": true
+          },
+          {
+            "turn": 14,
+            "event": "own_peek",
+            "player": 0,
+            "slot": 3,
+            "card": 16
+          },
+          {
+            "turn": 15,
+            "event": "draw",
+            "player": 1,
+            "source": "deck",
+            "card": 24
+          },
+          {
+            "turn": 15,
+            "event": "discard",
+            "player": 1,
+            "card": 24,
+            "from_draw": true
+          },
+          {
+            "turn": 16,
+            "event": "draw",
+            "player": 2,
+            "source": "deck",
+            "card": 29
+          },
+          {
+            "turn": 16,
+            "event": "discard",
+            "player": 2,
+            "card": 29,
+            "from_draw": true
+          },
+          {
+            "turn": 16,
+            "event": "own_peek",
+            "player": 2,
+            "slot": 3,
+            "card": 7
+          },
+          {
+            "turn": 17,
+            "event": "draw",
+            "player": 3,
+            "source": "deck",
+            "card": 18
+          },
+          {
+            "turn": 17,
+            "event": "replace",
+            "player": 3,
+            "slot": 3,
+            "card": 18,
+            "outgoing": 36
+          },
+          {
+            "turn": 17,
+            "event": "discard",
+            "player": 3,
+            "card": 36,
+            "from_draw": false
+          },
+          {
+            "turn": 18,
+            "event": "draw",
+            "player": 0,
+            "source": "deck",
+            "card": 20
+          },
+          {
+            "turn": 18,
+            "event": "discard",
+            "player": 0,
+            "card": 20,
+            "from_draw": true
+          },
+          {
+            "turn": 18,
+            "event": "match",
+            "player": 2,
+            "target": 2,
+            "slot": 1,
+            "card": 21,
+            "stack_count": 2,
+            "owner": 0,
+            "cue": "public"
+          },
+          {
+            "turn": 19,
+            "event": "draw",
+            "player": 1,
+            "source": "deck",
+            "card": 31
+          },
+          {
+            "turn": 19,
+            "event": "discard",
+            "player": 1,
+            "card": 31,
+            "from_draw": true
+          },
+          {
+            "turn": 20,
+            "event": "draw",
+            "player": 2,
+            "source": "deck",
+            "card": 37
+          },
+          {
+            "turn": 20,
+            "event": "discard",
+            "player": 2,
+            "card": 37,
+            "from_draw": true
+          },
+          {
+            "turn": 20,
+            "event": "blind_swap",
+            "player": 2,
+            "target": 0,
+            "slot": 3,
+            "target_slot": 2
+          },
+          {
+            "turn": 20,
+            "event": "call",
+            "player": 2
+          },
+          {
+            "turn": 21,
+            "event": "draw",
+            "player": 3,
+            "source": "deck",
+            "card": 13
+          },
+          {
+            "turn": 21,
+            "event": "discard",
+            "player": 3,
+            "card": 13,
+            "from_draw": true
+          },
+          {
+            "turn": 21,
+            "event": "match",
+            "player": 3,
+            "target": 1,
+            "slot": 3,
+            "card": 15,
+            "stack_count": 2,
+            "owner": 3,
+            "cue": "private_discard"
+          },
+          {
+            "turn": 21,
+            "event": "stack_penalty",
+            "player": 3,
+            "target": 1,
+            "slot": 4,
+            "card": 18
+          },
+          {
+            "turn": 22,
+            "event": "draw",
+            "player": 0,
+            "source": "deck",
+            "card": 3
+          },
+          {
+            "turn": 22,
+            "event": "replace",
+            "player": 0,
+            "slot": 2,
+            "card": 3,
+            "outgoing": 7
+          },
+          {
+            "turn": 22,
+            "event": "discard",
+            "player": 0,
+            "card": 7,
+            "from_draw": false
+          },
+          {
+            "turn": 22,
+            "event": "match",
+            "player": 3,
+            "target": 3,
+            "slot": 2,
+            "card": 4,
+            "stack_count": 2,
+            "owner": 0,
+            "cue": "public"
+          },
+          {
+            "turn": 23,
+            "event": "draw",
+            "player": 1,
+            "source": "deck",
+            "card": 11
+          },
+          {
+            "turn": 23,
+            "event": "replace",
+            "player": 1,
+            "slot": 4,
+            "card": 11,
+            "outgoing": 18
+          },
+          {
+            "turn": 23,
+            "event": "discard",
+            "player": 1,
+            "card": 18,
+            "from_draw": false
+          },
+          {
+            "turn": 23,
+            "event": "match",
+            "player": 0,
+            "target": 0,
+            "slot": 3,
+            "card": 16,
+            "stack_count": 2,
+            "owner": 1,
+            "cue": "public"
+          },
+          {
+            "turn": 24,
+            "event": "draw",
+            "player": 2,
+            "source": "deck",
+            "card": 14
+          },
+          {
+            "turn": 24,
+            "event": "discard",
+            "player": 2,
+            "card": 14,
+            "from_draw": true
+          },
+          {
+            "turn": 24,
+            "event": "call_success",
+            "player": 2
+          },
+          {
+            "turn": 24,
+            "event": "score",
+            "raw_scores": [
+              3,
+              6,
+              -1,
+              1
+            ],
+            "scores": [
+              3,
+              6,
+              -1,
+              1
+            ]
+          }
+        ]
+      },
+      {
+        "starter": 0,
+        "opening": [
+          [
+            7,
+            0
+          ],
+          [
+            40,
+            13
+          ],
+          [
+            47,
+            10
+          ],
+          [
+            3,
+            39
+          ]
+        ],
+        "opening_hands": [
+          [
+            7,
+            0,
+            6,
+            41
+          ],
+          [
+            40,
+            13,
+            38,
+            24
+          ],
+          [
+            47,
+            10,
+            21,
+            45
+          ],
+          [
+            3,
+            39,
+            48,
+            1
+          ]
+        ],
+        "raw_scores": [
+          8,
+          8,
+          23,
+          8
+        ],
+        "scores": [
+          8,
+          8,
+          23,
+          8
+        ],
+        "turns": 18,
+        "caller": 1,
+        "call": {
+          "player": 1,
+          "turn": 14,
+          "status": "success",
+          "hands": [
+            [
+              null,
+              null,
+              null,
+              null
+            ],
+            [
+              -1,
+              2,
+              -1,
+              10
+            ],
+            [
+              -1,
+              null,
+              null,
+              null
+            ],
+            [
+              null,
+              -1,
+              null,
+              null
+            ]
+          ],
+          "seen": [
+            2,
+            10,
+            13,
+            14,
+            15,
+            21,
+            26,
+            29,
+            30,
+            34,
+            35,
+            37,
+            38,
+            39,
+            40,
+            41,
+            44,
+            47,
+            48,
+            50
+          ],
+          "top": 13,
+          "out": [
+            false,
+            false,
+            false,
+            false
+          ],
+          "totals": [
+            3,
+            6,
+            0,
+            0
+          ],
+          "stack_count": 1,
+          "stack_owner": 1,
+          "resolved_turn": 18,
+          "raw_scores": [
+            8,
+            8,
+            23,
+            8
+          ]
+        },
+        "calls": [
+          {
+            "player": 1,
+            "turn": 14,
+            "status": "success",
+            "hands": [
+              [
+                null,
+                null,
+                null,
+                null
+              ],
+              [
+                -1,
+                2,
+                -1,
+                10
+              ],
+              [
+                -1,
+                null,
+                null,
+                null
+              ],
+              [
+                null,
+                -1,
+                null,
+                null
+              ]
+            ],
+            "seen": [
+              2,
+              10,
+              13,
+              14,
+              15,
+              21,
+              26,
+              29,
+              30,
+              34,
+              35,
+              37,
+              38,
+              39,
+              40,
+              41,
+              44,
+              47,
+              48,
+              50
+            ],
+            "top": 13,
+            "out": [
+              false,
+              false,
+              false,
+              false
+            ],
+            "totals": [
+              3,
+              6,
+              0,
+              0
+            ],
+            "stack_count": 1,
+            "stack_owner": 1,
+            "resolved_turn": 18,
+            "raw_scores": [
+              8,
+              8,
+              23,
+              8
+            ]
+          }
+        ],
+        "go_out": [],
+        "counts": {
+          "opening": 1,
+          "draw": 18,
+          "discard": 18,
+          "own_peek": 3,
+          "replace": 7,
+          "match": 4,
+          "opponent_peek": 2,
+          "reaction_tie": 1,
+          "king_exchange": 1,
+          "call": 1,
+          "blind_swap": 3,
+          "call_success": 1,
+          "score": 1
+        },
+        "tiebreak": false,
+        "trace": [
+          {
+            "turn": 0,
+            "event": "opening",
+            "starter": 0,
+            "cards": [
+              [
+                7,
+                0,
+                6,
+                41
+              ],
+              [
+                40,
+                13,
+                38,
+                24
+              ],
+              [
+                47,
+                10,
+                21,
+                45
+              ],
+              [
+                3,
+                39,
+                48,
+                1
+              ]
+            ]
+          },
+          {
+            "turn": 1,
+            "event": "draw",
+            "player": 0,
+            "source": "deck",
+            "card": 34
+          },
+          {
+            "turn": 1,
+            "event": "discard",
+            "player": 0,
+            "card": 34,
+            "from_draw": true
+          },
+          {
+            "turn": 1,
+            "event": "own_peek",
+            "player": 0,
+            "slot": 2,
+            "card": 6
+          },
+          {
+            "turn": 2,
+            "event": "draw",
+            "player": 1,
+            "source": "deck",
+            "card": 35
+          },
+          {
+            "turn": 2,
+            "event": "discard",
+            "player": 1,
+            "card": 35,
+            "from_draw": true
+          },
+          {
+            "turn": 2,
+            "event": "own_peek",
+            "player": 1,
+            "slot": 2,
+            "card": 38
+          },
+          {
+            "turn": 3,
+            "event": "draw",
+            "player": 2,
+            "source": "deck",
+            "card": 30
+          },
+          {
+            "turn": 3,
+            "event": "replace",
+            "player": 2,
+            "slot": 0,
+            "card": 30,
+            "outgoing": 47
+          },
+          {
+            "turn": 3,
+            "event": "discard",
+            "player": 2,
+            "card": 47,
+            "from_draw": false
+          },
+          {
+            "turn": 4,
+            "event": "draw",
+            "player": 3,
+            "source": "deck",
+            "card": 14
+          },
+          {
+            "turn": 4,
+            "event": "replace",
+            "player": 3,
+            "slot": 1,
+            "card": 14,
+            "outgoing": 39
+          },
+          {
+            "turn": 4,
+            "event": "discard",
+            "player": 3,
+            "card": 39,
+            "from_draw": false
+          },
+          {
+            "turn": 4,
+            "event": "match",
+            "player": 1,
+            "target": 1,
+            "slot": 2,
+            "card": 38,
+            "stack_count": 2,
+            "owner": 3,
+            "cue": "public"
+          },
+          {
+            "turn": 5,
+            "event": "draw",
+            "player": 0,
+            "source": "deck",
+            "card": 15
+          },
+          {
+            "turn": 5,
+            "event": "replace",
+            "player": 0,
+            "slot": 3,
+            "card": 15,
+            "outgoing": 41
+          },
+          {
+            "turn": 5,
+            "event": "discard",
+            "player": 0,
+            "card": 41,
+            "from_draw": false
+          },
+          {
+            "turn": 5,
+            "event": "match",
+            "player": 1,
+            "target": 1,
+            "slot": 0,
+            "card": 40,
+            "stack_count": 2,
+            "owner": 0,
+            "cue": "public"
+          },
+          {
+            "turn": 6,
+            "event": "draw",
+            "player": 1,
+            "source": "deck",
+            "card": 44
+          },
+          {
+            "turn": 6,
+            "event": "discard",
+            "player": 1,
+            "card": 44,
+            "from_draw": true
+          },
+          {
+            "turn": 6,
+            "event": "opponent_peek",
+            "player": 1,
+            "target": 2,
+            "slot": 0,
+            "card": 30,
+            "power": 12
+          },
+          {
+            "turn": 7,
+            "event": "draw",
+            "player": 2,
+            "source": "deck",
+            "card": 29
+          },
+          {
+            "turn": 7,
+            "event": "discard",
+            "player": 2,
+            "card": 29,
+            "from_draw": true
+          },
+          {
+            "turn": 7,
+            "event": "match",
+            "player": 2,
+            "target": 2,
+            "slot": 0,
+            "card": 30,
+            "stack_count": 2,
+            "owner": 2,
+            "cue": "private_discard"
+          },
+          {
+            "turn": 7,
+            "event": "own_peek",
+            "player": 2,
+            "slot": 2,
+            "card": 21
+          },
+          {
+            "turn": 8,
+            "event": "draw",
+            "player": 3,
+            "source": "deck",
+            "card": 37
+          },
+          {
+            "turn": 8,
+            "event": "discard",
+            "player": 3,
+            "card": 37,
+            "from_draw": true
+          },
+          {
+            "turn": 9,
+            "event": "draw",
+            "player": 0,
+            "source": "deck",
+            "card": 11
+          },
+          {
+            "turn": 9,
+            "event": "replace",
+            "player": 0,
+            "slot": 3,
+            "card": 11,
+            "outgoing": 15
+          },
+          {
+            "turn": 9,
+            "event": "discard",
+            "player": 0,
+            "card": 15,
+            "from_draw": false
+          },
+          {
+            "turn": 9,
+            "event": "reaction_tie",
+            "contestants": [
+              1,
+              3
+            ]
+          },
+          {
+            "turn": 9,
+            "event": "match",
+            "player": 3,
+            "target": 3,
+            "slot": 1,
+            "card": 14,
+            "stack_count": 2,
+            "owner": 0,
+            "cue": "public"
+          },
+          {
+            "turn": 10,
+            "event": "draw",
+            "player": 1,
+            "source": "deck",
+            "card": 50
+          },
+          {
+            "turn": 10,
+            "event": "discard",
+            "player": 1,
+            "card": 50,
+            "from_draw": true
+          },
+          {
+            "turn": 10,
+            "event": "opponent_peek",
+            "player": 1,
+            "target": 2,
+            "slot": 1,
+            "card": 10,
+            "power": 13
+          },
+          {
+            "turn": 10,
+            "event": "king_exchange",
+            "player": 1,
+            "target": 2,
+            "slot": 3,
+            "target_slot": 1
+          },
+          {
+            "turn": 11,
+            "event": "draw",
+            "player": 2,
+            "source": "deck",
+            "card": 18
+          },
+          {
+            "turn": 11,
+            "event": "replace",
+            "player": 2,
+            "slot": 2,
+            "card": 18,
+            "outgoing": 21
+          },
+          {
+            "turn": 11,
+            "event": "discard",
+            "player": 2,
+            "card": 21,
+            "from_draw": false
+          },
+          {
+            "turn": 12,
+            "event": "draw",
+            "player": 3,
+            "source": "deck",
+            "card": 20
+          },
+          {
+            "turn": 12,
+            "event": "replace",
+            "player": 3,
+            "slot": 2,
+            "card": 20,
+            "outgoing": 48
+          },
+          {
+            "turn": 12,
+            "event": "discard",
+            "player": 3,
+            "card": 48,
+            "from_draw": false
+          },
+          {
+            "turn": 13,
+            "event": "draw",
+            "player": 0,
+            "source": "deck",
+            "card": 26
+          },
+          {
+            "turn": 13,
+            "event": "discard",
+            "player": 0,
+            "card": 26,
+            "from_draw": true
+          },
+          {
+            "turn": 14,
+            "event": "draw",
+            "player": 1,
+            "source": "deck",
+            "card": 2
+          },
+          {
+            "turn": 14,
+            "event": "replace",
+            "player": 1,
+            "slot": 1,
+            "card": 2,
+            "outgoing": 13
+          },
+          {
+            "turn": 14,
+            "event": "discard",
+            "player": 1,
+            "card": 13,
+            "from_draw": false
+          },
+          {
+            "turn": 14,
+            "event": "call",
+            "player": 1
+          },
+          {
+            "turn": 15,
+            "event": "draw",
+            "player": 2,
+            "source": "deck",
+            "card": 36
+          },
+          {
+            "turn": 15,
+            "event": "discard",
+            "player": 2,
+            "card": 36,
+            "from_draw": true
+          },
+          {
+            "turn": 15,
+            "event": "blind_swap",
+            "player": 2,
+            "target": 1,
+            "slot": 1,
+            "target_slot": 3
+          },
+          {
+            "turn": 16,
+            "event": "draw",
+            "player": 3,
+            "source": "deck",
+            "card": 43
+          },
+          {
+            "turn": 16,
+            "event": "discard",
+            "player": 3,
+            "card": 43,
+            "from_draw": true
+          },
+          {
+            "turn": 16,
+            "event": "blind_swap",
+            "player": 3,
+            "target": 1,
+            "slot": 2,
+            "target_slot": 1
+          },
+          {
+            "turn": 17,
+            "event": "draw",
+            "player": 0,
+            "source": "deck",
+            "card": 32
+          },
+          {
+            "turn": 17,
+            "event": "discard",
+            "player": 0,
+            "card": 32,
+            "from_draw": true
+          },
+          {
+            "turn": 18,
+            "event": "draw",
+            "player": 1,
+            "source": "deck",
+            "card": 42
+          },
+          {
+            "turn": 18,
+            "event": "discard",
+            "player": 1,
+            "card": 42,
+            "from_draw": true
+          },
+          {
+            "turn": 18,
+            "event": "blind_swap",
+            "player": 1,
+            "target": 3,
+            "slot": 1,
+            "target_slot": 2
+          },
+          {
+            "turn": 18,
+            "event": "call_success",
+            "player": 1
+          },
+          {
+            "turn": 18,
+            "event": "score",
+            "raw_scores": [
+              8,
+              8,
+              23,
+              8
+            ],
+            "scores": [
+              8,
+              8,
+              23,
+              8
+            ]
+          }
+        ]
+      }
+    ]
+  },
+  "baseline_calling": {
+    "seed": 8380834778421036199,
+    "winner": 3,
+    "totals": [
+      68,
+      100,
+      63,
+      59
+    ],
+    "rounds": [
+      {
+        "starter": 2,
+        "opening": [
+          [
+            15,
+            41
+          ],
+          [
+            23,
+            27
+          ],
+          [
+            51,
+            48
+          ],
+          [
+            32,
+            11
+          ]
+        ],
+        "opening_hands": [
+          [
+            15,
+            41,
+            12,
+            5
+          ],
+          [
+            23,
+            27,
+            4,
+            46
+          ],
+          [
+            51,
+            48,
+            24,
+            10
+          ],
+          [
+            32,
+            11,
+            21,
+            47
+          ]
+        ],
+        "raw_scores": [
+          0,
+          0,
+          1,
+          -1
+        ],
+        "scores": [
+          0,
+          0,
+          1,
+          -1
+        ],
+        "turns": 63,
+        "caller": 3,
+        "call": {
+          "player": 3,
+          "turn": 60,
+          "status": "success",
+          "hands": [
+            [
+              -1,
+              -1,
+              -1,
+              -1
+            ],
+            [
+              null,
+              -1,
+              null,
+              -1,
+              -1
+            ],
+            [
+              -1,
+              1,
+              -1,
+              -1,
+              -1,
+              -1
+            ],
+            [
+              -1,
+              -1,
+              -1,
+              48
+            ]
+          ],
+          "seen": [
+            1,
+            4,
+            5,
+            9,
+            10,
+            11,
+            12,
+            17,
+            20,
+            21,
+            23,
+            26,
+            29,
+            31,
+            32,
+            34,
+            35,
+            37,
+            38,
+            40,
+            42,
+            44,
+            45,
+            47,
+            48
+          ],
+          "top": 34,
+          "out": [
+            true,
+            false,
+            false,
+            false
+          ],
+          "totals": [
+            0,
+            0,
+            0,
+            0
+          ],
+          "stack_count": 1,
+          "stack_owner": 3,
+          "resolved_turn": 63,
+          "raw_scores": [
+            0,
+            0,
+            1,
+            -1
+          ]
+        },
+        "calls": [
+          {
+            "player": 0,
+            "turn": 11,
+            "status": "canceled",
+            "hands": [
+              [
+                -1,
+                -1,
+                12,
+                -1
+              ],
+              [
+                null,
+                -1,
+                null,
+                null
+              ],
+              [
+                -1,
+                null,
+                null,
+                null,
+                18
+              ],
+              [
+                null,
+                null,
+                -1,
+                null
+              ]
+            ],
+            "seen": [
+              4,
+              5,
+              6,
+              12,
+              14,
+              15,
+              18,
+              20,
+              21,
+              27,
+              32,
+              34,
+              40,
+              41,
+              44,
+              45,
+              51
+            ],
+            "top": 6,
+            "out": [
+              false,
+              false,
+              false,
+              false
+            ],
+            "totals": [
+              0,
+              0,
+              0,
+              0
+            ],
+            "stack_count": 2,
+            "stack_owner": 0,
+            "resolved_turn": 15
+          },
+          {
+            "player": 3,
+            "turn": 60,
+            "status": "success",
+            "hands": [
+              [
+                -1,
+                -1,
+                -1,
+                -1
+              ],
+              [
+                null,
+                -1,
+                null,
+                -1,
+                -1
+              ],
+              [
+                -1,
+                1,
+                -1,
+                -1,
+                -1,
+                -1
+              ],
+              [
+                -1,
+                -1,
+                -1,
+                48
+              ]
+            ],
+            "seen": [
+              1,
+              4,
+              5,
+              9,
+              10,
+              11,
+              12,
+              17,
+              20,
+              21,
+              23,
+              26,
+              29,
+              31,
+              32,
+              34,
+              35,
+              37,
+              38,
+              40,
+              42,
+              44,
+              45,
+              47,
+              48
+            ],
+            "top": 34,
+            "out": [
+              true,
+              false,
+              false,
+              false
+            ],
+            "totals": [
+              0,
+              0,
+              0,
+              0
+            ],
+            "stack_count": 1,
+            "stack_owner": 3,
+            "resolved_turn": 63,
+            "raw_scores": [
+              0,
+              0,
+              1,
+              -1
+            ]
+          }
+        ],
+        "go_out": [
+          0
+        ],
+        "counts": {
+          "opening": 1,
+          "draw": 63,
+          "discard": 63,
+          "opponent_peek": 7,
+          "reaction_tie": 1,
+          "blind_swap": 5,
+          "match": 12,
+          "replace": 13,
+          "own_peek": 6,
+          "stack_penalty": 3,
+          "call": 2,
+          "go_out": 1,
+          "call_canceled": 1,
+          "reshuffle": 1,
+          "call_success": 1,
+          "score": 1
+        },
+        "tiebreak": false,
+        "trace": [
+          {
+            "turn": 0,
+            "event": "opening",
+            "starter": 2,
+            "cards": [
+              [
+                15,
+                41,
+                12,
+                5
+              ],
+              [
+                23,
+                27,
+                4,
+                46
+              ],
+              [
+                51,
+                48,
+                24,
+                10
+              ],
+              [
+                32,
+                11,
+                21,
+                47
+              ]
+            ]
+          },
+          {
+            "turn": 1,
+            "event": "draw",
+            "player": 2,
+            "source": "deck",
+            "card": 45
+          },
+          {
+            "turn": 1,
+            "event": "discard",
+            "player": 2,
+            "card": 45,
+            "from_draw": true
+          },
+          {
+            "turn": 1,
+            "event": "opponent_peek",
+            "player": 2,
+            "target": 3,
+            "slot": 0,
+            "card": 32,
+            "power": 12
+          },
+          {
+            "turn": 2,
+            "event": "draw",
+            "player": 3,
+            "source": "deck",
+            "card": 40
+          },
+          {
+            "turn": 2,
+            "event": "discard",
+            "player": 3,
+            "card": 40,
+            "from_draw": true
+          },
+          {
+            "turn": 2,
+            "event": "reaction_tie",
+            "contestants": [
+              0,
+              3
+            ]
+          },
+          {
+            "turn": 2,
+            "event": "blind_swap",
+            "player": 3,
+            "target": 0,
+            "slot": 0,
+            "target_slot": 0
+          },
+          {
+            "turn": 2,
+            "event": "match",
+            "player": 0,
+            "target": 0,
+            "slot": 1,
+            "card": 41,
+            "stack_count": 2,
+            "owner": 3,
+            "cue": "public"
+          },
+          {
+            "turn": 3,
+            "event": "draw",
+            "player": 0,
+            "source": "deck",
+            "card": 6
+          },
+          {
+            "turn": 3,
+            "event": "replace",
+            "player": 0,
+            "slot": 0,
+            "card": 6,
+            "outgoing": 32
+          },
+          {
+            "turn": 3,
+            "event": "discard",
+            "player": 0,
+            "card": 32,
+            "from_draw": false
+          },
+          {
+            "turn": 4,
+            "event": "draw",
+            "player": 1,
+            "source": "deck",
+            "card": 14
+          },
+          {
+            "turn": 4,
+            "event": "replace",
+            "player": 1,
+            "slot": 1,
+            "card": 14,
+            "outgoing": 27
+          },
+          {
+            "turn": 4,
+            "event": "discard",
+            "player": 1,
+            "card": 27,
+            "from_draw": false
+          },
+          {
+            "turn": 5,
+            "event": "draw",
+            "player": 2,
+            "source": "deck",
+            "card": 44
+          },
+          {
+            "turn": 5,
+            "event": "discard",
+            "player": 2,
+            "card": 44,
+            "from_draw": true
+          },
+          {
+            "turn": 5,
+            "event": "opponent_peek",
+            "player": 2,
+            "target": 0,
+            "slot": 0,
+            "card": 6,
+            "power": 12
+          },
+          {
+            "turn": 6,
+            "event": "draw",
+            "player": 3,
+            "source": "deck",
+            "card": 19
+          },
+          {
+            "turn": 6,
+            "event": "replace",
+            "player": 3,
+            "slot": 0,
+            "card": 19,
+            "outgoing": 15
+          },
+          {
+            "turn": 6,
+            "event": "discard",
+            "player": 3,
+            "card": 15,
+            "from_draw": false
+          },
+          {
+            "turn": 6,
+            "event": "match",
+            "player": 1,
+            "target": 1,
+            "slot": 1,
+            "card": 14,
+            "stack_count": 2,
+            "owner": 3,
+            "cue": "public"
+          },
+          {
+            "turn": 7,
+            "event": "draw",
+            "player": 0,
+            "source": "deck",
+            "card": 34
+          },
+          {
+            "turn": 7,
+            "event": "discard",
+            "player": 0,
+            "card": 34,
+            "from_draw": true
+          },
+          {
+            "turn": 7,
+            "event": "own_peek",
+            "player": 0,
+            "slot": 2,
+            "card": 12
+          },
+          {
+            "turn": 8,
+            "event": "draw",
+            "player": 1,
+            "source": "deck",
+            "card": 49
+          },
+          {
+            "turn": 8,
+            "event": "replace",
+            "player": 1,
+            "slot": 2,
+            "card": 49,
+            "outgoing": 4
+          },
+          {
+            "turn": 8,
+            "event": "discard",
+            "player": 1,
+            "card": 4,
+            "from_draw": false
+          },
+          {
+            "turn": 8,
+            "event": "match",
+            "player": 0,
+            "target": 0,
+            "slot": 0,
+            "card": 6,
+            "stack_count": 2,
+            "owner": 1,
+            "cue": "public"
+          },
+          {
+            "turn": 9,
+            "event": "draw",
+            "player": 2,
+            "source": "discard",
+            "card": 6
+          },
+          {
+            "turn": 9,
+            "event": "replace",
+            "player": 2,
+            "slot": 0,
+            "card": 6,
+            "outgoing": 51
+          },
+          {
+            "turn": 9,
+            "event": "discard",
+            "player": 2,
+            "card": 51,
+            "from_draw": false
+          },
+          {
+            "turn": 10,
+            "event": "draw",
+            "player": 3,
+            "source": "deck",
+            "card": 20
+          },
+          {
+            "turn": 10,
+            "event": "replace",
+            "player": 3,
+            "slot": 2,
+            "card": 20,
+            "outgoing": 21
+          },
+          {
+            "turn": 10,
+            "event": "discard",
+            "player": 3,
+            "card": 21,
+            "from_draw": false
+          },
+          {
+            "turn": 10,
+            "event": "match",
+            "player": 3,
+            "target": 3,
+            "slot": 2,
+            "card": 20,
+            "stack_count": 2,
+            "owner": 3,
+            "cue": "private_discard"
+          },
+          {
+            "turn": 11,
+            "event": "draw",
+            "player": 0,
+            "source": "deck",
+            "card": 18
+          },
+          {
+            "turn": 11,
+            "event": "replace",
+            "player": 0,
+            "slot": 3,
+            "card": 18,
+            "outgoing": 5
+          },
+          {
+            "turn": 11,
+            "event": "discard",
+            "player": 0,
+            "card": 5,
+            "from_draw": false
+          },
+          {
+            "turn": 11,
+            "event": "match",
+            "player": 0,
+            "target": 2,
+            "slot": 0,
+            "card": 6,
+            "stack_count": 2,
+            "owner": 0,
+            "cue": "private_discard"
+          },
+          {
+            "turn": 11,
+            "event": "stack_penalty",
+            "player": 0,
+            "target": 2,
+            "slot": 4,
+            "card": 18
+          },
+          {
+            "turn": 11,
+            "event": "call",
+            "player": 0
+          },
+          {
+            "turn": 12,
+            "event": "draw",
+            "player": 1,
+            "source": "deck",
+            "card": 30
+          },
+          {
+            "turn": 12,
+            "event": "discard",
+            "player": 1,
+            "card": 30,
+            "from_draw": true
+          },
+          {
+            "turn": 12,
+            "event": "own_peek",
+            "player": 1,
+            "slot": 3,
+            "card": 46
+          },
+          {
+            "turn": 13,
+            "event": "draw",
+            "player": 2,
+            "source": "deck",
+            "card": 31
+          },
+          {
+            "turn": 13,
+            "event": "discard",
+            "player": 2,
+            "card": 31,
+            "from_draw": true
+          },
+          {
+            "turn": 13,
+            "event": "own_peek",
+            "player": 2,
+            "slot": 2,
+            "card": 24
+          },
+          {
+            "turn": 14,
+            "event": "draw",
+            "player": 3,
+            "source": "deck",
+            "card": 36
+          },
+          {
+            "turn": 14,
+            "event": "discard",
+            "player": 3,
+            "card": 36,
+            "from_draw": true
+          },
+          {
+            "turn": 15,
+            "event": "draw",
+            "player": 0,
+            "source": "deck",
+            "card": 17
+          },
+          {
+            "turn": 15,
+            "event": "discard",
+            "player": 0,
+            "card": 17,
+            "from_draw": true
+          },
+          {
+            "turn": 15,
+            "event": "match",
+            "player": 0,
+            "target": 2,
+            "slot": 4,
+            "card": 18,
+            "stack_count": 2,
+            "owner": 0,
+            "cue": "private_discard"
+          },
+          {
+            "turn": 15,
+            "event": "stack_penalty",
+            "player": 0,
+            "target": 2,
+            "slot": 5,
+            "card": 12
+          },
+          {
+            "turn": 15,
+            "event": "go_out",
+            "player": 0
+          },
+          {
+            "turn": 15,
+            "event": "call_canceled",
+            "player": 0
+          },
+          {
+            "turn": 16,
+            "event": "draw",
+            "player": 1,
+            "source": "discard",
+            "card": 18
+          },
+          {
+            "turn": 16,
+            "event": "replace",
+            "player": 1,
+            "slot": 3,
+            "card": 18,
+            "outgoing": 46
+          },
+          {
+            "turn": 16,
+            "event": "discard",
+            "player": 1,
+            "card": 46,
+            "from_draw": false
+          },
+          {
+            "turn": 17,
+            "event": "draw",
+            "player": 2,
+            "source": "deck",
+            "card": 37
+          },
+          {
+            "turn": 17,
+            "event": "discard",
+            "player": 2,
+            "card": 37,
+            "from_draw": true
+          },
+          {
+            "turn": 17,
+            "event": "blind_swap",
+            "player": 2,
+            "target": 1,
+            "slot": 2,
+            "target_slot": 3
+          },
+          {
+            "turn": 18,
+            "event": "draw",
+            "player": 3,
+            "source": "deck",
+            "card": 1
+          },
+          {
+            "turn": 18,
+            "event": "replace",
+            "player": 3,
+            "slot": 3,
+            "card": 1,
+            "outgoing": 47
+          },
+          {
+            "turn": 18,
+            "event": "discard",
+            "player": 3,
+            "card": 47,
+            "from_draw": false
+          },
+          {
+            "turn": 19,
+            "event": "draw",
+            "player": 1,
+            "source": "deck",
+            "card": 43
+          },
+          {
+            "turn": 19,
+            "event": "discard",
+            "player": 1,
+            "card": 43,
+            "from_draw": true
+          },
+          {
+            "turn": 19,
+            "event": "blind_swap",
+            "player": 1,
+            "target": 2,
+            "slot": 0,
+            "target_slot": 2
+          },
+          {
+            "turn": 20,
+            "event": "draw",
+            "player": 2,
+            "source": "deck",
+            "card": 38
+          },
+          {
+            "turn": 20,
+            "event": "discard",
+            "player": 2,
+            "card": 38,
+            "from_draw": true
+          },
+          {
+            "turn": 20,
+            "event": "blind_swap",
+            "player": 2,
+            "target": 1,
+            "slot": 2,
+            "target_slot": 0
+          },
+          {
+            "turn": 21,
+            "event": "draw",
+            "player": 3,
+            "source": "deck",
+            "card": 50
+          },
+          {
+            "turn": 21,
+            "event": "discard",
+            "player": 3,
+            "card": 50,
+            "from_draw": true
+          },
+          {
+            "turn": 21,
+            "event": "opponent_peek",
+            "player": 3,
+            "target": 1,
+            "slot": 0,
+            "card": 23,
+            "power": 13
+          },
+          {
+            "turn": 22,
+            "event": "draw",
+            "player": 1,
+            "source": "deck",
+            "card": 7
+          },
+          {
+            "turn": 22,
+            "event": "replace",
+            "player": 1,
+            "slot": 0,
+            "card": 7,
+            "outgoing": 23
+          },
+          {
+            "turn": 22,
+            "event": "discard",
+            "player": 1,
+            "card": 23,
+            "from_draw": false
+          },
+          {
+            "turn": 23,
+            "event": "draw",
+            "player": 2,
+            "source": "deck",
+            "card": 0
+          },
+          {
+            "turn": 23,
+            "event": "replace",
+            "player": 2,
+            "slot": 2,
+            "card": 0,
+            "outgoing": 18
+          },
+          {
+            "turn": 23,
+            "event": "discard",
+            "player": 2,
+            "card": 18,
+            "from_draw": false
+          },
+          {
+            "turn": 23,
+            "event": "match",
+            "player": 3,
+            "target": 3,
+            "slot": 0,
+            "card": 19,
+            "stack_count": 2,
+            "owner": 2,
+            "cue": "public"
+          },
+          {
+            "turn": 24,
+            "event": "draw",
+            "player": 3,
+            "source": "deck",
+            "card": 42
+          },
+          {
+            "turn": 24,
+            "event": "discard",
+            "player": 3,
+            "card": 42,
+            "from_draw": true
+          },
+          {
+            "turn": 25,
+            "event": "draw",
+            "player": 1,
+            "source": "deck",
+            "card": 35
+          },
+          {
+            "turn": 25,
+            "event": "discard",
+            "player": 1,
+            "card": 35,
+            "from_draw": true
+          },
+          {
+            "turn": 25,
+            "event": "own_peek",
+            "player": 1,
+            "slot": 3,
+            "card": 24
+          },
+          {
+            "turn": 26,
+            "event": "draw",
+            "player": 2,
+            "source": "deck",
+            "card": 25
+          },
+          {
+            "turn": 26,
+            "event": "discard",
+            "player": 2,
+            "card": 25,
+            "from_draw": true
+          },
+          {
+            "turn": 26,
+            "event": "match",
+            "player": 2,
+            "target": 1,
+            "slot": 3,
+            "card": 24,
+            "stack_count": 2,
+            "owner": 2,
+            "cue": "private_discard"
+          },
+          {
+            "turn": 26,
+            "event": "stack_penalty",
+            "player": 2,
+            "target": 1,
+            "slot": 4,
+            "card": 10
+          },
+          {
+            "turn": 26,
+            "event": "own_peek",
+            "player": 2,
+            "slot": 5,
+            "card": 12
+          },
+          {
+            "turn": 27,
+            "event": "draw",
+            "player": 3,
+            "source": "deck",
+            "card": 22
+          },
+          {
+            "turn": 27,
+            "event": "discard",
+            "player": 3,
+            "card": 22,
+            "from_draw": true
+          },
+          {
+            "turn": 28,
+            "event": "draw",
+            "player": 1,
+            "source": "deck",
+            "card": 9
+          },
+          {
+            "turn": 28,
+            "event": "replace",
+            "player": 1,
+            "slot": 4,
+            "card": 9,
+            "outgoing": 10
+          },
+          {
+            "turn": 28,
+            "event": "discard",
+            "player": 1,
+            "card": 10,
+            "from_draw": false
+          },
+          {
+            "turn": 28,
+            "event": "match",
+            "player": 1,
+            "target": 1,
+            "slot": 4,
+            "card": 9,
+            "stack_count": 2,
+            "owner": 1,
+            "cue": "private_discard"
+          },
+          {
+            "turn": 29,
+            "event": "draw",
+            "player": 2,
+            "source": "deck",
+            "card": 13
+          },
+          {
+            "turn": 29,
+            "event": "discard",
+            "player": 2,
+            "card": 13,
+            "from_draw": true
+          },
+          {
+            "turn": 29,
+            "event": "match",
+            "player": 2,
+            "target": 2,
+            "slot": 5,
+            "card": 12,
+            "stack_count": 2,
+            "owner": 2,
+            "cue": "private_discard"
+          },
+          {
+            "turn": 30,
+            "event": "draw",
+            "player": 3,
+            "source": "deck",
+            "card": 26
+          },
+          {
+            "turn": 30,
+            "event": "discard",
+            "player": 3,
+            "card": 26,
+            "from_draw": true
+          },
+          {
+            "turn": 31,
+            "event": "draw",
+            "player": 1,
+            "source": "deck",
+            "card": 33
+          },
+          {
+            "turn": 31,
+            "event": "discard",
+            "player": 1,
+            "card": 33,
+            "from_draw": true
+          },
+          {
+            "turn": 32,
+            "event": "draw",
+            "player": 2,
+            "source": "deck",
+            "card": 16
+          },
+          {
+            "turn": 32,
+            "event": "discard",
+            "player": 2,
+            "card": 16,
+            "from_draw": true
+          },
+          {
+            "turn": 33,
+            "event": "draw",
+            "player": 3,
+            "source": "deck",
+            "card": 8
+          },
+          {
+            "turn": 33,
+            "event": "discard",
+            "player": 3,
+            "card": 8,
+            "from_draw": true
+          },
+          {
+            "turn": 33,
+            "event": "match",
+            "player": 3,
+            "target": 3,
+            "slot": 1,
+            "card": 11,
+            "stack_count": 2,
+            "owner": 3,
+            "cue": "private_discard"
+          },
+          {
+            "turn": 34,
+            "event": "draw",
+            "player": 1,
+            "source": "deck",
+            "card": 28
+          },
+          {
+            "turn": 34,
+            "event": "discard",
+            "player": 1,
+            "card": 28,
+            "from_draw": true
+          },
+          {
+            "turn": 35,
+            "event": "draw",
+            "player": 2,
+            "source": "deck",
+            "card": 2
+          },
+          {
+            "turn": 35,
+            "event": "discard",
+            "player": 2,
+            "card": 2,
+            "from_draw": true
+          },
+          {
+            "turn": 35,
+            "event": "match",
+            "player": 2,
+            "target": 2,
+            "slot": 2,
+            "card": 0,
+            "stack_count": 2,
+            "owner": 2,
+            "cue": "private_discard"
+          },
+          {
+            "turn": 36,
+            "event": "draw",
+            "player": 3,
+            "source": "deck",
+            "card": 39
+          },
+          {
+            "turn": 36,
+            "event": "discard",
+            "player": 3,
+            "card": 39,
+            "from_draw": true
+          },
+          {
+            "turn": 37,
+            "event": "draw",
+            "player": 1,
+            "source": "deck",
+            "card": 3
+          },
+          {
+            "turn": 37,
+            "event": "replace",
+            "player": 1,
+            "slot": 0,
+            "card": 3,
+            "outgoing": 7
+          },
+          {
+            "turn": 37,
+            "event": "discard",
+            "player": 1,
+            "card": 7,
+            "from_draw": false
+          },
+          {
+            "turn": 38,
+            "event": "draw",
+            "player": 2,
+            "source": "deck",
+            "card": 29
+          },
+          {
+            "turn": 38,
+            "event": "discard",
+            "player": 2,
+            "card": 29,
+            "from_draw": true
+          },
+          {
+            "turn": 39,
+            "event": "reshuffle"
+          },
+          {
+            "turn": 39,
+            "event": "draw",
+            "player": 3,
+            "source": "deck",
+            "card": 45
+          },
+          {
+            "turn": 39,
+            "event": "discard",
+            "player": 3,
+            "card": 45,
+            "from_draw": true
+          },
+          {
+            "turn": 39,
+            "event": "opponent_peek",
+            "player": 3,
+            "target": 2,
+            "slot": 1,
+            "card": 48,
+            "power": 12
+          },
+          {
+            "turn": 40,
+            "event": "draw",
+            "player": 1,
+            "source": "deck",
+            "card": 10
+          },
+          {
+            "turn": 40,
+            "event": "discard",
+            "player": 1,
+            "card": 10,
+            "from_draw": true
+          },
+          {
+            "turn": 41,
+            "event": "draw",
+            "player": 2,
+            "source": "deck",
+            "card": 37
+          },
+          {
+            "turn": 41,
+            "event": "discard",
+            "player": 2,
+            "card": 37,
+            "from_draw": true
+          },
+          {
+            "turn": 42,
+            "event": "draw",
+            "player": 3,
+            "source": "deck",
+            "card": 17
+          },
+          {
+            "turn": 42,
+            "event": "discard",
+            "player": 3,
+            "card": 17,
+            "from_draw": true
+          },
+          {
+            "turn": 43,
+            "event": "draw",
+            "player": 1,
+            "source": "deck",
+            "card": 4
+          },
+          {
+            "turn": 43,
+            "event": "discard",
+            "player": 1,
+            "card": 4,
+            "from_draw": true
+          },
+          {
+            "turn": 44,
+            "event": "draw",
+            "player": 2,
+            "source": "deck",
+            "card": 20
+          },
+          {
+            "turn": 44,
+            "event": "discard",
+            "player": 2,
+            "card": 20,
+            "from_draw": true
+          },
+          {
+            "turn": 45,
+            "event": "draw",
+            "player": 3,
+            "source": "deck",
+            "card": 42
+          },
+          {
+            "turn": 45,
+            "event": "discard",
+            "player": 3,
+            "card": 42,
+            "from_draw": true
+          },
+          {
+            "turn": 45,
+            "event": "blind_swap",
+            "player": 3,
+            "target": 2,
+            "slot": 3,
+            "target_slot": 1
+          },
+          {
+            "turn": 46,
+            "event": "draw",
+            "player": 1,
+            "source": "deck",
+            "card": 9
+          },
+          {
+            "turn": 46,
+            "event": "discard",
+            "player": 1,
+            "card": 9,
+            "from_draw": true
+          },
+          {
+            "turn": 47,
+            "event": "draw",
+            "player": 2,
+            "source": "deck",
+            "card": 32
+          },
+          {
+            "turn": 47,
+            "event": "discard",
+            "player": 2,
+            "card": 32,
+            "from_draw": true
+          },
+          {
+            "turn": 47,
+            "event": "own_peek",
+            "player": 2,
+            "slot": 1,
+            "card": 1
+          },
+          {
+            "turn": 48,
+            "event": "draw",
+            "player": 3,
+            "source": "deck",
+            "card": 11
+          },
+          {
+            "turn": 48,
+            "event": "discard",
+            "player": 3,
+            "card": 11,
+            "from_draw": true
+          },
+          {
+            "turn": 49,
+            "event": "draw",
+            "player": 1,
+            "source": "deck",
+            "card": 5
+          },
+          {
+            "turn": 49,
+            "event": "discard",
+            "player": 1,
+            "card": 5,
+            "from_draw": true
+          },
+          {
+            "turn": 50,
+            "event": "draw",
+            "player": 2,
+            "source": "deck",
+            "card": 23
+          },
+          {
+            "turn": 50,
+            "event": "discard",
+            "player": 2,
+            "card": 23,
+            "from_draw": true
+          },
+          {
+            "turn": 51,
+            "event": "draw",
+            "player": 3,
+            "source": "deck",
+            "card": 31
+          },
+          {
+            "turn": 51,
+            "event": "discard",
+            "player": 3,
+            "card": 31,
+            "from_draw": true
+          },
+          {
+            "turn": 52,
+            "event": "draw",
+            "player": 1,
+            "source": "deck",
+            "card": 44
+          },
+          {
+            "turn": 52,
+            "event": "discard",
+            "player": 1,
+            "card": 44,
+            "from_draw": true
+          },
+          {
+            "turn": 52,
+            "event": "opponent_peek",
+            "player": 1,
+            "target": 2,
+            "slot": 1,
+            "card": 1,
+            "power": 12
+          },
+          {
+            "turn": 53,
+            "event": "draw",
+            "player": 2,
+            "source": "deck",
+            "card": 12
+          },
+          {
+            "turn": 53,
+            "event": "discard",
+            "player": 2,
+            "card": 12,
+            "from_draw": true
+          },
+          {
+            "turn": 54,
+            "event": "draw",
+            "player": 3,
+            "source": "deck",
+            "card": 40
+          },
+          {
+            "turn": 54,
+            "event": "discard",
+            "player": 3,
+            "card": 40,
+            "from_draw": true
+          },
+          {
+            "turn": 55,
+            "event": "draw",
+            "player": 1,
+            "source": "deck",
+            "card": 38
+          },
+          {
+            "turn": 55,
+            "event": "discard",
+            "player": 1,
+            "card": 38,
+            "from_draw": true
+          },
+          {
+            "turn": 56,
+            "event": "draw",
+            "player": 2,
+            "source": "deck",
+            "card": 47
+          },
+          {
+            "turn": 56,
+            "event": "discard",
+            "player": 2,
+            "card": 47,
+            "from_draw": true
+          },
+          {
+            "turn": 56,
+            "event": "opponent_peek",
+            "player": 2,
+            "target": 1,
+            "slot": 0,
+            "card": 3,
+            "power": 12
+          },
+          {
+            "turn": 57,
+            "event": "draw",
+            "player": 3,
+            "source": "deck",
+            "card": 35
+          },
+          {
+            "turn": 57,
+            "event": "discard",
+            "player": 3,
+            "card": 35,
+            "from_draw": true
+          },
+          {
+            "turn": 58,
+            "event": "draw",
+            "player": 1,
+            "source": "deck",
+            "card": 26
+          },
+          {
+            "turn": 58,
+            "event": "discard",
+            "player": 1,
+            "card": 26,
+            "from_draw": true
+          },
+          {
+            "turn": 59,
+            "event": "draw",
+            "player": 2,
+            "source": "deck",
+            "card": 21
+          },
+          {
+            "turn": 59,
+            "event": "discard",
+            "player": 2,
+            "card": 21,
+            "from_draw": true
+          },
+          {
+            "turn": 60,
+            "event": "draw",
+            "player": 3,
+            "source": "deck",
+            "card": 34
+          },
+          {
+            "turn": 60,
+            "event": "discard",
+            "player": 3,
+            "card": 34,
+            "from_draw": true
+          },
+          {
+            "turn": 60,
+            "event": "call",
+            "player": 3
+          },
+          {
+            "turn": 61,
+            "event": "draw",
+            "player": 1,
+            "source": "deck",
+            "card": 8
+          },
+          {
+            "turn": 61,
+            "event": "discard",
+            "player": 1,
+            "card": 8,
+            "from_draw": true
+          },
+          {
+            "turn": 62,
+            "event": "draw",
+            "player": 2,
+            "source": "deck",
+            "card": 14
+          },
+          {
+            "turn": 62,
+            "event": "discard",
+            "player": 2,
+            "card": 14,
+            "from_draw": true
+          },
+          {
+            "turn": 63,
+            "event": "draw",
+            "player": 3,
+            "source": "deck",
+            "card": 50
+          },
+          {
+            "turn": 63,
+            "event": "discard",
+            "player": 3,
+            "card": 50,
+            "from_draw": true
+          },
+          {
+            "turn": 63,
+            "event": "opponent_peek",
+            "player": 3,
+            "target": 1,
+            "slot": 0,
+            "card": 3,
+            "power": 13
+          },
+          {
+            "turn": 63,
+            "event": "call_success",
+            "player": 3
+          },
+          {
+            "turn": 63,
+            "event": "score",
+            "raw_scores": [
+              0,
+              0,
+              1,
+              -1
+            ],
+            "scores": [
+              0,
+              0,
+              1,
+              -1
+            ]
+          }
+        ]
+      },
+      {
+        "starter": 3,
+        "opening": [
+          [
+            51,
+            28
+          ],
+          [
+            23,
+            47
+          ],
+          [
+            43,
+            38
+          ],
+          [
+            17,
+            42
+          ]
+        ],
+        "opening_hands": [
+          [
+            51,
+            28,
+            34,
+            16
+          ],
+          [
+            23,
+            47,
+            27,
+            48
+          ],
+          [
+            43,
+            38,
+            22,
+            7
+          ],
+          [
+            17,
+            42,
+            19,
+            36
+          ]
+        ],
+        "raw_scores": [
+          6,
+          7,
+          8,
+          13
+        ],
+        "scores": [
+          6,
+          17,
+          8,
+          13
+        ],
+        "turns": 15,
+        "caller": 1,
+        "call": {
+          "player": 1,
+          "turn": 11,
+          "status": "fail",
+          "hands": [
+            [
+              null,
+              null,
+              48,
+              null
+            ],
+            [
+              8,
+              -1,
+              -1,
+              15
+            ],
+            [
+              -1,
+              null,
+              -1,
+              null
+            ],
+            [
+              null,
+              null,
+              null,
+              null
+            ]
+          ],
+          "seen": [
+            8,
+            15,
+            22,
+            23,
+            25,
+            27,
+            28,
+            35,
+            38,
+            40,
+            42,
+            43,
+            44,
+            46,
+            47,
+            48,
+            51
+          ],
+          "top": 22,
+          "out": [
+            false,
+            false,
+            false,
+            false
+          ],
+          "totals": [
+            0,
+            0,
+            1,
+            -1
+          ],
+          "stack_count": 2,
+          "stack_owner": 1,
+          "resolved_turn": 15,
+          "raw_scores": [
+            6,
+            7,
+            8,
+            13
+          ]
+        },
+        "calls": [
+          {
+            "player": 1,
+            "turn": 11,
+            "status": "fail",
+            "hands": [
+              [
+                null,
+                null,
+                48,
+                null
+              ],
+              [
+                8,
+                -1,
+                -1,
+                15
+              ],
+              [
+                -1,
+                null,
+                -1,
+                null
+              ],
+              [
+                null,
+                null,
+                null,
+                null
+              ]
+            ],
+            "seen": [
+              8,
+              15,
+              22,
+              23,
+              25,
+              27,
+              28,
+              35,
+              38,
+              40,
+              42,
+              43,
+              44,
+              46,
+              47,
+              48,
+              51
+            ],
+            "top": 22,
+            "out": [
+              false,
+              false,
+              false,
+              false
+            ],
+            "totals": [
+              0,
+              0,
+              1,
+              -1
+            ],
+            "stack_count": 2,
+            "stack_owner": 1,
+            "resolved_turn": 15,
+            "raw_scores": [
+              6,
+              7,
+              8,
+              13
+            ]
+          }
+        ],
+        "go_out": [],
+        "counts": {
+          "opening": 1,
+          "draw": 15,
+          "replace": 8,
+          "discard": 15,
+          "match": 5,
+          "own_peek": 3,
+          "reaction_tie": 2,
+          "opponent_peek": 2,
+          "blind_swap": 1,
+          "call": 1,
+          "call_fail": 1,
+          "score": 1
+        },
+        "tiebreak": false,
+        "trace": [
+          {
+            "turn": 0,
+            "event": "opening",
+            "starter": 3,
+            "cards": [
+              [
+                51,
+                28,
+                34,
+                16
+              ],
+              [
+                23,
+                47,
+                27,
+                48
+              ],
+              [
+                43,
+                38,
+                22,
+                7
+              ],
+              [
+                17,
+                42,
+                19,
+                36
+              ]
+            ]
+          },
+          {
+            "turn": 1,
+            "event": "draw",
+            "player": 3,
+            "source": "deck",
+            "card": 1
+          },
+          {
+            "turn": 1,
+            "event": "replace",
+            "player": 3,
+            "slot": 1,
+            "card": 1,
+            "outgoing": 42
+          },
+          {
+            "turn": 1,
+            "event": "discard",
+            "player": 3,
+            "card": 42,
+            "from_draw": false
+          },
+          {
+            "turn": 1,
+            "event": "match",
+            "player": 2,
+            "target": 2,
+            "slot": 0,
+            "card": 43,
+            "stack_count": 2,
+            "owner": 3,
+            "cue": "public"
+          },
+          {
+            "turn": 2,
+            "event": "draw",
+            "player": 0,
+            "source": "deck",
+            "card": 9
+          },
+          {
+            "turn": 2,
+            "event": "replace",
+            "player": 0,
+            "slot": 0,
+            "card": 9,
+            "outgoing": 51
+          },
+          {
+            "turn": 2,
+            "event": "discard",
+            "player": 0,
+            "card": 51,
+            "from_draw": false
+          },
+          {
+            "turn": 3,
+            "event": "draw",
+            "player": 1,
+            "source": "deck",
+            "card": 35
+          },
+          {
+            "turn": 3,
+            "event": "discard",
+            "player": 1,
+            "card": 35,
+            "from_draw": true
+          },
+          {
+            "turn": 3,
+            "event": "own_peek",
+            "player": 1,
+            "slot": 2,
+            "card": 27
+          },
+          {
+            "turn": 4,
+            "event": "draw",
+            "player": 2,
+            "source": "deck",
+            "card": 25
+          },
+          {
+            "turn": 4,
+            "event": "discard",
+            "player": 2,
+            "card": 25,
+            "from_draw": true
+          },
+          {
+            "turn": 4,
+            "event": "reaction_tie",
+            "contestants": [
+              1,
+              2
+            ]
+          },
+          {
+            "turn": 4,
+            "event": "match",
+            "player": 1,
+            "target": 1,
+            "slot": 2,
+            "card": 27,
+            "stack_count": 2,
+            "owner": 2,
+            "cue": "public"
+          },
+          {
+            "turn": 4,
+            "event": "own_peek",
+            "player": 2,
+            "slot": 2,
+            "card": 22
+          },
+          {
+            "turn": 5,
+            "event": "draw",
+            "player": 3,
+            "source": "deck",
+            "card": 44
+          },
+          {
+            "turn": 5,
+            "event": "discard",
+            "player": 3,
+            "card": 44,
+            "from_draw": true
+          },
+          {
+            "turn": 5,
+            "event": "reaction_tie",
+            "contestants": [
+              1,
+              3
+            ]
+          },
+          {
+            "turn": 5,
+            "event": "match",
+            "player": 1,
+            "target": 1,
+            "slot": 1,
+            "card": 47,
+            "stack_count": 2,
+            "owner": 3,
+            "cue": "public"
+          },
+          {
+            "turn": 5,
+            "event": "opponent_peek",
+            "player": 3,
+            "target": 1,
+            "slot": 0,
+            "card": 23,
+            "power": 12
+          },
+          {
+            "turn": 6,
+            "event": "draw",
+            "player": 0,
+            "source": "deck",
+            "card": 49
+          },
+          {
+            "turn": 6,
+            "event": "replace",
+            "player": 0,
+            "slot": 1,
+            "card": 49,
+            "outgoing": 28
+          },
+          {
+            "turn": 6,
+            "event": "discard",
+            "player": 0,
+            "card": 28,
+            "from_draw": false
+          },
+          {
+            "turn": 7,
+            "event": "draw",
+            "player": 1,
+            "source": "deck",
+            "card": 15
+          },
+          {
+            "turn": 7,
+            "event": "replace",
+            "player": 1,
+            "slot": 3,
+            "card": 15,
+            "outgoing": 48
+          },
+          {
+            "turn": 7,
+            "event": "discard",
+            "player": 1,
+            "card": 48,
+            "from_draw": false
+          },
+          {
+            "turn": 8,
+            "event": "draw",
+            "player": 2,
+            "source": "discard",
+            "card": 48
+          },
+          {
+            "turn": 8,
+            "event": "replace",
+            "player": 2,
+            "slot": 1,
+            "card": 48,
+            "outgoing": 38
+          },
+          {
+            "turn": 8,
+            "event": "discard",
+            "player": 2,
+            "card": 38,
+            "from_draw": false
+          },
+          {
+            "turn": 9,
+            "event": "draw",
+            "player": 3,
+            "source": "deck",
+            "card": 46
+          },
+          {
+            "turn": 9,
+            "event": "discard",
+            "player": 3,
+            "card": 46,
+            "from_draw": true
+          },
+          {
+            "turn": 9,
+            "event": "opponent_peek",
+            "player": 3,
+            "target": 1,
+            "slot": 3,
+            "card": 15,
+            "power": 12
+          },
+          {
+            "turn": 10,
+            "event": "draw",
+            "player": 0,
+            "source": "deck",
+            "card": 40
+          },
+          {
+            "turn": 10,
+            "event": "discard",
+            "player": 0,
+            "card": 40,
+            "from_draw": true
+          },
+          {
+            "turn": 10,
+            "event": "blind_swap",
+            "player": 0,
+            "target": 2,
+            "slot": 2,
+            "target_slot": 1
+          },
+          {
+            "turn": 11,
+            "event": "draw",
+            "player": 1,
+            "source": "deck",
+            "card": 8
+          },
+          {
+            "turn": 11,
+            "event": "replace",
+            "player": 1,
+            "slot": 0,
+            "card": 8,
+            "outgoing": 23
+          },
+          {
+            "turn": 11,
+            "event": "discard",
+            "player": 1,
+            "card": 23,
+            "from_draw": false
+          },
+          {
+            "turn": 11,
+            "event": "match",
+            "player": 2,
+            "target": 2,
+            "slot": 2,
+            "card": 22,
+            "stack_count": 2,
+            "owner": 1,
+            "cue": "public"
+          },
+          {
+            "turn": 11,
+            "event": "call",
+            "player": 1
+          },
+          {
+            "turn": 12,
+            "event": "draw",
+            "player": 2,
+            "source": "deck",
+            "card": 21
+          },
+          {
+            "turn": 12,
+            "event": "replace",
+            "player": 2,
+            "slot": 1,
+            "card": 21,
+            "outgoing": 34
+          },
+          {
+            "turn": 12,
+            "event": "discard",
+            "player": 2,
+            "card": 34,
+            "from_draw": false
+          },
+          {
+            "turn": 13,
+            "event": "draw",
+            "player": 3,
+            "source": "deck",
+            "card": 4
+          },
+          {
+            "turn": 13,
+            "event": "replace",
+            "player": 3,
+            "slot": 2,
+            "card": 4,
+            "outgoing": 19
+          },
+          {
+            "turn": 13,
+            "event": "discard",
+            "player": 3,
+            "card": 19,
+            "from_draw": false
+          },
+          {
+            "turn": 13,
+            "event": "match",
+            "player": 3,
+            "target": 3,
+            "slot": 0,
+            "card": 17,
+            "stack_count": 2,
+            "owner": 3,
+            "cue": "private_discard"
+          },
+          {
+            "turn": 14,
+            "event": "draw",
+            "player": 0,
+            "source": "deck",
+            "card": 32
+          },
+          {
+            "turn": 14,
+            "event": "discard",
+            "player": 0,
+            "card": 32,
+            "from_draw": true
+          },
+          {
+            "turn": 14,
+            "event": "own_peek",
+            "player": 0,
+            "slot": 3,
+            "card": 16
+          },
+          {
+            "turn": 15,
+            "event": "draw",
+            "player": 1,
+            "source": "deck",
+            "card": 24
+          },
+          {
+            "turn": 15,
+            "event": "discard",
+            "player": 1,
+            "card": 24,
+            "from_draw": true
+          },
+          {
+            "turn": 15,
+            "event": "call_fail",
+            "player": 1
+          },
+          {
+            "turn": 15,
+            "event": "score",
+            "raw_scores": [
+              6,
+              7,
+              8,
+              13
+            ],
+            "scores": [
+              6,
+              17,
+              8,
+              13
+            ]
+          }
+        ]
+      },
+      {
+        "starter": 0,
+        "opening": [
+          [
+            7,
+            0
+          ],
+          [
+            40,
+            13
+          ],
+          [
+            47,
+            10
+          ],
+          [
+            3,
+            39
+          ]
+        ],
+        "opening_hands": [
+          [
+            7,
+            0,
+            6,
+            41
+          ],
+          [
+            40,
+            13,
+            38,
+            24
+          ],
+          [
+            47,
+            10,
+            21,
+            45
+          ],
+          [
+            3,
+            39,
+            48,
+            1
+          ]
+        ],
+        "raw_scores": [
+          6,
+          3,
+          23,
+          8
+        ],
+        "scores": [
+          6,
+          3,
+          23,
+          8
+        ],
+        "turns": 14,
+        "caller": 1,
+        "call": {
+          "player": 1,
+          "turn": 10,
+          "status": "success",
+          "hands": [
+            [
+              null,
+              null,
+              null,
+              null
+            ],
+            [
+              -1,
+              13,
+              -1,
+              7
+            ],
+            [
+              -1,
+              null,
+              null,
+              null
+            ],
+            [
+              null,
+              -1,
+              null,
+              null
+            ]
+          ],
+          "seen": [
+            7,
+            13,
+            14,
+            15,
+            29,
+            30,
+            34,
+            35,
+            37,
+            38,
+            39,
+            40,
+            41,
+            44,
+            47,
+            50
+          ],
+          "top": 50,
+          "out": [
+            false,
+            false,
+            false,
+            false
+          ],
+          "totals": [
+            6,
+            17,
+            9,
+            12
+          ],
+          "stack_count": 1,
+          "stack_owner": 1,
+          "resolved_turn": 14,
+          "raw_scores": [
+            6,
+            3,
+            23,
+            8
+          ]
+        },
+        "calls": [
+          {
+            "player": 1,
+            "turn": 10,
+            "status": "success",
+            "hands": [
+              [
+                null,
+                null,
+                null,
+                null
+              ],
+              [
+                -1,
+                13,
+                -1,
+                7
+              ],
+              [
+                -1,
+                null,
+                null,
+                null
+              ],
+              [
+                null,
+                -1,
+                null,
+                null
+              ]
+            ],
+            "seen": [
+              7,
+              13,
+              14,
+              15,
+              29,
+              30,
+              34,
+              35,
+              37,
+              38,
+              39,
+              40,
+              41,
+              44,
+              47,
+              50
+            ],
+            "top": 50,
+            "out": [
+              false,
+              false,
+              false,
+              false
+            ],
+            "totals": [
+              6,
+              17,
+              9,
+              12
+            ],
+            "stack_count": 1,
+            "stack_owner": 1,
+            "resolved_turn": 14,
+            "raw_scores": [
+              6,
+              3,
+              23,
+              8
+            ]
+          }
+        ],
+        "go_out": [],
+        "counts": {
+          "opening": 1,
+          "draw": 14,
+          "discard": 14,
+          "own_peek": 4,
+          "replace": 7,
+          "match": 5,
+          "opponent_peek": 2,
+          "reaction_tie": 1,
+          "king_exchange": 1,
+          "call": 1,
+          "call_success": 1,
+          "score": 1
+        },
+        "tiebreak": false,
+        "trace": [
+          {
+            "turn": 0,
+            "event": "opening",
+            "starter": 0,
+            "cards": [
+              [
+                7,
+                0,
+                6,
+                41
+              ],
+              [
+                40,
+                13,
+                38,
+                24
+              ],
+              [
+                47,
+                10,
+                21,
+                45
+              ],
+              [
+                3,
+                39,
+                48,
+                1
+              ]
+            ]
+          },
+          {
+            "turn": 1,
+            "event": "draw",
+            "player": 0,
+            "source": "deck",
+            "card": 34
+          },
+          {
+            "turn": 1,
+            "event": "discard",
+            "player": 0,
+            "card": 34,
+            "from_draw": true
+          },
+          {
+            "turn": 1,
+            "event": "own_peek",
+            "player": 0,
+            "slot": 2,
+            "card": 6
+          },
+          {
+            "turn": 2,
+            "event": "draw",
+            "player": 1,
+            "source": "deck",
+            "card": 35
+          },
+          {
+            "turn": 2,
+            "event": "discard",
+            "player": 1,
+            "card": 35,
+            "from_draw": true
+          },
+          {
+            "turn": 2,
+            "event": "own_peek",
+            "player": 1,
+            "slot": 2,
+            "card": 38
+          },
+          {
+            "turn": 3,
+            "event": "draw",
+            "player": 2,
+            "source": "deck",
+            "card": 30
+          },
+          {
+            "turn": 3,
+            "event": "replace",
+            "player": 2,
+            "slot": 0,
+            "card": 30,
+            "outgoing": 47
+          },
+          {
+            "turn": 3,
+            "event": "discard",
+            "player": 2,
+            "card": 47,
+            "from_draw": false
+          },
+          {
+            "turn": 4,
+            "event": "draw",
+            "player": 3,
+            "source": "deck",
+            "card": 14
+          },
+          {
+            "turn": 4,
+            "event": "replace",
+            "player": 3,
+            "slot": 1,
+            "card": 14,
+            "outgoing": 39
+          },
+          {
+            "turn": 4,
+            "event": "discard",
+            "player": 3,
+            "card": 39,
+            "from_draw": false
+          },
+          {
+            "turn": 4,
+            "event": "match",
+            "player": 1,
+            "target": 1,
+            "slot": 2,
+            "card": 38,
+            "stack_count": 2,
+            "owner": 3,
+            "cue": "public"
+          },
+          {
+            "turn": 5,
+            "event": "draw",
+            "player": 0,
+            "source": "deck",
+            "card": 15
+          },
+          {
+            "turn": 5,
+            "event": "replace",
+            "player": 0,
+            "slot": 3,
+            "card": 15,
+            "outgoing": 41
+          },
+          {
+            "turn": 5,
+            "event": "discard",
+            "player": 0,
+            "card": 41,
+            "from_draw": false
+          },
+          {
+            "turn": 5,
+            "event": "match",
+            "player": 1,
+            "target": 1,
+            "slot": 0,
+            "card": 40,
+            "stack_count": 2,
+            "owner": 0,
+            "cue": "public"
+          },
+          {
+            "turn": 6,
+            "event": "draw",
+            "player": 1,
+            "source": "deck",
+            "card": 44
+          },
+          {
+            "turn": 6,
+            "event": "discard",
+            "player": 1,
+            "card": 44,
+            "from_draw": true
+          },
+          {
+            "turn": 6,
+            "event": "opponent_peek",
+            "player": 1,
+            "target": 0,
+            "slot": 0,
+            "card": 7,
+            "power": 12
+          },
+          {
+            "turn": 7,
+            "event": "draw",
+            "player": 2,
+            "source": "deck",
+            "card": 29
+          },
+          {
+            "turn": 7,
+            "event": "discard",
+            "player": 2,
+            "card": 29,
+            "from_draw": true
+          },
+          {
+            "turn": 7,
+            "event": "match",
+            "player": 2,
+            "target": 2,
+            "slot": 0,
+            "card": 30,
+            "stack_count": 2,
+            "owner": 2,
+            "cue": "private_discard"
+          },
+          {
+            "turn": 7,
+            "event": "own_peek",
+            "player": 2,
+            "slot": 2,
+            "card": 21
+          },
+          {
+            "turn": 8,
+            "event": "draw",
+            "player": 3,
+            "source": "deck",
+            "card": 37
+          },
+          {
+            "turn": 8,
+            "event": "discard",
+            "player": 3,
+            "card": 37,
+            "from_draw": true
+          },
+          {
+            "turn": 9,
+            "event": "draw",
+            "player": 0,
+            "source": "deck",
+            "card": 11
+          },
+          {
+            "turn": 9,
+            "event": "replace",
+            "player": 0,
+            "slot": 3,
+            "card": 11,
+            "outgoing": 15
+          },
+          {
+            "turn": 9,
+            "event": "discard",
+            "player": 0,
+            "card": 15,
+            "from_draw": false
+          },
+          {
+            "turn": 9,
+            "event": "reaction_tie",
+            "contestants": [
+              1,
+              3
+            ]
+          },
+          {
+            "turn": 9,
+            "event": "match",
+            "player": 3,
+            "target": 3,
+            "slot": 1,
+            "card": 14,
+            "stack_count": 2,
+            "owner": 0,
+            "cue": "public"
+          },
+          {
+            "turn": 10,
+            "event": "draw",
+            "player": 1,
+            "source": "deck",
+            "card": 50
+          },
+          {
+            "turn": 10,
+            "event": "discard",
+            "player": 1,
+            "card": 50,
+            "from_draw": true
+          },
+          {
+            "turn": 10,
+            "event": "opponent_peek",
+            "player": 1,
+            "target": 0,
+            "slot": 0,
+            "card": 7,
+            "power": 13
+          },
+          {
+            "turn": 10,
+            "event": "king_exchange",
+            "player": 1,
+            "target": 0,
+            "slot": 3,
+            "target_slot": 0
+          },
+          {
+            "turn": 10,
+            "event": "call",
+            "player": 1
+          },
+          {
+            "turn": 11,
+            "event": "draw",
+            "player": 2,
+            "source": "deck",
+            "card": 18
+          },
+          {
+            "turn": 11,
+            "event": "replace",
+            "player": 2,
+            "slot": 2,
+            "card": 18,
+            "outgoing": 21
+          },
+          {
+            "turn": 11,
+            "event": "discard",
+            "player": 2,
+            "card": 21,
+            "from_draw": false
+          },
+          {
+            "turn": 12,
+            "event": "draw",
+            "player": 3,
+            "source": "deck",
+            "card": 20
+          },
+          {
+            "turn": 12,
+            "event": "replace",
+            "player": 3,
+            "slot": 2,
+            "card": 20,
+            "outgoing": 48
+          },
+          {
+            "turn": 12,
+            "event": "discard",
+            "player": 3,
+            "card": 48,
+            "from_draw": false
+          },
+          {
+            "turn": 13,
+            "event": "draw",
+            "player": 0,
+            "source": "deck",
+            "card": 26
+          },
+          {
+            "turn": 13,
+            "event": "discard",
+            "player": 0,
+            "card": 26,
+            "from_draw": true
+          },
+          {
+            "turn": 13,
+            "event": "own_peek",
+            "player": 0,
+            "slot": 0,
+            "card": 24
+          },
+          {
+            "turn": 13,
+            "event": "match",
+            "player": 0,
+            "target": 0,
+            "slot": 0,
+            "card": 24,
+            "stack_count": 2,
+            "owner": 0,
+            "cue": "public"
+          },
+          {
+            "turn": 14,
+            "event": "draw",
+            "player": 1,
+            "source": "deck",
+            "card": 2
+          },
+          {
+            "turn": 14,
+            "event": "replace",
+            "player": 1,
+            "slot": 1,
+            "card": 2,
+            "outgoing": 13
+          },
+          {
+            "turn": 14,
+            "event": "discard",
+            "player": 1,
+            "card": 13,
+            "from_draw": false
+          },
+          {
+            "turn": 14,
+            "event": "call_success",
+            "player": 1
+          },
+          {
+            "turn": 14,
+            "event": "score",
+            "raw_scores": [
+              6,
+              3,
+              23,
+              8
+            ],
+            "scores": [
+              6,
+              3,
+              23,
+              8
+            ]
+          }
+        ]
+      }
+    ]
+  }
+}

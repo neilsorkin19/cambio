@@ -1,0 +1,377 @@
+{
+  "games": 1000,
+  "rounds": 7437,
+  "game_length_rounds": {
+    "n": 1000,
+    "mean": 7.437,
+    "sd": 1.1846663810687101,
+    "percentiles": [
+      6.0,
+      7.0,
+      7.0,
+      8.0,
+      9.0
+    ],
+    "min": 3,
+    "max": 11
+  },
+  "round_turns": {
+    "n": 7437,
+    "mean": 14.897001479091031,
+    "sd": 6.444085477834743,
+    "percentiles": [
+      10.0,
+      12.0,
+      13.0,
+      16.0,
+      21.0
+    ],
+    "min": 10,
+    "max": 63
+  },
+  "round_raw_scores": {
+    "n": 29748,
+    "mean": 10.89313567298642,
+    "sd": 7.527395932534891,
+    "percentiles": [
+      1.0,
+      5.0,
+      10.0,
+      15.0,
+      25.0
+    ],
+    "min": -2,
+    "max": 55
+  },
+  "round_scores": {
+    "n": 29748,
+    "mean": 11.647135941912062,
+    "sd": 7.771739767803865,
+    "percentiles": [
+      1.0,
+      6.0,
+      11.0,
+      17.0,
+      26.0
+    ],
+    "min": -2,
+    "max": 55
+  },
+  "final_scores": {
+    "n": 4000,
+    "mean": 86.61975,
+    "sd": 19.99884117516781,
+    "percentiles": [
+      50.0,
+      73.0,
+      89.0,
+      102.0,
+      114.0
+    ],
+    "min": 14,
+    "max": 136
+  },
+  "winner_totals": {
+    "n": 1000,
+    "mean": 67.155,
+    "sd": 16.31015009115477,
+    "percentiles": [
+      38.95,
+      57.0,
+      68.0,
+      79.0,
+      92.0
+    ],
+    "min": 14,
+    "max": 113
+  },
+  "highest_totals": {
+    "n": 1000,
+    "mean": 108.445,
+    "sd": 6.907437128753883,
+    "percentiles": [
+      100.0,
+      103.0,
+      107.0,
+      112.0,
+      122.0
+    ],
+    "min": 100,
+    "max": 136
+  },
+  "winner_margins": {
+    "n": 1000,
+    "mean": 12.625,
+    "sd": 10.016821437547527,
+    "percentiles": [
+      1.0,
+      4.0,
+      10.0,
+      18.0,
+      33.0
+    ],
+    "min": 1,
+    "max": 61
+  },
+  "games_with_tiebreak_rounds": 22,
+  "round_zero_outs": 318,
+  "calls": {
+    "success": 5194,
+    "fail": 2243,
+    "canceled": 112
+  },
+  "call_by_count": {
+    "1": {
+      "success": 527,
+      "fail": 82,
+      "canceled": 79
+    },
+    "2": {
+      "success": 1910,
+      "fail": 665,
+      "canceled": 33
+    },
+    "3": {
+      "success": 2088,
+      "fail": 1057
+    },
+    "4": {
+      "fail": 439,
+      "success": 669
+    }
+  },
+  "call_by_estimate": {
+    "0": {
+      "success": 252,
+      "fail": 12,
+      "canceled": 4
+    },
+    "3": {
+      "success": 650,
+      "fail": 109,
+      "canceled": 31
+    },
+    "6": {
+      "success": 1735,
+      "fail": 523,
+      "canceled": 44
+    },
+    "9": {
+      "success": 2557,
+      "fail": 1599,
+      "canceled": 33
+    },
+    "12": {},
+    "inf": {}
+  },
+  "call_by_lead": {
+    "<0": {
+      "fail": 20
+    },
+    "0\u20132": {
+      "success": 63,
+      "fail": 2
+    },
+    "2\u20135": {
+      "success": 325,
+      "fail": 298,
+      "canceled": 2
+    },
+    "5+": {
+      "success": 4806,
+      "fail": 1923,
+      "canceled": 110
+    }
+  },
+  "opening_score_bands": {
+    "-2 to 4": {
+      "n": 253,
+      "win_rate": 0.2648221343873518,
+      "round_lowest_rate": 0.4308300395256917,
+      "mean_round_score": 8.909090909090908,
+      "mean_actual_opening": 17.015810276679844
+    },
+    "5 to 9": {
+      "n": 827,
+      "win_rate": 0.26118500604594924,
+      "round_lowest_rate": 0.3192261185006046,
+      "mean_round_score": 10.599758162031439,
+      "mean_actual_opening": 21.685610640870618
+    },
+    "10 to 14": {
+      "n": 1153,
+      "win_rate": 0.2732003469210755,
+      "round_lowest_rate": 0.2723330442324371,
+      "mean_round_score": 11.241977450130095,
+      "mean_actual_opening": 25.71986123156982
+    },
+    "15 to 19": {
+      "n": 944,
+      "win_rate": 0.2266949152542373,
+      "round_lowest_rate": 0.2277542372881356,
+      "mean_round_score": 12.70021186440678,
+      "mean_actual_opening": 30.96080508474576
+    },
+    "20 to 40": {
+      "n": 823,
+      "win_rate": 0.2284325637910085,
+      "round_lowest_rate": 0.2332928311057108,
+      "mean_round_score": 12.352369380315917,
+      "mean_actual_opening": 37.735115431348724
+    }
+  },
+  "opening_red_king": {
+    "n": 300,
+    "win_rate": 0.2966666666666667,
+    "round_lowest_rate": 0.47,
+    "mean_round_score": 9.12,
+    "mean_actual_opening": 21.066666666666666
+  },
+  "opening_no_red_king": {
+    "n": 3700,
+    "win_rate": 0.24621621621621623,
+    "round_lowest_rate": 0.25756756756756755,
+    "mean_round_score": 11.73,
+    "mean_actual_opening": 28.61
+  },
+  "opening_black_king": {
+    "n": 301,
+    "win_rate": 0.23255813953488372,
+    "round_lowest_rate": 0.2026578073089701,
+    "mean_round_score": 12.70764119601329,
+    "mean_actual_opening": 40.27906976744186
+  },
+  "opening_pair": {
+    "n": 253,
+    "win_rate": 0.2885375494071146,
+    "round_lowest_rate": 0.3675889328063241,
+    "mean_round_score": 10.019762845849803,
+    "mean_actual_opening": 26.209486166007906
+  },
+  "opening_pair_without_kings": {
+    "n": 233,
+    "win_rate": 0.2875536480686695,
+    "round_lowest_rate": 0.37339055793991416,
+    "mean_round_score": 9.982832618025752,
+    "mean_actual_opening": 25.69527896995708
+  },
+  "opening_nonpair_without_kings": {
+    "n": 3180,
+    "win_rate": 0.24433962264150944,
+    "round_lowest_rate": 0.25440251572327044,
+    "mean_round_score": 11.763207547169811,
+    "mean_actual_opening": 27.7248427672956
+  },
+  "opening_rank_in_turn_order": {
+    "0": {
+      "n": 1000,
+      "win_rate": 0.239,
+      "round_lowest_rate": 0.302,
+      "mean_round_score": 10.638,
+      "mean_actual_opening": 28.049
+    },
+    "1": {
+      "n": 1000,
+      "win_rate": 0.254,
+      "round_lowest_rate": 0.29,
+      "mean_round_score": 11.511,
+      "mean_actual_opening": 27.882
+    },
+    "2": {
+      "n": 1000,
+      "win_rate": 0.265,
+      "round_lowest_rate": 0.272,
+      "mean_round_score": 11.544,
+      "mean_actual_opening": 27.923
+    },
+    "3": {
+      "n": 1000,
+      "win_rate": 0.242,
+      "round_lowest_rate": 0.23,
+      "mean_round_score": 12.444,
+      "mean_actual_opening": 28.323
+    }
+  },
+  "action_counts": {
+    "opening": 7437,
+    "draw": 110789,
+    "discard": 110789,
+    "blind_swap": 8152,
+    "replace": 52884,
+    "match": 32979,
+    "stack_penalty": 3623,
+    "opponent_peek": 11848,
+    "call": 7549,
+    "own_peek": 18127,
+    "king_exchange": 3195,
+    "call_success": 5194,
+    "score": 7437,
+    "reaction_tie": 6493,
+    "call_fail": 2243,
+    "go_out": 318,
+    "call_canceled": 112,
+    "reshuffle": 125
+  },
+  "policies": [
+    {
+      "policy": "baseline",
+      "games": 1000,
+      "wins": 252,
+      "win_rate": 0.252,
+      "low": 0.226,
+      "high": 0.279,
+      "delta_pp": 0.0,
+      "delta_low": 0.0,
+      "delta_high": 0.0,
+      "mean_score": 86.494,
+      "calls": 1902,
+      "failed": 568,
+      "canceled": 33
+    },
+    {
+      "policy": "early",
+      "games": 1000,
+      "wins": 181,
+      "win_rate": 0.181,
+      "low": 0.157,
+      "high": 0.205,
+      "delta_pp": -7.1,
+      "delta_low": -10.0,
+      "delta_high": -4.1000000000000005,
+      "mean_score": 94.068,
+      "calls": 3630,
+      "failed": 1753,
+      "canceled": 12
+    },
+    {
+      "policy": "cautious",
+      "games": 1000,
+      "wins": 276,
+      "win_rate": 0.276,
+      "low": 0.249,
+      "high": 0.303,
+      "delta_pp": 2.4,
+      "delta_low": 0.1,
+      "delta_high": 4.8,
+      "mean_score": 84.32,
+      "calls": 997,
+      "failed": 179,
+      "canceled": 32
+    },
+    {
+      "policy": "score-only",
+      "games": 1000,
+      "wins": 234,
+      "win_rate": 0.234,
+      "low": 0.208,
+      "high": 0.2600250000000001,
+      "delta_pp": -1.7999999999999998,
+      "delta_low": -2.8000000000000003,
+      "delta_high": -0.8999999999999999,
+      "mean_score": 87.529,
+      "calls": 1996,
+      "failed": 671,
+      "canceled": 38
+    }
+  ]
+}

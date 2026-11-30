@@ -1,0 +1,46 @@
+{
+  "evolved": {
+    "games": 500,
+    "wins": 129,
+    "win_rate": 0.258,
+    "delta": 0.0,
+    "lo": 0.0,
+    "hi": 0.0,
+    "score": 84.952,
+    "calls": 1460,
+    "failed": 385
+  },
+  "counterfactual": {
+    "games": 500,
+    "wins": 140,
+    "win_rate": 0.28,
+    "delta": 0.022,
+    "lo": -0.026,
+    "hi": 0.06605000000000019,
+    "score": 87.376,
+    "calls": 1295,
+    "failed": 430
+  },
+  "physical": {
+    "games": 375,
+    "wins": 117,
+    "win_rate": 0.312,
+    "delta": 0.032,
+    "lo": -0.021333333333333333,
+    "hi": 0.088,
+    "score": 85.71733333333333,
+    "calls": 1005,
+    "failed": 323
+  },
+  "forgetful": {
+    "games": 125,
+    "wins": 23,
+    "win_rate": 0.184,
+    "delta": -0.008,
+    "lo": -0.088,
+    "hi": 0.072,
+    "score": 92.352,
+    "calls": 290,
+    "failed": 107
+  }
+}

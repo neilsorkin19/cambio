@@ -1,0 +1,6 @@
+policy,games,wins,win_rate,delta,delta_lo,delta_hi,mean_score,calls,failed_calls,fallback_calls,discretionary_calls_with_unknowns,draws,discard_draws,own_peeks,opponent_peeks
+champion,500,155,0.31,0.0,0.0,0.0,82.586,720,127,50,0,21778,231,3524,2405
+baseline score cap alone,500,137,0.274,-0.036,-0.08,0.006,84.95,1390,451,35,67,18728,214,3221,2054
+baseline lead alone,500,151,0.302,-0.008,-0.02,0.002,82.876,738,142,33,0,21354,232,3519,2361
+baseline minimum turn alone,500,154,0.308,-0.002,-0.01,0.006,82.908,722,127,49,0,21835,232,3533,2414
+baseline unknown surcharge alone,500,155,0.31,0.0,0.0,0.0,82.51,723,128,50,4,21764,231,3521,2404

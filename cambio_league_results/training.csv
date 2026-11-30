@@ -1,0 +1,51 @@
+phase,generation,policy,n,wins,teacher_wins,mean_score,draw_mode,play_mode,call_mode
+evolution,1,imitation,64,20,20,84.0,0,0,0
+evolution,1,generation-1,64,17,20,82.921875,1,1,1
+evolution,1,clone play only,64,17,20,85.59375,-1,0,-1
+evolution,1,clone call only,64,23,20,81.65625,-1,-1,0
+evolution,1,gen1 play only,64,18,20,83.875,-1,1,-1
+evolution,1,clone draw and play,64,16,20,83.875,0,0,-1
+evolution,1,clone guarded,64,21,20,82.65625,0,0,0
+evolution,1,gen1 guarded,64,19,20,82.6875,1,1,1
+evolution,1,teacher,64,20,20,81.59375,-1,-1,-1
+evolution,2,clone call only,64,21,21,78.453125,-1,-1,0
+evolution,2,clone guarded,64,22,21,77.296875,0,0,0
+evolution,2,g1-0,64,23,21,77.9375,0,0,0
+evolution,2,g1-1,64,21,21,77.828125,0,0,0
+evolution,2,g1-2,64,21,21,77.15625,0,0,0
+evolution,2,g1-3,64,20,21,77.625,1,0,0
+evolution,2,g1-4,64,22,21,77.921875,0,-1,0
+evolution,2,g1-5,64,21,21,78.21875,-1,-1,0
+evolution,2,teacher,64,21,21,78.21875,-1,-1,-1
+evolution,3,g1-0,64,14,15,84.421875,0,0,0
+evolution,3,clone guarded,64,14,15,84.640625,0,0,0
+evolution,3,g2-0,64,15,15,83.484375,0,-1,0
+evolution,3,g2-1,64,15,15,85.296875,0,0,0
+evolution,3,g2-2,64,14,15,84.125,0,-1,0
+evolution,3,g2-3,64,12,15,84.40625,0,0,0
+evolution,3,g2-4,64,13,15,85.0,1,0,0
+evolution,3,g2-5,64,17,15,87.078125,0,1,0
+evolution,3,teacher,64,15,15,83.640625,-1,-1,-1
+evolution,4,g2-5,64,21,21,84.390625,0,1,0
+evolution,4,g2-0,64,19,21,83.375,0,-1,0
+evolution,4,g3-0,64,16,21,83.46875,-1,-1,0
+evolution,4,g3-1,64,19,21,83.375,0,-1,0
+evolution,4,g3-2,64,22,21,84.71875,0,1,0
+evolution,4,g3-3,64,23,21,83.78125,1,1,0
+evolution,4,g3-4,64,19,21,85.109375,0,0,0
+evolution,4,g3-5,64,20,21,84.90625,0,1,0
+evolution,4,teacher,64,21,21,81.78125,-1,-1,-1
+evolution,5,g3-3,64,18,13,84.78125,1,1,0
+evolution,5,g3-2,64,17,13,84.9375,0,1,0
+evolution,5,g4-0,64,18,13,85.46875,0,1,0
+evolution,5,g4-1,64,15,13,85.84375,0,1,0
+evolution,5,g4-2,64,18,13,85.15625,1,1,0
+evolution,5,g4-3,64,17,13,85.40625,0,1,0
+evolution,5,g4-4,64,15,13,84.40625,1,1,-1
+evolution,5,g4-5,64,16,13,85.234375,0,1,0
+evolution,5,teacher,64,13,13,84.40625,-1,-1,-1
+playoff,5,g3-3,160,48,53,85.88125,1,1,0
+playoff,5,g4-2,160,48,53,85.8875,1,1,0
+playoff,5,g2-5,160,44,53,85.525,0,1,0
+playoff,5,imitation,160,46,53,83.36875,0,0,0
+playoff,5,teacher,160,53,53,83.83125,-1,-1,-1

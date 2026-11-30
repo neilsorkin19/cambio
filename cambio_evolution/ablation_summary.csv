@@ -1,0 +1,8 @@
+policy,games,wins,win_rate,delta,delta_lo,delta_hi,mean_score,calls,failed_calls,fallback_calls,discretionary_calls_with_unknowns,draws,discard_draws,own_peeks,opponent_peeks
+champion,500,155,0.31,0.0,0.0,0.0,82.586,720,127,50,0,21778,231,3524,2405
+baseline,500,102,0.204,-0.106,-0.152,-0.06,88.678,1565,566,20,388,18004,689,2783,1920
+baseline pickup cutoff,500,152,0.304,-0.006,-0.04004999999999998,0.028,82.592,693,124,58,0,21567,847,3399,2320
+baseline own-peek value,500,150,0.3,-0.01,-0.04,0.02,83.244,675,125,48,0,21783,197,3247,2387
+baseline rival-peek value,500,155,0.31,0.0,-0.01,0.01,82.544,712,126,49,0,21754,233,3526,2358
+baseline late-grab cost,500,155,0.31,0.0,-0.008,0.008,82.722,718,128,51,0,21596,228,3512,2375
+baseline call thresholds,500,126,0.252,-0.058,-0.104,-0.013949999999999818,87.286,1593,581,19,386,17842,202,3114,1977

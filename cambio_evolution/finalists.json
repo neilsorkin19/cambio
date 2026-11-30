@@ -1,0 +1,54 @@
+[
+  {
+    "call_max": 4,
+    "call_gap": 4,
+    "call_min_turn": 1,
+    "force_call_turn": 60,
+    "name": "g1-3",
+    "unknown_call_cost": 3.0,
+    "draw_cutoff": 9.0,
+    "self_peek_value": 6.0,
+    "rival_peek_value": 5.5,
+    "penalty_buffer": 5.0,
+    "caller_pressure": 0.0
+  },
+  {
+    "call_max": 4,
+    "call_gap": 4,
+    "call_min_turn": 1,
+    "force_call_turn": 60,
+    "name": "g3-2",
+    "unknown_call_cost": 3.0,
+    "draw_cutoff": 9.0,
+    "self_peek_value": 6.0,
+    "rival_peek_value": 5.5,
+    "penalty_buffer": 5.0,
+    "caller_pressure": 0.0
+  },
+  {
+    "call_max": 4,
+    "call_gap": 4,
+    "call_min_turn": 1,
+    "force_call_turn": 60,
+    "name": "g6-1",
+    "unknown_call_cost": 1.5,
+    "draw_cutoff": 9.0,
+    "self_peek_value": 6.0,
+    "rival_peek_value": 5.5,
+    "penalty_buffer": 5.0,
+    "caller_pressure": 0.0
+  },
+  {
+    "call_max": 4,
+    "call_gap": 4,
+    "call_min_turn": 1,
+    "force_call_turn": 60,
+    "name": "g6-2",
+    "unknown_call_cost": 0.0,
+    "draw_cutoff": 9.0,
+    "self_peek_value": 6.0,
+    "rival_peek_value": 5.5,
+    "penalty_buffer": 5.0,
+    "caller_pressure": 0.0
+  }
+]

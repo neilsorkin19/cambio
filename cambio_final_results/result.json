@@ -1,0 +1,39 @@
+{
+  "selected": "Belief caller",
+  "policies": {
+    "evolved rules": "evolved",
+    "first evolved net": "neural",
+    "imitation net": "imitation",
+    "earlier cautious": "cautious",
+    "second evolved rules": "repeat_evolved",
+    "Residual neural": "cambio_neural_league:load_league_policy",
+    "Belief caller": "cambio_belief:make_belief:calls",
+    "Rollout caller": "cambio_counterfactual:load_policy"
+  },
+  "held_out": {
+    "physical": {
+      "n": 400,
+      "challenger": 0.2675,
+      "rules": 0.255,
+      "diff": 0.0125,
+      "low": -0.0375,
+      "high": 0.0625
+    },
+    "forgetful": {
+      "n": 400,
+      "challenger": 0.29,
+      "rules": 0.2725,
+      "diff": 0.0175,
+      "low": -0.0325,
+      "high": 0.0675
+    },
+    "all": {
+      "n": 800,
+      "challenger": 0.27875,
+      "rules": 0.26375,
+      "diff": 0.015,
+      "low": -0.01875,
+      "high": 0.05
+    }
+  }
+}

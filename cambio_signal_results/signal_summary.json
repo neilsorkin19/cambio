@@ -1,0 +1,794 @@
+{
+  "all": {
+    "wait": {
+      "initial_actual": 12.69,
+      "opening_actual": 10.36944,
+      "opening_estimate": 10.36231,
+      "opening_red_kings": 2.0,
+      "raw_score": 3.63556,
+      "score": 4.50778,
+      "lowest": 0.77944,
+      "sole_lowest": 0.73056,
+      "margin": 3.53167,
+      "rival_mean": 14.0613,
+      "game_win": 0.36,
+      "game_total": 81.32333,
+      "turns": 13.15111,
+      "blind_swaps": 0.91167,
+      "king_swaps": 0.40278,
+      "stack_penalties": 0.44444,
+      "wrong_grabs": 0.0,
+      "n": 1800,
+      "opening_actual_sd": 6.23615,
+      "immediate_success": 0,
+      "immediate_fail": 0,
+      "immediate_canceled": 0
+    },
+    "call_baseline": {
+      "initial_actual": 12.69,
+      "opening_actual": 10.36944,
+      "opening_estimate": 10.36231,
+      "opening_red_kings": 2.0,
+      "raw_score": 9.28444,
+      "score": 11.96222,
+      "lowest": 0.73222,
+      "sole_lowest": 0.70056,
+      "margin": 1.81222,
+      "rival_mean": 20.74796,
+      "game_win": 0.35944,
+      "game_total": 81.52556,
+      "turns": 5.0,
+      "blind_swaps": 0.34222,
+      "king_swaps": 0.16722,
+      "stack_penalties": 0.125,
+      "wrong_grabs": 0.0,
+      "n": 1800,
+      "opening_actual_sd": 6.23615,
+      "immediate_success": 1318,
+      "immediate_fail": 482,
+      "immediate_canceled": 0,
+      "score_vs_wait": 7.45444,
+      "score_vs_wait_ci": [
+        6.9186,
+        7.99003
+      ],
+      "margin_vs_wait": -1.71944,
+      "margin_vs_wait_ci": [
+        -2.37006,
+        -1.05526
+      ],
+      "game_win_vs_wait": -0.00056,
+      "game_win_vs_wait_ci": [
+        -0.02278,
+        0.02111
+      ],
+      "game_total_vs_wait": 0.20222,
+      "game_total_vs_wait_ci": [
+        -0.62339,
+        1.10421
+      ]
+    },
+    "call_strong_hand": {
+      "initial_actual": 12.69,
+      "opening_actual": 10.36944,
+      "opening_estimate": 10.36231,
+      "opening_red_kings": 2.0,
+      "raw_score": 10.15667,
+      "score": 13.32889,
+      "lowest": 0.68278,
+      "sole_lowest": 0.64944,
+      "margin": 0.06944,
+      "rival_mean": 20.48,
+      "game_win": 0.34556,
+      "game_total": 82.69056,
+      "turns": 5.0,
+      "blind_swaps": 0.525,
+      "king_swaps": 0.16222,
+      "stack_penalties": 0.13722,
+      "wrong_grabs": 0.0,
+      "n": 1800,
+      "opening_actual_sd": 6.23615,
+      "immediate_success": 1229,
+      "immediate_fail": 571,
+      "immediate_canceled": 0,
+      "score_vs_wait": 8.82111,
+      "score_vs_wait_ci": [
+        8.25024,
+        9.38517
+      ],
+      "margin_vs_wait": -3.46222,
+      "margin_vs_wait_ci": [
+        -4.16281,
+        -2.75915
+      ],
+      "game_win_vs_wait": -0.01444,
+      "game_win_vs_wait_ci": [
+        -0.03667,
+        0.00778
+      ],
+      "game_total_vs_wait": 1.36722,
+      "game_total_vs_wait_ci": [
+        0.46036,
+        2.23862
+      ],
+      "score_vs_call_baseline": 1.36667,
+      "score_vs_call_baseline_ci": [
+        1.11833,
+        1.62418
+      ],
+      "margin_vs_call_baseline": -1.74278,
+      "margin_vs_call_baseline_ci": [
+        -2.04169,
+        -1.43415
+      ],
+      "game_win_vs_call_baseline": -0.01389,
+      "game_win_vs_call_baseline_ci": [
+        -0.02278,
+        -0.00556
+      ],
+      "game_total_vs_call_baseline": 1.165,
+      "game_total_vs_call_baseline_ci": [
+        0.81719,
+        1.51394
+      ]
+    },
+    "call_known_rule": {
+      "initial_actual": 12.69,
+      "opening_actual": 10.36944,
+      "opening_estimate": 10.36231,
+      "opening_red_kings": 2.0,
+      "raw_score": 14.19333,
+      "score": 19.40444,
+      "lowest": 0.47889,
+      "sole_lowest": 0.45278,
+      "margin": -7.975,
+      "rival_mean": 18.80074,
+      "game_win": 0.26889,
+      "game_total": 87.28,
+      "turns": 5.0,
+      "blind_swaps": 0.49278,
+      "king_swaps": 0.14556,
+      "stack_penalties": 0.71444,
+      "wrong_grabs": 0.0,
+      "n": 1800,
+      "opening_actual_sd": 6.23615,
+      "immediate_success": 862,
+      "immediate_fail": 938,
+      "immediate_canceled": 0,
+      "score_vs_wait": 14.89667,
+      "score_vs_wait_ci": [
+        14.23331,
+        15.57143
+      ],
+      "margin_vs_wait": -11.50667,
+      "margin_vs_wait_ci": [
+        -12.39938,
+        -10.66249
+      ],
+      "game_win_vs_wait": -0.09111,
+      "game_win_vs_wait_ci": [
+        -0.11389,
+        -0.06833
+      ],
+      "game_total_vs_wait": 5.95667,
+      "game_total_vs_wait_ci": [
+        5.06749,
+        6.91599
+      ],
+      "score_vs_call_baseline": 7.44222,
+      "score_vs_call_baseline_ci": [
+        6.92494,
+        7.97085
+      ],
+      "margin_vs_call_baseline": -9.78722,
+      "margin_vs_call_baseline_ci": [
+        -10.47725,
+        -9.14796
+      ],
+      "game_win_vs_call_baseline": -0.09056,
+      "game_win_vs_call_baseline_ci": [
+        -0.10611,
+        -0.07556
+      ],
+      "game_total_vs_call_baseline": 5.75444,
+      "game_total_vs_call_baseline_ci": [
+        5.09021,
+        6.40307
+      ]
+    }
+  },
+  "estimated_6_or_lower": {
+    "wait": {
+      "initial_actual": 11.40594,
+      "opening_actual": 5.46535,
+      "opening_estimate": 4.95644,
+      "opening_red_kings": 2.0,
+      "raw_score": 1.42574,
+      "score": 1.72277,
+      "lowest": 0.88119,
+      "sole_lowest": 0.85149,
+      "margin": 6.31683,
+      "rival_mean": 13.9703,
+      "game_win": 0.38614,
+      "game_total": 80.84158,
+      "turns": 12.51485,
+      "blind_swaps": 0.80198,
+      "king_swaps": 0.46535,
+      "stack_penalties": 0.75248,
+      "wrong_grabs": 0.0,
+      "n": 101,
+      "opening_actual_sd": 5.0904,
+      "immediate_success": 0,
+      "immediate_fail": 0,
+      "immediate_canceled": 0
+    },
+    "call_baseline": {
+      "initial_actual": 11.40594,
+      "opening_actual": 5.46535,
+      "opening_estimate": 4.95644,
+      "opening_red_kings": 2.0,
+      "raw_score": 3.85149,
+      "score": 4.94059,
+      "lowest": 0.89109,
+      "sole_lowest": 0.88119,
+      "margin": 8.59406,
+      "rival_mean": 20.79208,
+      "game_win": 0.36634,
+      "game_total": 77.84158,
+      "turns": 5.0,
+      "blind_swaps": 0.26733,
+      "king_swaps": 0.13861,
+      "stack_penalties": 0.42574,
+      "wrong_grabs": 0.0,
+      "n": 101,
+      "opening_actual_sd": 5.0904,
+      "immediate_success": 90,
+      "immediate_fail": 11,
+      "immediate_canceled": 0,
+      "score_vs_wait": 3.21782,
+      "score_vs_wait_ci": [
+        1.80198,
+        4.70297
+      ],
+      "margin_vs_wait": 2.27723,
+      "margin_vs_wait_ci": [
+        0.26213,
+        4.11931
+      ],
+      "game_win_vs_wait": -0.0198,
+      "game_win_vs_wait_ci": [
+        -0.10891,
+        0.06931
+      ],
+      "game_total_vs_wait": -3.0,
+      "game_total_vs_wait_ci": [
+        -6.35644,
+        0.44554
+      ]
+    },
+    "call_strong_hand": {
+      "initial_actual": 11.40594,
+      "opening_actual": 5.46535,
+      "opening_estimate": 4.95644,
+      "opening_red_kings": 2.0,
+      "raw_score": 5.32673,
+      "score": 7.20792,
+      "lowest": 0.81188,
+      "sole_lowest": 0.81188,
+      "margin": 5.89109,
+      "rival_mean": 20.35644,
+      "game_win": 0.36634,
+      "game_total": 78.93069,
+      "turns": 5.0,
+      "blind_swaps": 0.46535,
+      "king_swaps": 0.12871,
+      "stack_penalties": 0.42574,
+      "wrong_grabs": 0.0,
+      "n": 101,
+      "opening_actual_sd": 5.0904,
+      "immediate_success": 82,
+      "immediate_fail": 19,
+      "immediate_canceled": 0,
+      "score_vs_wait": 5.48515,
+      "score_vs_wait_ci": [
+        3.70767,
+        7.41584
+      ],
+      "margin_vs_wait": -0.42574,
+      "margin_vs_wait_ci": [
+        -2.75297,
+        1.91139
+      ],
+      "game_win_vs_wait": -0.0198,
+      "game_win_vs_wait_ci": [
+        -0.10891,
+        0.07921
+      ],
+      "game_total_vs_wait": -1.91089,
+      "game_total_vs_wait_ci": [
+        -5.35644,
+        1.50495
+      ],
+      "score_vs_call_baseline": 2.26733,
+      "score_vs_call_baseline_ci": [
+        1.10371,
+        3.61386
+      ],
+      "margin_vs_call_baseline": -2.70297,
+      "margin_vs_call_baseline_ci": [
+        -4.34703,
+        -1.30173
+      ],
+      "game_win_vs_call_baseline": 0.0,
+      "game_win_vs_call_baseline_ci": [
+        -0.0495,
+        0.0495
+      ],
+      "game_total_vs_call_baseline": 1.08911,
+      "game_total_vs_call_baseline_ci": [
+        -0.63366,
+        2.78218
+      ]
+    },
+    "call_known_rule": {
+      "initial_actual": 11.40594,
+      "opening_actual": 5.46535,
+      "opening_estimate": 4.95644,
+      "opening_red_kings": 2.0,
+      "raw_score": 8.75248,
+      "score": 12.71287,
+      "lowest": 0.60396,
+      "sole_lowest": 0.59406,
+      "margin": -1.54455,
+      "rival_mean": 18.66997,
+      "game_win": 0.28713,
+      "game_total": 83.89109,
+      "turns": 5.0,
+      "blind_swaps": 0.44554,
+      "king_swaps": 0.09901,
+      "stack_penalties": 0.92079,
+      "wrong_grabs": 0.0,
+      "n": 101,
+      "opening_actual_sd": 5.0904,
+      "immediate_success": 61,
+      "immediate_fail": 40,
+      "immediate_canceled": 0,
+      "score_vs_wait": 10.9901,
+      "score_vs_wait_ci": [
+        8.59876,
+        13.38144
+      ],
+      "margin_vs_wait": -7.86139,
+      "margin_vs_wait_ci": [
+        -10.79208,
+        -4.85619
+      ],
+      "game_win_vs_wait": -0.09901,
+      "game_win_vs_wait_ci": [
+        -0.19802,
+        -0.0099
+      ],
+      "game_total_vs_wait": 3.0495,
+      "game_total_vs_wait_ci": [
+        -1.11411,
+        6.93589
+      ],
+      "score_vs_call_baseline": 7.77228,
+      "score_vs_call_baseline_ci": [
+        5.61856,
+        10.15421
+      ],
+      "margin_vs_call_baseline": -10.13861,
+      "margin_vs_call_baseline_ci": [
+        -12.92079,
+        -7.39084
+      ],
+      "game_win_vs_call_baseline": -0.07921,
+      "game_win_vs_call_baseline_ci": [
+        -0.14851,
+        -0.0099
+      ],
+      "game_total_vs_call_baseline": 6.0495,
+      "game_total_vs_call_baseline_ci": [
+        3.18292,
+        8.94059
+      ]
+    }
+  },
+  "estimated_over_6_through_9": {
+    "wait": {
+      "initial_actual": 11.77306,
+      "opening_actual": 7.2417,
+      "opening_estimate": 7.41094,
+      "opening_red_kings": 2.0,
+      "raw_score": 2.63469,
+      "score": 3.35424,
+      "lowest": 0.85793,
+      "sole_lowest": 0.80996,
+      "margin": 5.19004,
+      "rival_mean": 14.48893,
+      "game_win": 0.35609,
+      "game_total": 80.71771,
+      "turns": 13.08118,
+      "blind_swaps": 0.92251,
+      "king_swaps": 0.39852,
+      "stack_penalties": 0.42804,
+      "wrong_grabs": 0.0,
+      "n": 542,
+      "opening_actual_sd": 4.64642,
+      "immediate_success": 0,
+      "immediate_fail": 0,
+      "immediate_canceled": 0
+    },
+    "call_baseline": {
+      "initial_actual": 11.77306,
+      "opening_actual": 7.2417,
+      "opening_estimate": 7.41094,
+      "opening_red_kings": 2.0,
+      "raw_score": 6.869,
+      "score": 8.58487,
+      "lowest": 0.82841,
+      "sole_lowest": 0.80627,
+      "margin": 5.38192,
+      "rival_mean": 21.131,
+      "game_win": 0.39483,
+      "game_total": 80.10886,
+      "turns": 5.0,
+      "blind_swaps": 0.35978,
+      "king_swaps": 0.15867,
+      "stack_penalties": 0.10332,
+      "wrong_grabs": 0.0,
+      "n": 542,
+      "opening_actual_sd": 4.64642,
+      "immediate_success": 449,
+      "immediate_fail": 93,
+      "immediate_canceled": 0,
+      "score_vs_wait": 5.23063,
+      "score_vs_wait_ci": [
+        4.36153,
+        6.10798
+      ],
+      "margin_vs_wait": 0.19188,
+      "margin_vs_wait_ci": [
+        -0.91425,
+        1.3322
+      ],
+      "game_win_vs_wait": 0.03875,
+      "game_win_vs_wait_ci": [
+        -0.00369,
+        0.07934
+      ],
+      "game_total_vs_wait": -0.60886,
+      "game_total_vs_wait_ci": [
+        -2.13303,
+        0.85152
+      ]
+    },
+    "call_strong_hand": {
+      "initial_actual": 11.77306,
+      "opening_actual": 7.2417,
+      "opening_estimate": 7.41094,
+      "opening_red_kings": 2.0,
+      "raw_score": 7.96863,
+      "score": 10.33026,
+      "lowest": 0.76384,
+      "sole_lowest": 0.7417,
+      "margin": 3.11439,
+      "rival_mean": 20.76445,
+      "game_win": 0.37454,
+      "game_total": 81.6107,
+      "turns": 5.0,
+      "blind_swaps": 0.54982,
+      "king_swaps": 0.15867,
+      "stack_penalties": 0.11624,
+      "wrong_grabs": 0.0,
+      "n": 542,
+      "opening_actual_sd": 4.64642,
+      "immediate_success": 414,
+      "immediate_fail": 128,
+      "immediate_canceled": 0,
+      "score_vs_wait": 6.97601,
+      "score_vs_wait_ci": [
+        6.02214,
+        7.92717
+      ],
+      "margin_vs_wait": -2.07565,
+      "margin_vs_wait_ci": [
+        -3.31375,
+        -0.89553
+      ],
+      "game_win_vs_wait": 0.01845,
+      "game_win_vs_wait_ci": [
+        -0.02214,
+        0.05904
+      ],
+      "game_total_vs_wait": 0.89299,
+      "game_total_vs_wait_ci": [
+        -0.63418,
+        2.49737
+      ],
+      "score_vs_call_baseline": 1.74539,
+      "score_vs_call_baseline_ci": [
+        1.28044,
+        2.29064
+      ],
+      "margin_vs_call_baseline": -2.26753,
+      "margin_vs_call_baseline_ci": [
+        -2.92629,
+        -1.65498
+      ],
+      "game_win_vs_call_baseline": -0.0203,
+      "game_win_vs_call_baseline_ci": [
+        -0.03875,
+        -0.00369
+      ],
+      "game_total_vs_call_baseline": 1.50185,
+      "game_total_vs_call_baseline_ci": [
+        0.84308,
+        2.25567
+      ]
+    },
+    "call_known_rule": {
+      "initial_actual": 11.77306,
+      "opening_actual": 7.2417,
+      "opening_estimate": 7.41094,
+      "opening_red_kings": 2.0,
+      "raw_score": 11.77122,
+      "score": 16.10701,
+      "lowest": 0.56642,
+      "sole_lowest": 0.54613,
+      "margin": -4.46863,
+      "rival_mean": 19.25092,
+      "game_win": 0.30443,
+      "game_total": 85.9059,
+      "turns": 5.0,
+      "blind_swaps": 0.50554,
+      "king_swaps": 0.15867,
+      "stack_penalties": 0.63284,
+      "wrong_grabs": 0.0,
+      "n": 542,
+      "opening_actual_sd": 4.64642,
+      "immediate_success": 307,
+      "immediate_fail": 235,
+      "immediate_canceled": 0,
+      "score_vs_wait": 12.75277,
+      "score_vs_wait_ci": [
+        11.53778,
+        13.97795
+      ],
+      "margin_vs_wait": -9.65867,
+      "margin_vs_wait_ci": [
+        -11.22237,
+        -8.15129
+      ],
+      "game_win_vs_wait": -0.05166,
+      "game_win_vs_wait_ci": [
+        -0.0941,
+        -0.00738
+      ],
+      "game_total_vs_wait": 5.18819,
+      "game_total_vs_wait_ci": [
+        3.60051,
+        6.79336
+      ],
+      "score_vs_call_baseline": 7.52214,
+      "score_vs_call_baseline_ci": [
+        6.6107,
+        8.45397
+      ],
+      "margin_vs_call_baseline": -9.85055,
+      "margin_vs_call_baseline_ci": [
+        -11.04982,
+        -8.65955
+      ],
+      "game_win_vs_call_baseline": -0.09041,
+      "game_win_vs_call_baseline_ci": [
+        -0.11993,
+        -0.06273
+      ],
+      "game_total_vs_call_baseline": 5.79705,
+      "game_total_vs_call_baseline_ci": [
+        4.62325,
+        6.97542
+      ]
+    }
+  },
+  "estimated_over_9": {
+    "wait": {
+      "initial_actual": 13.23163,
+      "opening_actual": 12.26275,
+      "opening_estimate": 12.21679,
+      "opening_red_kings": 2.0,
+      "raw_score": 4.29732,
+      "score": 5.29127,
+      "lowest": 0.73379,
+      "sole_lowest": 0.6828,
+      "margin": 2.51167,
+      "rival_mean": 13.86891,
+      "game_win": 0.35955,
+      "game_total": 81.64909,
+      "turns": 13.23941,
+      "blind_swaps": 0.91616,
+      "king_swaps": 0.39931,
+      "stack_penalties": 0.42524,
+      "wrong_grabs": 0.0,
+      "n": 1157,
+      "opening_actual_sd": 6.15306,
+      "immediate_success": 0,
+      "immediate_fail": 0,
+      "immediate_canceled": 0
+    },
+    "call_baseline": {
+      "initial_actual": 13.23163,
+      "opening_actual": 12.26275,
+      "opening_estimate": 12.21679,
+      "opening_red_kings": 2.0,
+      "raw_score": 10.89023,
+      "score": 14.1573,
+      "lowest": 0.67329,
+      "sole_lowest": 0.63526,
+      "margin": -0.45203,
+      "rival_mean": 20.56468,
+      "game_win": 0.34226,
+      "game_total": 82.5108,
+      "turns": 5.0,
+      "blind_swaps": 0.34054,
+      "king_swaps": 0.17373,
+      "stack_penalties": 0.1089,
+      "wrong_grabs": 0.0,
+      "n": 1157,
+      "opening_actual_sd": 6.15306,
+      "immediate_success": 779,
+      "immediate_fail": 378,
+      "immediate_canceled": 0,
+      "score_vs_wait": 8.86603,
+      "score_vs_wait_ci": [
+        8.18624,
+        9.56057
+      ],
+      "margin_vs_wait": -2.9637,
+      "margin_vs_wait_ci": [
+        -3.82513,
+        -2.09507
+      ],
+      "game_win_vs_wait": -0.01729,
+      "game_win_vs_wait_ci": [
+        -0.04581,
+        0.01124
+      ],
+      "game_total_vs_wait": 0.86171,
+      "game_total_vs_wait_ci": [
+        -0.19965,
+        1.94955
+      ]
+    },
+    "call_strong_hand": {
+      "initial_actual": 13.23163,
+      "opening_actual": 12.26275,
+      "opening_estimate": 12.21679,
+      "opening_red_kings": 2.0,
+      "raw_score": 11.60328,
+      "score": 15.26793,
+      "lowest": 0.63354,
+      "sole_lowest": 0.59205,
+      "margin": -1.86517,
+      "rival_mean": 20.35753,
+      "game_win": 0.33016,
+      "game_total": 83.52463,
+      "turns": 5.0,
+      "blind_swaps": 0.51858,
+      "king_swaps": 0.16681,
+      "stack_penalties": 0.12187,
+      "wrong_grabs": 0.0,
+      "n": 1157,
+      "opening_actual_sd": 6.15306,
+      "immediate_success": 733,
+      "immediate_fail": 424,
+      "immediate_canceled": 0,
+      "score_vs_wait": 9.97666,
+      "score_vs_wait_ci": [
+        9.25006,
+        10.69836
+      ],
+      "margin_vs_wait": -4.37684,
+      "margin_vs_wait_ci": [
+        -5.29062,
+        -3.50635
+      ],
+      "game_win_vs_wait": -0.02939,
+      "game_win_vs_wait_ci": [
+        -0.05577,
+        -0.00259
+      ],
+      "game_total_vs_wait": 1.87554,
+      "game_total_vs_wait_ci": [
+        0.82105,
+        2.96597
+      ],
+      "score_vs_call_baseline": 1.11063,
+      "score_vs_call_baseline_ci": [
+        0.83788,
+        1.4019
+      ],
+      "margin_vs_call_baseline": -1.41314,
+      "margin_vs_call_baseline_ci": [
+        -1.75108,
+        -1.09116
+      ],
+      "game_win_vs_call_baseline": -0.0121,
+      "game_win_vs_call_baseline_ci": [
+        -0.02161,
+        -0.00259
+      ],
+      "game_total_vs_call_baseline": 1.01383,
+      "game_total_vs_call_baseline_ci": [
+        0.64086,
+        1.3989
+      ]
+    },
+    "call_known_rule": {
+      "initial_actual": 13.23163,
+      "opening_actual": 12.26275,
+      "opening_estimate": 12.21679,
+      "opening_red_kings": 2.0,
+      "raw_score": 15.80294,
+      "score": 21.53328,
+      "lowest": 0.42697,
+      "sole_lowest": 0.39672,
+      "margin": -10.17891,
+      "rival_mean": 18.60127,
+      "game_win": 0.25065,
+      "game_total": 88.21953,
+      "turns": 5.0,
+      "blind_swaps": 0.49092,
+      "king_swaps": 0.14347,
+      "stack_penalties": 0.73466,
+      "wrong_grabs": 0.0,
+      "n": 1157,
+      "opening_actual_sd": 6.15306,
+      "immediate_success": 494,
+      "immediate_fail": 663,
+      "immediate_canceled": 0,
+      "score_vs_wait": 16.24201,
+      "score_vs_wait_ci": [
+        15.39827,
+        17.11776
+      ],
+      "margin_vs_wait": -12.69058,
+      "margin_vs_wait_ci": [
+        -13.74028,
+        -11.57427
+      ],
+      "game_win_vs_wait": -0.1089,
+      "game_win_vs_wait_ci": [
+        -0.13915,
+        -0.07952
+      ],
+      "game_total_vs_wait": 6.57044,
+      "game_total_vs_wait_ci": [
+        5.41268,
+        7.75808
+      ],
+      "score_vs_call_baseline": 7.37597,
+      "score_vs_call_baseline_ci": [
+        6.70391,
+        8.08215
+      ],
+      "margin_vs_call_baseline": -9.72688,
+      "margin_vs_call_baseline_ci": [
+        -10.55493,
+        -8.90666
+      ],
+      "game_win_vs_call_baseline": -0.09162,
+      "game_win_vs_call_baseline_ci": [
+        -0.10977,
+        -0.07347
+      ],
+      "game_total_vs_call_baseline": 5.70873,
+      "game_total_vs_call_baseline_ci": [
+        4.90162,
+        6.49784
+      ]
+    }
+  }
+}
