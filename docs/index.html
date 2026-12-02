@@ -4,7 +4,7 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="theme-color" content="#132821">
-  <meta name="description" content="Replay a four-player Cambio game and follow what each seat could see.">
+  <meta name="description" content="Replay a four-player Cambio game, see what each seat knew, and explore illustrated strategy tips.">
   <title>Cambio · Table Replay</title>
   <link rel="stylesheet" href="./styles.css">
   <script type="module" src="./app.mjs"></script>
@@ -13,9 +13,7 @@
   <header class="masthead">
     <div class="page-width masthead-inner">
       <a class="wordmark" href="./" aria-label="Cambio home"><span class="wordmark-suit" aria-hidden="true">♣</span>Cambio</a>
-      <div class="header-tools">
-        <span class="header-detail">Four seats · One deck</span>
-      </div>
+      <a class="strategy-jump" href="#strategy-tips">Strategy tips <span aria-hidden="true">↓</span></a>
     </div>
   </header>
 
@@ -144,6 +142,130 @@
         </details>
       </aside>
     </div>
+
+    <section class="strategy-guide" id="strategy-tips" aria-labelledby="strategy-heading">
+      <div class="strategy-heading">
+        <div>
+          <h2 id="strategy-heading">Strategy tips</h2>
+          <p>Four illustrated situations where the tempting move can backfire.</p>
+        </div>
+        <a href="https://github.com/neilsorkin19/cambio/blob/main/cambio_az_results/cuda_study.md">Read the simulation study <span aria-hidden="true">↗</span></a>
+      </div>
+
+      <article class="tactic tactic-feature">
+        <div class="tactic-body">
+          <h3>Leave the early red King</h3>
+          <p>The −1 looks tempting. Taking it from the pile tells everyone where it is, so an opponent can match it away when another King lands. Early in the round, draw blind when your likely upgrade is modest. After a call, there are fewer turns left to lose it.</p>
+          <p class="tactic-result">In the study, extra early pickups cost 1.0 percentage point in match wins on the deals they changed. Extra pickups after a call gained 3.2 points.</p>
+        </div>
+        <figure class="tactic-scene king-scene">
+          <div class="scene-layout">
+            <div class="scene-group">
+              <div class="scene-cards">
+                <span class="card is-red" role="img" aria-label="King of hearts"><span class="card-rank" aria-hidden="true">K</span><span class="card-suit" aria-hidden="true">♥</span></span>
+              </div>
+              <span class="scene-caption">Public discard · −1</span>
+            </div>
+            <div class="scene-group">
+              <div class="scene-cards">
+                <span class="card" role="img" aria-label="Two of clubs"><span class="card-rank" aria-hidden="true">2</span><span class="card-suit" aria-hidden="true">♣</span></span>
+                <span class="card is-red" role="img" aria-label="Four of diamonds"><span class="card-rank" aria-hidden="true">4</span><span class="card-suit" aria-hidden="true">♦</span></span>
+                <span class="card face-down" role="img" aria-label="Unknown card"><span class="scene-unknown" aria-hidden="true">?</span></span>
+                <span class="card face-down" role="img" aria-label="Unknown card"><span class="scene-unknown" aria-hidden="true">?</span></span>
+              </div>
+              <span class="scene-caption">Your hand · two cards unknown</span>
+            </div>
+          </div>
+          <figcaption class="king-choices">
+            <div><span>Early · no call</span><strong>Draw from the deck</strong></div>
+            <div><span>After a Cambio call</span><strong>Favor the King if your slot is worth about 4+.</strong></div>
+          </figcaption>
+        </figure>
+      </article>
+
+      <div class="tactic-grid">
+        <article class="tactic">
+          <figure class="tactic-scene">
+            <div class="scene-layout">
+              <div class="scene-group">
+                <div class="scene-cards">
+                  <span class="card" role="img" aria-label="Eight of clubs"><span class="card-rank" aria-hidden="true">8</span><span class="card-suit" aria-hidden="true">♣</span></span>
+                </div>
+                <span class="scene-caption">Your draw</span>
+              </div>
+              <div class="scene-group">
+                <div class="scene-cards">
+                  <span class="card" role="img" aria-label="Queen of spades"><span class="card-rank" aria-hidden="true">Q</span><span class="card-suit" aria-hidden="true">♠</span></span>
+                  <span class="card face-down scene-target" role="img" aria-label="Unknown card to peek at"><span class="scene-unknown" aria-hidden="true">?</span></span>
+                </div>
+                <span class="scene-caption">Your hand · peek here ↑</span>
+              </div>
+            </div>
+            <figcaption>Replacing the Queen saves 7 points now. A peek can reveal which slot to improve next.</figcaption>
+          </figure>
+          <div class="tactic-body">
+            <h3>Keep the Queen. Use the peek.</h3>
+            <p>If a 7–9 would replace a known Jack, Queen, or black King, use its peek when you have an unknown own card and no known match to the drawn rank.</p>
+            <p class="tactic-result">+2.3 percentage points in match wins on affected deals.</p>
+          </div>
+        </article>
+
+        <article class="tactic">
+          <figure class="tactic-scene">
+            <div class="scene-layout">
+              <div class="scene-group">
+                <div class="scene-cards scene-stack">
+                  <span class="card is-red" role="img" aria-label="Nine of diamonds"><span class="card-rank" aria-hidden="true">9</span><span class="card-suit" aria-hidden="true">♦</span></span>
+                  <span class="card" role="img" aria-label="Nine of clubs"><span class="card-rank" aria-hidden="true">9</span><span class="card-suit" aria-hidden="true">♣</span></span>
+                </div>
+                <span class="scene-caption">Rival’s stack · 2 cards</span>
+              </div>
+              <span class="scene-arrow" aria-hidden="true">←</span>
+              <div class="scene-group">
+                <div class="scene-cards">
+                  <span class="card" role="img" aria-label="Nine of spades"><span class="card-rank" aria-hidden="true">9</span><span class="card-suit" aria-hidden="true">♠</span></span>
+                </div>
+                <span class="scene-caption">Your match</span>
+              </div>
+            </div>
+            <figcaption>If your rival gives you a 6, your score drops by 3 and theirs drops by 6.</figcaption>
+          </figure>
+          <div class="tactic-body">
+            <h3>Pass on the third card</h3>
+            <p>Adding the third or later card to someone else’s pile means taking a card from the stack owner. Even when that gift lowers your score, it may help them more.</p>
+            <p class="tactic-result">Automatically taking late matches cost 7.3 percentage points on affected deals.</p>
+          </div>
+        </article>
+
+        <article class="tactic">
+          <figure class="tactic-scene">
+            <div class="scene-layout">
+              <div class="scene-group">
+                <div class="scene-cards">
+                  <span class="scene-score"><strong>58</strong><small>You</small></span>
+                  <span class="scene-score"><strong>72</strong><small>Closest rival</small></span>
+                </div>
+                <span class="scene-caption">Match totals</span>
+              </div>
+              <div class="scene-group">
+                <div class="scene-cards">
+                  <span class="card face-down" role="img" aria-label="Unknown card"><span class="scene-unknown" aria-hidden="true">?</span></span>
+                  <span class="card face-down" role="img" aria-label="Unknown card"><span class="scene-unknown" aria-hidden="true">?</span></span>
+                </div>
+                <span class="scene-caption">Two unknowns in your hand</span>
+              </div>
+            </div>
+            <figcaption>You lead by 14. A failed call adds 10 points, and rivals still get a final turn.</figcaption>
+          </figure>
+          <div class="tactic-body">
+            <h3>Wait when your hand is uncertain</h3>
+            <p>Check your hand against the table before calling. A cushion on the scoreboard says little about who will finish this round with the lowest hand.</p>
+            <p class="tactic-result">Calling solely on a 12+ point match lead dropped wins from 60.5% to 47.3% on affected deals.</p>
+          </div>
+        </article>
+      </div>
+      <p class="strategy-note">Illustrative hands. The figures come from matched simulated deals where a tactic changed play.</p>
+    </section>
   </main>
 
 </body>
