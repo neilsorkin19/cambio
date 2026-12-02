@@ -6,7 +6,7 @@ const setText = (id, value) => {
   if (node) node.textContent = value;
 };
 const COLORS = ['#dfac64', '#8bcfc2', '#e49ca0', '#a9a1e6'];
-const FEATURE_EVENTS = new Set(['opening', 'call', 'call_canceled', 'go_out', 'score']);
+const FEATURE_EVENTS = new Set(['opening', 'own_peek', 'opponent_peek', 'call', 'call_canceled', 'go_out', 'score']);
 const SWAP_EVENTS = new Set(['blind_swap', 'king_exchange']);
 
 function option(value, label) {
@@ -53,6 +53,7 @@ function loadReplay({ frames, names, cards, seed }) {
   const lastIndex = frames.length - 1;
   const openingByRound = new Map(frames.flatMap((frame, index) => frame.e === 'opening' ? [[frame.r, index]] : []));
   const speed = () => Number(byId('speed-select')?.value) || 1;
+  const frameDuration = (frame = current()) => (FEATURE_EVENTS.has(frame.e) ? 2400 : 1400) / speed();
   const seatId = (player) => (player - state.viewer + names.length) % names.length;
   const armAnimator = table && createArmAnimator(table, {
     getSeat: (player) => byId('hand-heading-' + seatId(player)) ?? byId('seat-' + seatId(player)),
@@ -83,9 +84,15 @@ function loadReplay({ frames, names, cards, seed }) {
       case 'discard':
         return [who + ' discards ' + label(a.card) + '.', 'The matching window opens.'];
       case 'own_peek':
-      case 'opponent_peek':
-        return [who + ' peeks at ' + (e === 'own_peek' ? 'their own card ' : target + '’s card ') + (a.slot + 1) + '.',
-          visible ? 'The peek reveals ' + label(a.card) + '.' : 'Only ' + who + ' sees the card.'];
+      case 'opponent_peek': {
+        const action = who + ' peeks at ' + (e === 'own_peek' ? 'their own card ' : target + '’s card ') + (a.slot + 1) + '.';
+        const detail = state.xray && state.viewer !== a.player
+          ? who + ' sees ' + label(a.card) + '; X-ray also reveals it in this view.'
+          : state.viewer === a.player
+            ? 'Only you see ' + label(a.card) + '.'
+            : 'Only ' + who + ' sees the card; it stays face down from this seat.';
+        return [action, detail];
+      }
       case 'blind_swap':
         return [who + ' swaps cards with ' + target + '.', 'Players who saw either card can track its new position.'];
       case 'king_exchange':
@@ -138,6 +145,7 @@ function loadReplay({ frames, names, cards, seed }) {
       if (seat) seat.dataset.seat = player;
       if (!hand) continue;
       hand.setAttribute('aria-label', names[player] + '’s set');
+      const viewerRows = Math.ceil(perspective[player].length / 2);
       hand.replaceChildren(...perspective[player].map((known, slot) => {
         const { a, e } = frame;
         const shown = known == null && state.xray ? frame.actual[player][slot] : known;
@@ -151,6 +159,16 @@ function loadReplay({ frames, names, cards, seed }) {
         card.dataset.slot = slot;
         card.dataset.cardSeat = player;
         card.dataset.owner = player;
+        if (player === state.viewer) {
+          // Keep each card's slot identity, but put slot 0 nearest the viewer.
+          card.style.gridRow = String(viewerRows - Math.floor(slot / 2));
+          card.style.gridColumn = String(slot % 2 + 1);
+        }
+        if (privateEvent && player === a.target && slot === a.slot && !state.xray) {
+          card.title = state.viewer === a.player
+            ? 'You see this card during the private peek.'
+            : names[a.player] + ' sees this card during a private peek.';
+        }
         return card;
       }));
     }
@@ -311,7 +329,7 @@ function loadReplay({ frames, names, cards, seed }) {
       updatePlayLabel();
       return;
     }
-    timer = setTimeout(tick, (FEATURE_EVENTS.has(current().e) ? 1100 : 660) / speed());
+    timer = setTimeout(tick, frameDuration());
   }
 
   function step(direction) {
@@ -324,7 +342,7 @@ function loadReplay({ frames, names, cards, seed }) {
     if (state.index === lastIndex) setIndex(0);
     state.playing = true;
     updatePlayLabel();
-    timer = setTimeout(tick, 90);
+    timer = setTimeout(tick, frameDuration());
   }
 
   function jump(event) {
@@ -356,6 +374,11 @@ function loadReplay({ frames, names, cards, seed }) {
   bind('xray-toggle', 'change', (event) => {
     state.xray = event.target.checked;
     render();
+  });
+  bind('speed-select', 'change', () => {
+    if (!state.playing) return;
+    clearTimeout(timer);
+    timer = setTimeout(tick, frameDuration());
   });
   bind('jump-call', 'click', () => jump('call'));
   bind('jump-match', 'click', () => jump('match'));
