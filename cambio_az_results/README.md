@@ -31,3 +31,11 @@ These results follow one training run. The model trains on scoring lowest in a r
 - [Learning curve by checkpoint](learning_curve.csv)
 - [Fresh evaluation by table](fresh_summary.csv)
 - [Checkpoint 20](model_20.json)
+
+## Continuation to checkpoint 100
+
+The next run continues the same training schedule from checkpoint 20. It saves every checkpoint and evaluates every tenth one on the fixed tournament. A separate final evaluation uses a new seed and compares checkpoints 20 and 100.
+
+```powershell
+python run_cambio_az.py --output work/az-100 --bootstrap work/az-20 --iterations 100 --eval-every 10 --workers 12 --champion cambio_az_results/reference_champion.json --final-games 1024 --final-reference 20 --final-seed 19485521
+```

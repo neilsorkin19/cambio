@@ -113,6 +113,8 @@ def publish_curve(output, finished):
     curve = []
     for iteration in range(1, finished + 1):
         path = output / f"evaluation_summary_{iteration}.csv"
+        if not path.exists():
+            continue
         with path.open(newline="", encoding="utf-8") as handle:
             curve.extend({"iteration": iteration, **row} for row in csv.DictReader(handle)
                          if row["mode"] in ("policy", "search"))
@@ -120,7 +122,8 @@ def publish_curve(output, finished):
 
 
 def fresh_test(args, checkpoints):
-    fixtures = make_fixtures(args.seed ^ 0xB17BA55, args.final_games)
+    final_seed = args.final_seed if args.final_seed is not None else args.seed ^ 0xB17BA55
+    fixtures = make_fixtures(final_seed, args.final_games)
     rows = []
     reference = []
     for iteration in checkpoints:
@@ -179,18 +182,21 @@ def main():
     parser.add_argument("--eval-simulations", type=int, default=8)
     parser.add_argument("--epochs", type=int, default=30)
     parser.add_argument("--iterations", type=int, default=2)
+    parser.add_argument("--eval-every", type=int, default=1)
     parser.add_argument("--bootstrap", type=Path, help="Copy completed iterations from another run.")
     parser.add_argument("--resume", action="store_true", help="Resume this output directory.")
     parser.add_argument("--final-games", type=int, default=0)
     parser.add_argument("--final-search-games", type=int, default=96)
+    parser.add_argument("--final-reference", type=int, default=2)
+    parser.add_argument("--final-seed", type=int)
     args = parser.parse_args()
     if (args.eval_games % 8 or args.search_games % 8
             or not 8 <= args.search_games <= args.eval_games):
         parser.error("Require positive multiples of eight, with search games no larger than eval games")
     if min(args.rounds) < 1 or min(*args.simulations, args.eval_simulations) < 2:
         parser.error("Require at least one training round and two simulations")
-    if min(args.iterations, args.epochs, args.workers) < 1:
-        parser.error("Require positive iterations, epochs and workers")
+    if min(args.iterations, args.epochs, args.workers, args.eval_every, args.final_reference) < 1:
+        parser.error("Require positive iterations, epochs, workers and evaluation intervals")
     if args.final_games and (args.final_games % 8 or args.final_search_games % 8
                              or not 8 <= args.final_search_games <= args.final_games):
         parser.error("Final evaluations also require positive multiples of eight")
@@ -226,6 +232,8 @@ def main():
                                        ("training_rounds", "csv"), ("evaluation_games", "csv"),
                                        ("evaluation_summary", "csv")):
                     name = f"{prefix}_{iteration}.{suffix}"
+                    if prefix.startswith("evaluation") and not existing["iterations"][iteration - 1]["eval_fixtures"]:
+                        continue
                     copyfile(source / name, args.output / name)
         for item in manifest["iterations"]:
             iteration = item["iteration"]
@@ -264,18 +272,20 @@ def main():
         rollouts = sum(row["simulations"] for row in stats)
         print(f"Iteration {iteration}: {rounds} rounds, {len(new_examples)} new decisions, "
               f"{rollouts} simulated continuations. Evaluating.", flush=True)
-        with ProcessPoolExecutor(max_workers=args.workers, initializer=setup_worker,
-                                 initargs=(checkpoint, args.champion, args.base_weights)) as pool:
-            games = evaluate_stage(pool, fixtures, args.search_games,
-                                   args.eval_simulations, baseline=iteration == 1,
-                                   diagnose=iteration == args.iterations)
-        if iteration == 1:
-            baseline_rows = [row for row in games if row["mode"].startswith("teacher")]
-        else:
-            games.extend(baseline_rows)
-        summary = summarize(games, args.seed + iteration)
-        write(args.output / f"evaluation_games_{iteration}.csv", games)
-        write(args.output / f"evaluation_summary_{iteration}.csv", summary)
+        games, summary = [], []
+        if iteration in (1, args.iterations) or iteration % args.eval_every == 0:
+            with ProcessPoolExecutor(max_workers=args.workers, initializer=setup_worker,
+                                     initargs=(checkpoint, args.champion, args.base_weights)) as pool:
+                games = evaluate_stage(pool, fixtures, args.search_games,
+                                       args.eval_simulations, baseline=iteration == 1,
+                                       diagnose=iteration == args.iterations)
+            if iteration == 1:
+                baseline_rows = [row for row in games if row["mode"].startswith("teacher")]
+            else:
+                games.extend(baseline_rows)
+            summary = summarize(games, args.seed + iteration)
+            write(args.output / f"evaluation_games_{iteration}.csv", games)
+            write(args.output / f"evaluation_summary_{iteration}.csv", summary)
         counts = Counter(row["mode"] for row in games)
         manifest["iterations"].append({
             "iteration": iteration, "self_play_rounds": rounds, "root_budget": budget,
@@ -290,7 +300,7 @@ def main():
                       f"teacher {row['teacher_wins_on_same_fixtures']}", flush=True)
     if args.final_games:
         print("Evaluating on fresh deals.", flush=True)
-        fresh_test(args, sorted({min(2, args.iterations), args.iterations}))
+        fresh_test(args, sorted({min(args.final_reference, args.iterations), args.iterations}))
 
 
 if __name__ == "__main__":
