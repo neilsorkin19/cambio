@@ -40,4 +40,4 @@ The next run continues the same training schedule from checkpoint 20. It saves e
 python run_cambio_az.py --output work/az-100 --bootstrap work/az-20 --iterations 100 --eval-every 10 --workers 12 --champion cambio_az_results/reference_champion.json --final-games 1024 --final-reference 20 --final-seed 19485521
 ```
 
-Through checkpoint 40, the network alone reached 89 wins out of 512, compared with 58 at checkpoint 20 and 130 for the rules. The [continuation curve](continuation_curve.csv) includes each completed evaluation.
+Checkpoint 60 won 101 of 512 fixed games without search and 9 of 48 with search. The evolved rules won 130 of 512 and 12 of 48 on those draws. The [continuation curve](continuation_curve.csv) has the full checkpoint history.
