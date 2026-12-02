@@ -39,3 +39,5 @@ The next run continues the same training schedule from checkpoint 20. It saves e
 ```powershell
 python run_cambio_az.py --output work/az-100 --bootstrap work/az-20 --iterations 100 --eval-every 10 --workers 12 --champion cambio_az_results/reference_champion.json --final-games 1024 --final-reference 20 --final-seed 19485521
 ```
+
+Through checkpoint 40, the network alone reached 89 wins out of 512, compared with 58 at checkpoint 20 and 130 for the rules. The [continuation curve](continuation_curve.csv) includes each completed evaluation.
