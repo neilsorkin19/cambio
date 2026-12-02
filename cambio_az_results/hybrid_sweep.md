@@ -20,3 +20,7 @@ work/cambio_cuda_probe.exe 131072 12
 ```
 
 The probe includes shuffling, private card knowledge, swaps, calling, penalties, and multi-round scoring. It omits powers, grabs, and neural inference. The full-policy tournament uses the existing CPU simulator.
+
+## Halfway results
+
+The first 102,400 games are complete. The [halfway summary](hybrid_sweep_halfway.csv) includes 5,120 deals per policy and lineup. All configurations are continuing to the originally planned sample size.
