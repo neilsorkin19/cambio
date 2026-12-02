@@ -296,6 +296,10 @@ class Round:
         self.stack_owner = None
         self.stack_count = 0
         source = self.policies[player].draw(self.view(player))
+        self.play_draw(player, source)
+
+    def draw_card(self, player, source):
+        """Resolve a draw after the turn has started."""
         take_discard = bool(self.discards) and (source == "discard" or not self.deck and len(self.discards) == 1)
         if take_discard:
             card = self.discards.pop()
@@ -308,9 +312,17 @@ class Round:
         else:
             raise RuntimeError("No drawable card remains")
         self.log("draw", player=player, source="discard" if take_discard else "deck", card=card)
+        return card, take_discard
+
+    def play_draw(self, player, source):
+        card, take_discard = self.draw_card(player, source)
         policy = self.policies[player]
         view = self.view(player)
         slot = policy.discard_swap(view) if take_discard else policy.play(view, card)
+        self.finish_turn(player, card, take_discard, slot)
+
+    def finish_turn(self, player, card, take_discard, slot):
+        """Resolve the discard and reactions for a draw already in progress."""
         if take_discard and not self.occupied(player, slot):
             raise ValueError("Taking the top discard requires an occupied swap slot")
         if slot is None:
