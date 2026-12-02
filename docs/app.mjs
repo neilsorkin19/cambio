@@ -1,0 +1,415 @@
+import { createArmAnimator } from './arms.mjs';
+
+const byId = (id) => document.getElementById(id);
+const setText = (id, value) => {
+  const node = byId(id);
+  if (node) node.textContent = value;
+};
+const COLORS = ['#dfac64', '#8bcfc2', '#e49ca0', '#a9a1e6'];
+const FEATURE_EVENTS = new Set(['opening', 'call', 'call_canceled', 'go_out', 'score']);
+const SWAP_EVENTS = new Set(['blind_swap', 'king_exchange']);
+
+function option(value, label) {
+  return Object.assign(document.createElement('option'), { value, textContent: label });
+}
+
+function cardFace(label, { highlighted = false, xray = false } = {}) {
+  const node = document.createElement('span');
+  node.className = 'card';
+  node.classList.toggle('is-highlighted', highlighted);
+  node.setAttribute('role', 'img');
+  if (label === -1) {
+    node.classList.add('is-empty');
+    node.setAttribute('aria-label', 'Empty slot');
+  } else if (label == null) {
+    node.classList.add('face-down');
+    node.setAttribute('aria-label', 'Face-down card');
+  } else {
+    const suit = label.at(-1);
+    const rank = document.createElement('span');
+    const mark = document.createElement('span');
+    rank.className = 'card-rank';
+    mark.className = 'card-suit';
+    rank.textContent = label.slice(0, -1);
+    mark.textContent = suit;
+    node.classList.toggle('is-red', suit === '♥' || suit === '♦');
+    node.classList.toggle('is-xray', xray);
+    node.setAttribute('aria-label', (xray ? 'X-ray, ' : '') + label);
+    node.append(rank, mark);
+  }
+  return node;
+}
+
+function loadReplay({ frames, names, cards, seed }) {
+  const controls = new AbortController();
+  const bind = (id, event, handler) => byId(id)?.addEventListener(event, handler, { signal: controls.signal });
+  const state = { index: 0, viewer: 0, xray: false, playing: false };
+  const playButton = byId('play-pause');
+  const timeline = byId('timeline');
+  const table = byId('game-table');
+  const motion = window.matchMedia('(prefers-reduced-motion: reduce)');
+  const label = (id) => Number.isInteger(id) && id >= 0 ? cards[id] : id;
+  const current = () => frames[state.index];
+  const lastIndex = frames.length - 1;
+  const openingByRound = new Map(frames.flatMap((frame, index) => frame.e === 'opening' ? [[frame.r, index]] : []));
+  const speed = () => Number(byId('speed-select')?.value) || 1;
+  const seatId = (player) => (player - state.viewer + names.length) % names.length;
+  const armAnimator = table && createArmAnimator(table, {
+    getSeat: (player) => byId('hand-heading-' + seatId(player)) ?? byId('seat-' + seatId(player)),
+    getCard: (player, slot) => byId('hand-' + seatId(player))?.querySelector('[data-slot="' + slot + '"]'),
+    getPile: () => byId('draw-discard'),
+    getDeck: () => byId('draw-deck'),
+    colors: COLORS,
+  });
+  let timer = null;
+  let animation = null;
+
+  function describe(frame) {
+    const { a, e } = frame;
+    const who = names[a.player];
+    const target = names[a.target];
+    const visible = state.xray || state.viewer === a.player;
+    switch (e) {
+      case 'opening':
+        return [names[frame.starter] + ' opens the round.', 'Everyone privately checks their two closest cards. The discard pile starts empty.'];
+      case 'draw':
+        return a.source === 'discard'
+          ? [who + ' takes ' + label(a.card) + ' from the discard pile.', 'Everyone can see the card.']
+          : [who + (visible ? ' draws ' + label(a.card) + '.' : ' draws from the deck.'), 'The draw is private.'];
+      case 'replace':
+        return [who + ' replaces card ' + (a.slot + 1) + '.', visible
+          ? 'The outgoing card is ' + label(a.outgoing) + '. ' + who + ' sees it before the table.'
+          : who + ' privately checks the outgoing card before revealing it.'];
+      case 'discard':
+        return [who + ' discards ' + label(a.card) + '.', 'The matching window opens.'];
+      case 'own_peek':
+      case 'opponent_peek':
+        return [who + ' peeks at ' + (e === 'own_peek' ? 'their own card ' : target + '’s card ') + (a.slot + 1) + '.',
+          visible ? 'The peek reveals ' + label(a.card) + '.' : 'Only ' + who + ' sees the card.'];
+      case 'blind_swap':
+        return [who + ' swaps cards with ' + target + '.', 'Players who saw either card can track its new position.'];
+      case 'king_exchange':
+        return [who + ' exchanges cards with ' + target + '.', 'The Black King lets ' + who + ' choose whether to keep the peeked card.'];
+      case 'match':
+        return [who + ' matches ' + label(a.card) + (a.target === a.player ? ' from their own set.' : ' from ' + target + '’s set.'),
+          'Card ' + a.stack_count + ' on ' + names[a.owner] + '’s matching stack.'];
+      case 'wrong_grab':
+        return [who + ' reveals ' + label(a.card) + ' on a wrong grab.', 'The table learns its position.'];
+      case 'stack_penalty':
+        return [who + ' gives ' + target + ' a punishment card.',
+          state.xray || frame.views[state.viewer][a.target]?.[a.slot] === a.card
+            ? label(a.card) + ' goes in a new slot.' : 'The card goes face down in a new slot.'];
+      case 'deck_penalty':
+        return [who + ' draws a punishment card.', state.xray ? 'X-ray shows ' + label(a.card) + '.' : 'The card goes face down in a new slot.'];
+      case 'forget_position':
+        return visible
+          ? [who + ' loses track of ' + (a.slots.length === 1 ? 'a card position.' : 'some card positions.'), 'A remembered card may still leave a clue.']
+          : ['Between actions', ''];
+      case 'call':
+        return [who + ' calls Cambio.', 'Everyone else gets one final turn. ' + who + ' then takes the last turn.'];
+      case 'call_canceled':
+        return [who + '’s Cambio call is canceled.', 'The caller went out. Clockwise play resumes.'];
+      case 'go_out':
+        return [who + ' goes out.', 'Their round score is zero.'];
+      case 'reshuffle':
+        return ['The deck is reshuffled.', 'The top discard stays face up.'];
+      case 'score': {
+        const failed = a.scores.findIndex((total, player) => total > a.raw_scores[player]);
+        const title = frame.winner == null ? 'Round scores' : names[frame.winner] + ' wins the game.';
+        return [title, a.scores.map((score, i) => names[i] + ' ' + score).join(' · ') +
+          (failed < 0 ? '' : '. ' + names[failed] + ' takes the 10-point Cambio penalty.')];
+      }
+      default:
+        return ['Between actions', ''];
+    }
+  }
+
+  function renderSeats(frame, perspective) {
+    for (let position = 0; position < names.length; position++) {
+      const player = (position + state.viewer) % names.length;
+      const hand = byId('hand-' + position);
+      const seat = byId('seat-' + position);
+      const name = byId('hand-heading-' + position) ?? byId('hand-label-' + position);
+      if (name) name.textContent = names[player] + (player === state.viewer ? ' · POV' : '') +
+        (frame.caller === player && frame.e !== 'score' ? ' · Cambio' : '');
+      seat?.classList.toggle('is-active', frame.active === player && frame.e !== 'score');
+      seat?.classList.toggle('is-out', frame.out[player]);
+      seat?.style.setProperty('--seat-color', COLORS[player]);
+      if (seat) seat.dataset.seat = player;
+      if (!hand) continue;
+      hand.setAttribute('aria-label', names[player] + '’s set');
+      hand.replaceChildren(...perspective[player].map((known, slot) => {
+        const { a, e } = frame;
+        const shown = known == null && state.xray ? frame.actual[player][slot] : known;
+        const privateEvent = e === 'own_peek' || e === 'opponent_peek';
+        const highlighted = SWAP_EVENTS.has(e)
+          ? (a.player === player && a.slot === slot) || (a.target === player && a.target_slot === slot)
+          : (a.target ?? a.player) === player && a.slot === slot &&
+            (!privateEvent || state.viewer === a.player || state.xray);
+        const card = cardFace(label(shown), { highlighted, xray: known == null && shown != null });
+        card.dataset.seat = player;
+        card.dataset.slot = slot;
+        card.dataset.cardSeat = player;
+        card.dataset.owner = player;
+        return card;
+      }));
+    }
+  }
+
+  function renderOdds(frame, perspective) {
+    const forecast = frame.odds[state.viewer];
+    setText('odds-summary', names[state.viewer] + ' estimates ' + forecast.self +
+      '% to win the game and ' + forecast.round + '% to finish this round tied for lowest or better.');
+    const located = perspective[state.viewer].filter((id) => id != null && id >= 0).length;
+    const clues = frame.clues[state.viewer].map(([id]) => label(id));
+    setText('knowledge', located + ' own cards located · Set estimate ' + forecast.estimate.toFixed(1) +
+      ' points · Middle 80% ' + forecast.range.join('–') +
+      (clues.length ? ' · Unplaced clues ' + clues.join(', ') : ''));
+    const oddsBars = byId('odds-bars');
+    if (oddsBars) oddsBars.replaceChildren(...names.map((name, i) => {
+      const row = document.createElement('div');
+      const text = document.createElement('span');
+      const track = document.createElement('div');
+      const fill = document.createElement('span');
+      const percent = document.createElement('strong');
+      row.className = 'odds-row';
+      text.textContent = name;
+      track.className = 'odds-track';
+      track.setAttribute('aria-hidden', 'true');
+      fill.className = 'odds-fill';
+      fill.style.width = forecast.all[i] + '%';
+      fill.style.backgroundColor = COLORS[i];
+      track.append(fill);
+      percent.textContent = forecast.all[i] + '%';
+      row.append(text, track, percent);
+      return row;
+    }));
+  }
+
+  function renderScore(frame) {
+    const scoreboard = byId('scoreboard');
+    if (!scoreboard) return;
+    scoreboard.replaceChildren(...names.map((name, player) => {
+      const row = document.createElement('div');
+      const playerName = document.createElement('span');
+      const points = document.createElement('strong');
+      row.className = 'score-row';
+      row.classList.toggle('is-current', player === state.viewer);
+      row.style.setProperty('--seat-color', COLORS[player]);
+      playerName.textContent = name;
+      const score = frame.e === 'score' ? frame.a.scores[player] : 0;
+      points.textContent = frame.totals[player] + score;
+      if (frame.e === 'score') points.title = score + ' points this round';
+      row.append(playerName, points);
+      return row;
+    }));
+  }
+
+  function renderLog() {
+    const log = byId('live-log');
+    if (!log) return;
+    const visible = frames.slice(Math.max(0, state.index - 5), state.index + 1).reverse()
+      .filter((frame) => frame.e !== 'forget_position' || frame.a.player === state.viewer || state.xray);
+    log.replaceChildren(...visible.map((frame) => {
+      const entry = document.createElement(log.matches('ol,ul') ? 'li' : 'p');
+      entry.textContent = describe(frame)[0];
+      return entry;
+    }));
+  }
+
+  function render() {
+    const frame = current();
+    const perspective = frame.e === 'score' ? frame.actual : frame.views[state.viewer];
+    const [title, detail] = describe(frame);
+    setText('event-title', title);
+    setText('table-status', title);
+    setText('event-detail', detail);
+    setText('round-number', frame.r);
+    setText('player-turn', frame.e === 'score' ? 'Scoring' : names[frame.active] + ' to play');
+    setText('deck-count', frame.deck + ' cards');
+    setText('discard-label', frame.top == null ? '—' : label(frame.top));
+    const discard = byId('draw-discard');
+    discard?.classList.toggle('is-red', frame.top != null && /[♥♦]/u.test(label(frame.top)));
+    discard?.setAttribute('aria-label', frame.top == null ? 'Empty discard pile' : 'Top discard, ' + label(frame.top));
+    setText('match-depth', frame.count || 0);
+    const pending = byId('drawn-card');
+    if (pending) {
+      pending.replaceChildren();
+      if (frame.pending) {
+        const [player, id, publicCard] = frame.pending;
+        const visible = publicCard || player === state.viewer;
+        pending.append(cardFace(visible || state.xray ? label(id) : null, { xray: state.xray && !visible }));
+      } else {
+        pending.append(cardFace(-1));
+      }
+    }
+    setText('timeline-label', (state.index + 1) + ' / ' + frames.length);
+    if (timeline) {
+      timeline.value = state.index;
+      timeline.setAttribute('aria-valuetext', 'Round ' + frame.r + ', action ' + (state.index + 1) + ' of ' + frames.length);
+    }
+    if (byId('round-select')) byId('round-select').value = frame.r;
+    if (byId('step-back')) byId('step-back').disabled = state.index === 0;
+    if (byId('step-action')) byId('step-action').disabled = state.index === lastIndex;
+    renderSeats(frame, perspective);
+    renderOdds(frame, perspective);
+    renderScore(frame);
+    renderLog();
+    setText('replay-seed', 'Replay seed ' + seed);
+    const overlay = byId('overlay');
+    if (overlay) overlay.hidden = true;
+  }
+
+  function updatePlayLabel() {
+    if (!playButton) return;
+    const text = state.playing ? 'Pause' : state.index === lastIndex ? 'Replay' : 'Play';
+    playButton.textContent = text;
+    playButton.setAttribute('aria-label', text + ' playback');
+  }
+
+  function stop() {
+    state.playing = false;
+    clearTimeout(timer);
+    timer = null;
+    animation?.abort();
+    animation = null;
+    armAnimator?.clear();
+    updatePlayLabel();
+  }
+
+  function setIndex(index, animate = false) {
+    index = Math.min(lastIndex, Math.max(0, index));
+    animation?.abort();
+    if (animate && !motion.matches && index === state.index + 1 && armAnimator) {
+      animation = new AbortController();
+      const frame = frames[index];
+      // Resolve arm anchors against the previous frame, where the grabbed card still exists.
+      Promise.resolve(armAnimator.play(frame, { speed: speed(), signal: animation.signal })).catch((error) => {
+        if (error.name !== 'AbortError') console.warn('Replay animation could not run.', error);
+      });
+    }
+    state.index = index;
+    render();
+    updatePlayLabel();
+  }
+
+  function nextVisibleIndex(from, direction) {
+    let index = from + direction;
+    while (index > 0 && index < lastIndex) {
+      const frame = frames[index];
+      if (frame.e !== 'forget_position' || frame.a.player === state.viewer || state.xray) break;
+      index += direction;
+    }
+    return index;
+  }
+
+  function tick() {
+    if (!state.playing) return;
+    setIndex(nextVisibleIndex(state.index, 1), true);
+    if (state.index === lastIndex) {
+      state.playing = false;
+      updatePlayLabel();
+      return;
+    }
+    timer = setTimeout(tick, (FEATURE_EVENTS.has(current().e) ? 1100 : 660) / speed());
+  }
+
+  function step(direction) {
+    stop();
+    setIndex(nextVisibleIndex(state.index, direction), direction > 0);
+  }
+
+  function togglePlay() {
+    if (state.playing) return stop();
+    if (state.index === lastIndex) setIndex(0);
+    state.playing = true;
+    updatePlayLabel();
+    timer = setTimeout(tick, 90);
+  }
+
+  function jump(event) {
+    stop();
+    let index = frames.findIndex((frame, i) => i > state.index && frame.e === event);
+    if (index < 0) index = frames.findIndex((frame) => frame.e === event);
+    if (index >= 0) setIndex(index);
+  }
+
+  if (timeline) timeline.max = lastIndex;
+  if (byId('xray-toggle')) byId('xray-toggle').checked = false;
+  byId('round-select')?.replaceChildren(...Array.from(openingByRound.keys(), (round) => option(round, 'Round ' + round)));
+  byId('view-select')?.replaceChildren(...names.map((name, i) => option(i, name)));
+  bind('play-pause', 'click', togglePlay);
+  bind('step-back', 'click', () => step(-1));
+  bind('step-action', 'click', () => step(1));
+  bind('timeline', 'input', (event) => {
+    stop();
+    setIndex(Number(event.target.value));
+  });
+  bind('round-select', 'change', (event) => {
+    stop();
+    setIndex(openingByRound.get(Number(event.target.value)));
+  });
+  bind('view-select', 'change', (event) => {
+    state.viewer = Number(event.target.value);
+    render();
+  });
+  bind('xray-toggle', 'change', (event) => {
+    state.xray = event.target.checked;
+    render();
+  });
+  bind('jump-call', 'click', () => jump('call'));
+  bind('jump-match', 'click', () => jump('match'));
+  bind('jump-score', 'click', () => jump('score'));
+  document.addEventListener('keydown', (event) => {
+    if (event.target.matches?.('input, select, button, a, textarea, [contenteditable]')) return;
+    if (event.key === 'ArrowRight' || event.key === 'ArrowLeft') {
+      event.preventDefault();
+      step(event.key === 'ArrowRight' ? 1 : -1);
+    } else if (event.key === ' ') {
+      event.preventDefault();
+      togglePlay();
+    }
+  }, { signal: controls.signal });
+  render();
+  updatePlayLabel();
+  return () => {
+    stop();
+    controls.abort();
+    table?.querySelector('.arm-animation-layer')?.remove();
+  };
+}
+
+async function fetchData(filename) {
+  const response = await fetch(new URL(filename, import.meta.url));
+  if (!response.ok) throw new Error('HTTP ' + response.status);
+  return response.json();
+}
+
+const games = await fetchData('./games.json').catch(() => [{ id: 'default', title: 'Game 1', file: 'replay-data.json' }]);
+const gameSelect = byId('game-select');
+const cache = new Map();
+let disposeReplay;
+let request = 0;
+
+async function openGame(selected) {
+  const game = games.find(({ id }) => String(id) === String(selected)) ?? games[0];
+  if (!game) return;
+  const loading = ++request;
+  if (gameSelect) gameSelect.setAttribute('aria-busy', 'true');
+  try {
+    if (!cache.has(game.file)) cache.set(game.file, await fetchData(game.file));
+    if (loading === request) {
+      disposeReplay?.();
+      disposeReplay = loadReplay(cache.get(game.file));
+    }
+  } catch (error) {
+    if (loading === request) setText('table-status', 'Could not load the replay. Choose a game to try again.');
+    console.error(error);
+  } finally {
+    if (loading === request) gameSelect?.removeAttribute('aria-busy');
+  }
+}
+
+gameSelect?.replaceChildren(...games.map((game) => option(game.id, game.title)));
+gameSelect?.addEventListener('change', (event) => openGame(event.target.value));
+await openGame(gameSelect?.value);

@@ -1,0 +1,23 @@
+[
+  {
+    "id": "4208",
+    "title": "Opening Jack chain",
+    "file": "replay-data.json",
+    "rounds": 9,
+    "seed": 4208
+  },
+  {
+    "id": "919",
+    "title": "Fast table",
+    "file": "replay-919.json",
+    "rounds": 7,
+    "seed": 919
+  },
+  {
+    "id": "1429",
+    "title": "Two-point finish",
+    "file": "replay-1429.json",
+    "rounds": 8,
+    "seed": 1429
+  }
+]

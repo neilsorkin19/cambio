@@ -1,0 +1,150 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#132821">
+  <meta name="description" content="Replay a four-player Cambio game and follow what each seat could see.">
+  <title>Cambio · Table Replay</title>
+  <link rel="stylesheet" href="./styles.css">
+  <script type="module" src="./app.mjs"></script>
+</head>
+<body>
+  <header class="masthead">
+    <div class="page-width masthead-inner">
+      <a class="wordmark" href="./" aria-label="Cambio home"><span class="wordmark-suit" aria-hidden="true">♣</span>Cambio</a>
+      <div class="header-tools">
+        <span class="header-detail">Four seats · One deck</span>
+      </div>
+    </div>
+  </header>
+
+  <main class="page-width">
+    <div class="intro">
+      <div>
+        <h1>Table replay</h1>
+        <p>Follow a hand from any seat. See what each player knew when they acted.</p>
+      </div>
+      <div class="toolbar" aria-label="Replay settings">
+        <label class="field game-picker" for="game-select">Game
+          <select id="game-select"><option value="0">Game 1</option></select>
+        </label>
+        <label class="field" for="round-select">Round
+          <select id="round-select"><option value="0">Round 1</option></select>
+        </label>
+        <label class="field" for="view-select">Perspective
+          <select id="view-select"><option value="0">Seat 1</option><option value="1">Seat 2</option><option value="2">Seat 3</option><option value="3">Seat 4</option></select>
+        </label>
+        <label class="check-field" for="xray-toggle"><input id="xray-toggle" type="checkbox"> Reveal all</label>
+      </div>
+    </div>
+
+    <div class="game-layout">
+      <section class="board-panel" aria-label="Cambio table replay">
+        <div class="board-head">
+          <div class="round-meta">Round <strong id="round-number">1</strong></div>
+          <p id="player-turn" class="turn-indicator" aria-live="polite">Dealing cards</p>
+          <div class="stack-meta">Stack <strong id="match-depth">0</strong></div>
+        </div>
+
+        <div class="table-stage" id="game-table">
+          <div class="felt">
+            <div class="seat seat-north" id="seat-2">
+              <h2 id="hand-heading-2">Seat 3</h2>
+              <div class="hand" id="hand-2" aria-labelledby="hand-heading-2"></div>
+            </div>
+            <div class="seat seat-west" id="seat-3">
+              <h2 id="hand-heading-3">Seat 4</h2>
+              <div class="hand" id="hand-3" aria-labelledby="hand-heading-3"></div>
+            </div>
+            <div class="piles" aria-label="Draw and discard piles">
+              <div class="pile">
+                <button type="button" class="card face-down pile-card" id="draw-deck" aria-label="Draw from the deck" disabled>
+                  <span class="deck-mark" aria-hidden="true">♣</span>
+                </button>
+                <span class="pile-label">Deck <span id="deck-count" class="deck-count"></span></span>
+              </div>
+              <div class="pile">
+                <button type="button" class="card pile-card discard-card" id="draw-discard" aria-label="Take the top discard" disabled>
+                  <span id="discard-label">—</span>
+                </button>
+                <span class="pile-label">Discard</span>
+              </div>
+            </div>
+            <div class="seat seat-east" id="seat-1">
+              <h2 id="hand-heading-1">Seat 2</h2>
+              <div class="hand" id="hand-1" aria-labelledby="hand-heading-1"></div>
+            </div>
+          </div>
+          <div class="seat seat-south" id="seat-0">
+            <h2 id="hand-heading-0">Seat 1</h2>
+            <div class="hand" id="hand-0" aria-labelledby="hand-heading-0"></div>
+          </div>
+        </div>
+
+        <div class="board-foot">
+          <div class="event-summary">
+            <div>
+              <h2 id="event-title">Opening deal</h2>
+              <p id="table-status" role="status">Loading the replay…</p>
+              <p id="event-detail"></p>
+            </div>
+            <div id="drawn-card" aria-live="polite"></div>
+          </div>
+          <div class="transport" aria-label="Replay playback">
+            <div class="transport-buttons">
+              <button type="button" id="step-back" class="secondary-button" aria-label="Previous action">←</button>
+              <button type="button" id="play-pause" class="primary-button">Play</button>
+              <button type="button" id="step-action" class="secondary-button" aria-label="Next action">→</button>
+            </div>
+            <label class="seek" for="timeline">
+              <span id="timeline-label">Action 1</span>
+              <input id="timeline" type="range" min="0" max="0" value="0">
+            </label>
+            <label class="speed" for="speed-select"><span class="sr-only">Playback speed</span>
+              <select id="speed-select">
+                <option value="0.5">0.5×</option><option value="1" selected>1×</option><option value="2">2×</option><option value="4">4×</option>
+              </select>
+            </label>
+          </div>
+          <div class="jump-actions" aria-label="Jump to next event">
+            <button type="button" id="jump-call" class="text-button">Next Cambio</button>
+            <button type="button" id="jump-match" class="text-button">Next match</button>
+            <button type="button" id="jump-score" class="text-button">Next scoring</button>
+          </div>
+        </div>
+      </section>
+
+      <aside class="side-panel" aria-label="Score and game activity">
+        <section class="info-panel">
+          <h2>Scoreboard</h2>
+          <p class="panel-note">Lowest total wins when a player reaches 100.</p>
+          <div id="scoreboard"></div>
+          <p class="panel-note knowledge" id="knowledge"></p>
+        </section>
+        <section class="info-panel odds-panel">
+          <h2>Winning odds</h2>
+          <p class="panel-note" id="odds-summary"></p>
+          <div id="odds-bars"></div>
+        </section>
+        <section class="info-panel activity-panel">
+          <h2>Table activity</h2>
+          <div id="live-log" class="live-log" role="log" aria-live="polite" aria-relevant="additions text"></div>
+        </section>
+        <details class="info-panel card-guide">
+          <summary>Card reference</summary>
+          <dl>
+            <div><dt>A–6</dt><dd>Worth face value. Ace is 1.</dd></div>
+            <div><dt>7–9</dt><dd>Peek at one of your cards.</dd></div>
+            <div><dt>10, J</dt><dd>Blind swap. Jacks are 12.</dd></div>
+            <div><dt>Q</dt><dd>Peek at one opponent’s card. Worth 15.</dd></div>
+            <div><dt>Black K</dt><dd>Peek and optionally exchange. Worth 20.</dd></div>
+            <div><dt>Red K</dt><dd>Worth −1.</dd></div>
+          </dl>
+        </details>
+      </aside>
+    </div>
+  </main>
+
+</body>
+</html>

@@ -1,5 +1,6 @@
 """Record a physical-table Cambio game and render observer-specific forecast data."""
 
+import argparse
 import csv
 import json
 from collections import Counter
@@ -191,7 +192,11 @@ def odds(frame, viewer, noise, rounds, perms):
 
 
 def main():
-    game,frames=choose_example()
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--seed", type=int, help="Record a specific simulation seed")
+    parser.add_argument("--output", type=Path, default=ROOT / "replay-data.json")
+    options = parser.parse_args()
+    game,frames=choose_example() if options.seed is None else recording_game(options.seed)
     historical=empirical_rounds()
     noise=RNG.random((SAMPLES,52))
     unshuffled=historical[RNG.integers(0,len(historical),(32,SAMPLES))]
@@ -201,7 +206,8 @@ def main():
     for f in frames:
         f["odds"]=[odds(f,i,noise,continuation,continuation_indices) for i in range(4)]
         del f["seen"]
-    path=ROOT/"replay-data.json"
+    path=options.output
+    path.parent.mkdir(parents=True, exist_ok=True)
     data={"seed":game["seed"],"frames":frames,"names":["Maya","Theo","Inez","Jules"],
           "cards":[card_name(c) for c in range(52)]}
     path.write_text(json.dumps(data,separators=(",",":")),encoding="utf-8")
