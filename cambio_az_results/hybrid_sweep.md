@@ -21,6 +21,31 @@ work/cambio_cuda_probe.exe 131072 12
 
 The probe includes shuffling, private card knowledge, swaps, calling, penalties, and multi-round scoring. It omits powers, grabs, and neural inference. The full-policy tournament uses the existing CPU simulator.
 
-## Halfway results
+## Final results
 
-The first 102,400 games are complete. The [halfway summary](hybrid_sweep_halfway.csv) includes 5,120 deals per policy and lineup. All configurations are continuing to the originally planned sample size.
+Each entry uses 10,240 games. The win rate refers to the one focal seat. The shared deal schedule supports paired comparisons.
+
+| Policy | Standard lineup | Lineup with hybrid |
+| --- | ---: | ---: |
+| Evolved rules | 26.35% | 24.39% |
+| Network for all three decisions | 21.98% | 20.78% |
+| Network only for draw source | 27.29% | 25.08% |
+| Network only for keeping cards | 18.66% | 17.28% |
+| Network only for calling | 29.22% | 28.64% |
+| Call if both agree | 27.15% | 26.44% |
+| Call if either says yes | 28.48% | 26.78% |
+| Network calls when ahead by 10+ | 26.73% | 24.75% |
+| Network calls when someone reaches 80 | 27.31% | 25.19% |
+| Network calls with an unknown own card | 27.47% | 25.71% |
+
+The learned call policy improved on the rules by **2.87 percentage points** in the standard lineup (paired 95% interval +1.84 to +3.90) and **4.25 points** with a hybrid opponent (+3.16 to +5.32). It beat the rules separately on physical and forgetful tables in both lineups. Applying the network only when a player was ahead, when the match was near its end, or when a player had an unknown card preserved less of the gain.
+
+The network's draw decision gained 0.95 points in the standard lineup and 0.68 in the lineup with the hybrid. The latter interval includes zero. Using the network for the keep decision lost more than seven points in both. Calling when either policy said yes improved on the rules in both lineups. Requiring agreement cut failed calls but scored below the learned call policy in both. These variants use one trained checkpoint and fixed gate thresholds. The reported intervals measure variation across deals.
+
+In the standard lineup, the learned policy called in 15.2% of rounds and failed in 19.6% of its calls. The rules called in 25.8% of rounds and failed in 23.2% of calls. The either-policy caller called more often than the rules (28.4% of rounds) and still won more games.
+
+## CUDA result
+
+After the tournament, three runs of 1,048,576 simplified matches each produced identical CPU and GPU winners. Median times were 0.119 seconds on the RTX 3070 and 0.596 seconds on 12 native CPU workers, about **5× faster** for the CUDA probe. GPU time includes the result copy. The full tournament uses the complete CPU engine.
+
+[Paired results by table](hybrid_sweep_summary.csv)
