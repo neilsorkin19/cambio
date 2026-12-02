@@ -10,8 +10,24 @@ python run_cambio_az.py --output work/az-20 --iterations 20 --workers 12 --champ
 
 Each iteration saves a checkpoint, its self-play examples, and paired evaluations on physical and forgetful tables. Use the same command with `--resume` to resume after the last completed iteration. To continue an existing pilot in a new directory, use `--bootstrap path/to/pilot` with the pilot's training and evaluation settings.
 
-The reference is the evolved rule policy. The same three opponents appear in both sides of each comparison, including the saved champion in this directory. The fixed evaluation uses 512 deals and checks search on a 48-deal subset. The final comparison uses fresh deals for checkpoints 2 and 20.
+The reference is the evolved rule policy. The same three opponents appear in both sides of each comparison, including the saved champion in this directory. The fixed evaluation uses 512 deals and checks search on a 48-deal subset. The final comparison uses fresh deals for checkpoints 2 and 20 and checks checkpoint 20 with only its call decision enabled.
 
-## Results through checkpoint 16
+## Results
 
-The network alone won 74 of 512 games at checkpoint 16, up from 18 at checkpoint 2. The rules won 130 on the same deals. Checkpoint 16 won 6 of 48 with search, while the plain rules won 12 on that subset. The [learning curve](learning_curve.csv) records results by table and checkpoint.
+This run continued the original two checkpoints for 18 more iterations. Across all 20 iterations it used 1,872 self-play rounds, 52,715 recorded decisions, and 419,786 simulated continuations.
+
+| Fresh evaluation | Checkpoint 2 | Checkpoint 20 | Evolved rules |
+| --- | ---: | ---: | ---: |
+| Network alone, 1,024 deals | 31 | 133 | 284 |
+| Network with search, 96 deals | 12 | 9 | 30 |
+| Learned call decision only, 1,024 deals | — | 281 | 284 |
+
+Network-only performance improved from 3.0% to 13.0% on fresh deals. Search did poorly on both checkpoints at eight simulations per decision. With the learned call decision as the only change, the final model was 0.3 percentage points behind the evolved rules. The paired 95% interval was −3.8 to +3.1 points.
+
+On the fixed evaluation, the network peaked at 74 wins out of 512 at checkpoints 16 and 18, then finished at 58. The evolved rules won 130. The final one-decision checks on those deals gave 117 wins for draw source, 75 for keeping a drawn card, and 138 for calling. The call result motivated the fresh check in the table.
+
+These results follow one training run. The model trains on scoring lowest in a round, including ties and call penalties. Evaluation measures the sole winner of a full match. Search compares two choices at each decision and approximates what other players remember.
+
+- [Learning curve by checkpoint](learning_curve.csv)
+- [Fresh evaluation by table](fresh_summary.csv)
+- [Checkpoint 20](model_20.json)

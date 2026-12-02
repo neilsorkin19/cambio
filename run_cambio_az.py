@@ -129,6 +129,9 @@ def fresh_test(args, checkpoints):
                                  initargs=(checkpoint, args.champion, args.base_weights)) as pool:
             records = evaluate_stage(pool, fixtures, args.final_search_games,
                                      args.eval_simulations, baseline=not reference)
+            if iteration == args.iterations:
+                tasks = [(*fixture, "call-only", args.eval_simulations) for fixture in fixtures]
+                records.extend(pool.map(evaluate, tasks, chunksize=8))
         if not reference:
             reference = [record for record in records if record["mode"] == "teacher"]
         else:
