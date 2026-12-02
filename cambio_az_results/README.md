@@ -12,6 +12,6 @@ Each iteration saves a checkpoint, its self-play examples, and paired evaluation
 
 The reference is the evolved rule policy. The same three opponents appear in both sides of each comparison, including the saved champion in this directory. The fixed evaluation uses 512 deals and checks search on a 48-deal subset. The final comparison uses fresh deals for checkpoints 2 and 20.
 
-## First eight checkpoints
+## Results through checkpoint 16
 
-The first eight checkpoints include the two saved pilot iterations. On the same 512 deals, the policy went from 18 wins at checkpoint 2 to 45 at checkpoint 8. The rules won 130. With search, checkpoint 8 won 4 of 48 games against 12 for the plain rules. The [learning curve](learning_curve.csv) records results by table and checkpoint.
+The network alone won 74 of 512 games at checkpoint 16, up from 18 at checkpoint 2. The rules won 130 on the same deals. Checkpoint 16 won 6 of 48 with search, while the plain rules won 12 on that subset. The [learning curve](learning_curve.csv) records results by table and checkpoint.
