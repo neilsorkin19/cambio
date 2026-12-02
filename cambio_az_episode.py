@@ -55,15 +55,15 @@ def _search_player(model, seed, simulations, explore, records):
 
 
 def train_episode(seed, table="physical", model=None, simulations=8, stage="train",
-                  search_seats=None, cumulative=(0, 0, 0, 0)):
+                  search_seats=None, cumulative=(0, 0, 0, 0), opponent=None):
     """Run a single round and return ``(x, head, pi, round_win)`` examples.
 
     By default all four seats use the same search model, giving self-play
     targets from the policy currently being iterated.  Pass an integer from 1
     through 4 to select that many consecutive seats, rotating the starting
-    seat with ``seed``; or pass explicit seat indices.  Non-search seats use
-    the evolved teacher.  ``stage`` may be ``"train"`` (Dirichlet/action
-    exploration) or another label for deterministic play.
+    seat with ``seed``; or pass explicit seat indices. Non-search seats play
+    the supplied fixed opponent, which also plays in imagined continuations.
+    The evolved teacher is the default outside the search seats.
     """
     table = _table(table)
     if search_seats is None:
@@ -87,7 +87,13 @@ def train_episode(seed, table="physical", model=None, simulations=8, stage="trai
             players.append(_search_player(model, player_seed, simulations, explore,
                                           seat_records[seat]))
         else:
-            players.append(STYLES["evolved"])
+            players.append(STYLES["evolved"] if opponent is None else opponent)
+
+    if opponent is not None:
+        rollout_players = tuple(p.rollout_policy if seat in seats else p
+                                for seat, p in enumerate(players))
+        for seat in seats:
+            players[seat].rollout_players = rollout_players
 
     result = _round(seed, table, players, cumulative)
     examples = []

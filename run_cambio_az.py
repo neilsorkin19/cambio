@@ -36,6 +36,10 @@ def setup_worker(checkpoint, champion, base_weights):
 
 def collect(task):
     seed, table, budget = task
+    return collect_round(seed, table, budget, _MODEL)
+
+
+def collect_round(seed, table, budget, model, search_seats=None, opponent=None):
     context_seed = seed ^ 0x51C0
     context = play_game([STYLES["evolved"]] * 4, context_seed,
                         round_factory=round_factory(context_seed, TABLES[table]))
@@ -43,7 +47,8 @@ def collect(task):
     totals = [0] * 4
     for prior in context["rounds"][:round_index]:
         totals = [a + b for a, b in zip(totals, prior["scores"])]
-    examples, result = train_episode(seed, table, _MODEL, simulations=budget, cumulative=totals)
+    examples, result = train_episode(seed, table, model, simulations=budget, cumulative=totals,
+                                     search_seats=search_seats, opponent=opponent)
     return examples, {
         "seed": seed, "table": table, "turns": result["turns"],
         "decisions": len(examples), "simulations": budget * len(examples),

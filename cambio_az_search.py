@@ -65,9 +65,9 @@ def maybe_call(state, player):
             state.declare(player)
 
 
-def rollout(state, player, head, action, card, seat, model, max_turns, rollout_policy):
+def rollout(state, player, head, action, card, seat, model, max_turns, policies):
     """Finish the root move and let observation-only policies play the continuation."""
-    state.policies = [rollout_policy] * N_PLAYERS
+    state.policies = policies
     if head == DRAW:
         state.play_draw(player, "discard" if action else "deck")
         maybe_call(state, player)
@@ -111,6 +111,7 @@ class SearchPlayer(DirectPlayer):
         self.records = records
         self.state = None
         self.rollout_policy = DirectPlayer(model)
+        self.rollout_players = (self.rollout_policy,) * N_PLAYERS
 
     def bind(self, round_state, seat):
         self.state = round_state
@@ -145,7 +146,7 @@ class SearchPlayer(DirectPlayer):
                 seed = self.rng.getrandbits(64)
             state = sample_round(self.state, self.seat, Random(seed), drawn=card)
             reward = rollout(state, self.seat, head, action, card, self.seat, self.model,
-                             ROLLOUT_TURNS, self.rollout_policy)
+                             ROLLOUT_TURNS, self.rollout_players)
             totals[action] += reward
             visits[action] += 1
         probability = visits[1] / self.simulations
