@@ -16,7 +16,7 @@ The ordinary perspective shows cards that the selected player knows, with unknow
 
 ## GitHub Pages
 
-To host the static replay page, open **Settings → Pages** in the repository and choose **Deploy from a branch**, branch **main**, folder **/docs**, then save. The files in `docs/` are self-contained static assets and recorded JSON games; GitHub Pages does not run the Python simulation. Pages availability for this private repository depends on GitHub account and repository settings.
+To host the static replay page, open **Settings → Pages** in the repository and choose **Deploy from a branch**, branch **main**, folder **/docs**, then save. The files in `docs/` are self-contained static assets and recorded JSON games; GitHub Pages does not run the Python simulation. Pages availability for this repository depends on GitHub account and repository settings.
 
 ## Simulation code
 
