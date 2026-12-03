@@ -1,6 +1,6 @@
 """Information-set heuristics for four-player Cambio simulations."""
 
-from dataclasses import dataclass
+from dataclasses import dataclass, field
 from functools import lru_cache
 
 from cambio_engine import rank, value
@@ -16,6 +16,19 @@ def unknown_mean(seen):
     return (366 - sum(value(card) for card in seen)) / remaining if remaining else 366 / 52
 
 
+@lru_cache(maxsize=16384)
+def _pass_weighted_mean(seen, unmatched_ranks):
+    """Expected value after softly down-weighting ranks passed on by a target."""
+    unseen = (card for card in range(52) if card not in seen)
+    weighted_value = 0.0
+    total_weight = 0.0
+    for card in unseen:
+        weight = 0.35 if unmatched_ranks & (1 << rank(card)) else 1.0
+        weighted_value += value(card) * weight
+        total_weight += weight
+    return weighted_value / total_weight if total_weight else unknown_mean(seen)
+
+
 @dataclass(frozen=True)
 class Policy:
     """A shared play policy with independently adjustable call criteria."""
@@ -25,6 +38,8 @@ class Policy:
     call_min_turn: int = 6
     force_call_turn: int = 60
     name: str = "baseline"
+    avoid_exposed_swaps: bool = field(default=False, kw_only=True)
+    use_pass_evidence: bool = field(default=False, kw_only=True)
 
     def estimate(self, view, player):
         """Predict own or opponent score from public and privately observed slots."""
@@ -49,6 +64,31 @@ class Policy:
     @staticmethod
     def _slot_value(card, mean):
         return mean if card is None else value(card)
+
+    def _swap_target_exposure(self, view, owner, slot):
+        """Prefer a card its owner has not seen, then fewer other observers."""
+        if not self.avoid_exposed_swaps:
+            return False, 0
+        observers = getattr(view, "public_seen_by", ())
+        try:
+            rivals = observers[owner][slot] & ~(1 << view.player)
+        except (IndexError, TypeError):
+            return False, 0
+        return bool(rivals & (1 << owner)), rivals.bit_count()
+
+    def _swap_target_value(self, view, owner, slot, card, mean):
+        """Estimate an unknown blind-swap target, optionally using pass evidence."""
+        if card is not None or not self.use_pass_evidence:
+            return self._slot_value(card, mean)
+
+        evidence = getattr(view, "no_match_ranks", ())
+        try:
+            unmatched = evidence[owner][slot]
+        except (IndexError, TypeError):
+            return mean
+        if not unmatched:
+            return mean
+        return _pass_weighted_mean(view.seen, unmatched)
 
     def _worst(self, view, player, mean):
         return max(
@@ -131,7 +171,10 @@ class Policy:
             return 0.0
         if discard_rank in (10, 11):
             _, target, slot = action
-            return max(0.0, worst_points - self._slot_value(view.hands[target][slot], mean))
+            target_points = self._swap_target_value(
+                view, target, slot, view.hands[target][slot], mean,
+            )
+            return max(0.0, worst_points - target_points)
         target, slot = action
         target_card = view.hands[target][slot]
         if target_card is not None:
@@ -161,8 +204,15 @@ class Policy:
             return None
         worst_points = self._slot_value(worst[1], mean)
         if card_rank in (10, 11):
-            target, slot, held = min(targets, key=lambda row: self._slot_value(row[2], mean))
-            if worst_points > self._slot_value(held, mean):
+            target, slot, held = min(
+                targets,
+                key=lambda row: (
+                    self._swap_target_value(view, row[0], row[1], row[2], mean),
+                    self._swap_target_exposure(view, row[0], row[1]),
+                ),
+            )
+            target_value = self._swap_target_value(view, target, slot, held, mean)
+            if worst_points > target_value:
                 return worst[0], target, slot
             return None
 

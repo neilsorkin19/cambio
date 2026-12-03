@@ -71,13 +71,15 @@ class Strategy(Policy):
         choices = []
         for p in self._opponents(view, expected):
             for slot, held in self._slots(view, p):
-                gain = worst_points - self._slot_value(held, expected)
+                target_value = self._swap_target_value(view, p, slot, held, expected)
+                gain = worst_points - target_value
                 if gain > 0:
                     weight = 1 + self.caller_pressure * (p == view.caller)
-                    choices.append((gain * weight, p, slot))
+                    exposure = self._swap_target_exposure(view, p, slot)
+                    choices.append((-gain * weight, exposure, p, slot))
         if not choices:
             return None
-        _, target, slot = max(choices, key=lambda choice: choice[0])
+        _, _, target, slot = min(choices, key=lambda choice: choice[:2])
         return worst[0], target, slot
 
     def grab(self, view):

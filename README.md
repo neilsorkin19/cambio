@@ -10,9 +10,9 @@ Serve the repository root with Python, then open the static replay page:
 python -m http.server 8000
 ```
 
-Visit <http://localhost:8000/docs/> and stop the server with `Ctrl+C` when finished. The replay page has three recorded games, player-perspective views, X-ray, action stepping, timeline seeking, playback speed, and jumps to Cambio calls, matches, and scoring. Press Space to play or pause, and use the arrow keys to step through actions.
+Visit <http://localhost:8000/docs/> and stop the server with `Ctrl+C` when finished. Choose a recorded game or follow the key moments in the Jack chain and baseline replays. Press Space to play or pause, and use the arrow keys to step through actions.
 
-The ordinary perspective shows cards that the selected player knows, with unknown cards face down. X-ray reveals the full deal. At scoring, all cards are shown. The odds and remembered-card indicators are estimates included in the recorded simulation.
+The ordinary perspective shows the selected player's knowledge. A punishment card arrives face down and can carry a memory label if the viewer tracked it from earlier. **Show who knows each card** draws lines from cards to the seats that remember them. **Reveal all** shows every card face. At scoring, all cards are shown.
 
 ## GitHub Pages
 
@@ -32,6 +32,27 @@ The replay data builder can record a game with a chosen seed:
 ```sh
 python -m cambio_replay.build_replay --seed 4208 --output docs/replay-data.json
 ```
+
+## Position-aware blind swaps
+
+The `opening_aware` policy prefers equally valued blind-swap targets whose owners have had no visible opportunity to see the card, then prefers cards fewer rivals have seen. It tracks the two opening peeks and visible peeks and transfers throughout the round. The `pass_aware` policy also lowers the weight of a rank when a clean match window closed without a match and the holder had seen the card. The rank remains possible because players can forget or choose to pass.
+
+Run both variants alongside the existing arena strategies:
+
+```sh
+python cambio_arena.py --include-opening-aware
+```
+
+We tested four settings on 4,096 matched seeds each at the Python simulator’s physical table. The focal seat rotated, and all three opponents used the same evolved rules.
+
+| Focal blind-swap strategy | Match wins | Change vs. evolved |
+| --- | ---: | ---: |
+| Evolved rules | 25.71% | |
+| Exposure tie-break alone | 23.27% | −2.44 pp |
+| Missed-match evidence alone | 29.61% | +3.91 pp |
+| Both together | 31.13% | +5.42 pp |
+
+The combined policy gained 5.42 percentage points over evolved (paired 95% interval +3.78 to +7.01) and 1.51 points over missed-match evidence alone (+0.27 to +2.71). The matches used seeds 5,000,000 through 5,004,095, with the focal seat equal to the zero-based fixture index modulo four.
 
 ## Research notes
 
