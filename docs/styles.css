@@ -149,6 +149,10 @@ select { max-width: 230px; }
   border-radius: 3px;
   pointer-events: none;
 }
+.card-memory {
+  z-index: 1; padding: 2px 4px; border-radius: 3px;
+  background: var(--ink); color: var(--cream); font: 700 12px/1 var(--sans);
+}
 .card.is-empty, .card.empty { color: #dfebd165; background: #09291f33; border: 1px dashed #f0edc74f; box-shadow: none; }
 .card.is-actionable, .card.is-highlighted, .card.is-target, .card.is-revealed { outline: 2px solid var(--gold); outline-offset: 1px; }
 .piles { grid-area: piles; display: flex; justify-content: center; gap: clamp(8px, 2vw, 24px); align-items: center; }
