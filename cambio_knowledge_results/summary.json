@@ -1,0 +1,122 @@
+{
+  "games_per_policy": 4096,
+  "paired_fixtures": 4096,
+  "focal_seat_balanced": true,
+  "table": "physical",
+  "opponents": [
+    "evolved",
+    "repeat_evolved",
+    "cautious"
+  ],
+  "seed_stream": 2026120301,
+  "policies": {
+    "evolved": {
+      "wins": 1113,
+      "win_rate": 0.271728515625,
+      "win_rate_95_bootstrap_ci": [
+        0.25830078125,
+        0.285400390625
+      ],
+      "paired_win_delta_vs_evolved": 0.0,
+      "paired_win_delta_95_bootstrap_ci": [
+        0.0,
+        0.0
+      ],
+      "mean_total_score": 83.88525390625,
+      "mean_paired_score_change_vs_evolved": 0.0,
+      "mean_paired_score_change_95_bootstrap_ci": [
+        0.0,
+        0.0
+      ],
+      "mean_rounds_per_match": 10.8017578125,
+      "mean_turns_per_match": 247.1484375,
+      "failed_calls": 2513,
+      "calls": 10377,
+      "failed_call_rate": 0.24217018406090393
+    },
+    "opening_aware": {
+      "wins": 1073,
+      "win_rate": 0.261962890625,
+      "win_rate_95_bootstrap_ci": [
+        0.248291015625,
+        0.275390625
+      ],
+      "paired_win_delta_vs_evolved": -0.009765625,
+      "paired_win_delta_95_bootstrap_ci": [
+        -0.0234375,
+        0.003662109375
+      ],
+      "mean_total_score": 84.195068359375,
+      "mean_paired_score_change_vs_evolved": 0.309814453125,
+      "mean_paired_score_change_95_bootstrap_ci": [
+        -0.197998046875,
+        0.8156860351562498
+      ],
+      "mean_rounds_per_match": 10.73974609375,
+      "mean_turns_per_match": 244.150146484375,
+      "failed_calls": 2419,
+      "calls": 10179,
+      "failed_call_rate": 0.23764613419785832
+    },
+    "pass_only": {
+      "wins": 1391,
+      "win_rate": 0.339599609375,
+      "win_rate_95_bootstrap_ci": [
+        0.3251953125,
+        0.354248046875
+      ],
+      "paired_win_delta_vs_evolved": 0.06787109375,
+      "paired_win_delta_95_bootstrap_ci": [
+        0.050537109375,
+        0.083984375
+      ],
+      "mean_total_score": 81.144287109375,
+      "mean_paired_score_change_vs_evolved": -2.740966796875,
+      "mean_paired_score_change_95_bootstrap_ci": [
+        -3.35865478515625,
+        -2.12498779296875
+      ],
+      "mean_rounds_per_match": 10.824951171875,
+      "mean_turns_per_match": 250.18310546875,
+      "failed_calls": 2524,
+      "calls": 10556,
+      "failed_call_rate": 0.23910572186434256
+    },
+    "pass_aware": {
+      "wins": 1369,
+      "win_rate": 0.334228515625,
+      "win_rate_95_bootstrap_ci": [
+        0.319580078125,
+        0.3486328125
+      ],
+      "paired_win_delta_vs_evolved": 0.0625,
+      "paired_win_delta_95_bootstrap_ci": [
+        0.045654296875,
+        0.078857421875
+      ],
+      "mean_total_score": 81.0458984375,
+      "mean_paired_score_change_vs_evolved": -2.83935546875,
+      "mean_paired_score_change_95_bootstrap_ci": [
+        -3.47216796875,
+        -2.2057922363281253
+      ],
+      "mean_rounds_per_match": 10.804931640625,
+      "mean_turns_per_match": 249.637451171875,
+      "failed_calls": 2492,
+      "calls": 10515,
+      "failed_call_rate": 0.23699476937708036
+    }
+  },
+  "paired_combined_minus_pass_only": {
+    "win_delta": -0.00537109375,
+    "win_delta_95_bootstrap_ci": [
+      -0.01708984375,
+      0.00634765625
+    ],
+    "mean_score_change": -0.098388671875,
+    "mean_score_change_95_bootstrap_ci": [
+      -0.515142822265625,
+      0.3259338378906249
+    ]
+  }
+}

@@ -1,58 +1,70 @@
 [
   {
     "id": "4208",
-    "title": "Opening Jack chain",
+    "title": "Knowledge-aware Jack chain",
     "file": "replay-data.json",
-    "rounds": 9,
+    "rounds": 12,
     "seed": 4208,
     "guide": {
-      "end": 7,
+      "end": 177,
       "chapters": [
         {
           "at": 0,
           "label": "Deal",
           "viewer": 3,
-          "note": "Everyone starts by privately looking at their two closest cards. Jules opens the round.",
-          "viewNote": "From Jules’s seat, you can see his J♣ and 5♦. Keep track of where the J♣ goes."
+          "note": "Each player privately looks at their two closest cards. Jules opens with the knowledge-aware policy.",
+          "viewNote": "Jules sees his J♣ and 5♦. Maya has seen her J♠ and 8♦, but not her third card. Keep track of which cards each player has seen."
         },
         {
           "at": 2,
-          "label": "J♦ discard",
+          "label": "Jack power",
           "viewer": 3,
-          "note": "Jules discards the J♦ he drew. His Jack power resolves before the first match, giving him time to swap two cards face down."
+          "note": "Jules discards J♦. A Jack lets him exchange two cards face down before the matching window finishes.",
+          "viewNote": "Jules knows his own J♣. The other players cannot see his draw or which card he chooses."
         },
         {
           "at": 3,
-          "label": "Blind swap",
+          "label": "Choose an unpeeked slot",
           "viewer": 3,
-          "note": "Jules trades his first card for Maya’s first card. Each player can track the card they already knew.",
-          "viewNote": "All four of Maya’s cards are unknown to Jules. His bot breaks the tie by choosing her first slot, then knows exactly where it put the J♣."
+          "note": "Jules swaps his J♣ into Maya’s third slot. Maya had peeked at her first two cards, so the policy favors this equally valued slot that she had not seen.",
+          "viewNote": "Turn on ‘Show who knows each card’ to see the opening peeks. Jules knows where his J♣ went. He does not know Maya’s original card was 5♥."
         },
         {
           "at": 4,
-          "label": "J♣ match",
-          "viewer": 3,
-          "note": "Jules grabs the J♣ he just put in Maya’s hand. Since Jules owns the discard stack, matching Maya’s card lets him give her one of his."
+          "label": "Maya uses her known Jack",
+          "viewer": 0,
+          "note": "Maya matches the J♠ she remembered from the deal onto Jules’s J♦ discard. Jules’s swap did not remove her other known Jack.",
+          "viewNote": "Maya knows her J♠ in slot one and uses it. This first match adds a card to Jules’s stack; it does not trigger a gift yet."
         },
         {
           "at": 5,
-          "label": "Card comes back",
-          "viewer": 0,
-          "note": "The punishment card stays face down. Jules hands Maya the same card he took in the swap. Switch to Maya’s seat to see what she remembers.",
-          "viewNote": "Maya gets no peek. She saw J♠ at the deal, followed it into Jules’s first slot, and sees that same slot being used for the face-down transfer. The J♠ tag shows what she remembers."
+          "label": "Jules tracks his Jack",
+          "viewer": 3,
+          "note": "Jules matches the J♣ he planted in Maya’s third slot. It is the third card on his stack, so he must give Maya a face-down card.",
+          "viewNote": "Jules remembers moving his J♣ into Maya’s third slot. Maya did not see that card, so she cannot identify it before the match reveals it."
         },
         {
           "at": 6,
-          "label": "J♠ rematch",
+          "label": "Punishment stays hidden",
           "viewer": 0,
-          "note": "Maya matches the face-down card she tracked as J♠. The match reveals it and puts the third card on Jules’s stack, so Jules owes her another card."
+          "note": "Jules passes Maya a card face down. She did not see it at the deal or during the swap, so she has no reason to recognize it now.",
+          "viewNote": "From Maya’s seat, the card is still unknown. There is no new peek when a punishment card arrives.",
+          "revealNote": "The card is the same 5♥ Jules took from Maya’s hidden third slot. He did not know its identity. His gift routine picked the first of several equally estimated unknown cards, so its return was a tie-break, not planned payback."
         },
         {
-          "at": 7,
-          "label": "Payoff",
-          "viewer": 0,
-          "note": "Jules passes Maya another face-down card. Reveal the payoff to see what both players’ sets are worth after the chain.",
-          "revealNote": "Jules’s first gift was the first of three equally valued unknown slots. It happened to be J♠. Maya’s rematch trades her 12-point Jack for a 15-point Q♥. Jules’s set falls from 42 to 15 on the opening turn and Maya’s rises from 40 to 43."
+          "at": 176,
+          "label": "Read the quiet ranks",
+          "viewer": 3,
+          "note": "Earlier clean windows for 8, 9, and Queen ended without a match. Maya had seen this card, so her silence makes those ranks less likely here, but does not rule them out.",
+          "viewNote": "Jules cannot see Maya’s card. He can use the public history that she had a chance to match certain ranks and did not. The clue is probabilistic, not proof."
+        },
+        {
+          "at": 177,
+          "label": "Swap using rank evidence",
+          "viewer": 3,
+          "note": "Jules uses the quiet-rank clue to choose Maya’s second slot for his Jack exchange. The evolved policy would pass; the knowledge-aware policy estimates this unknown card is cheaper.",
+          "viewNote": "Maya had seen the card, but Jules does not know its identity. The policy combines her prior chance to match with the public no-match clues. It keeps every rank possible.",
+          "revealNote": "Maya’s known 3♠ moved to Jules, and she received a 3♥. The ranks 8, 9, and Queen were still possible; the model only gave them lower weight after clean missed-match windows. This is an information-based estimate, not perfect certainty."
         }
       ]
     }
