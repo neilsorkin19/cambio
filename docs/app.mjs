@@ -417,22 +417,108 @@ function loadReplay({ frames, names, cards, seed }, guide) {
     state.xray = false;
     if (byId('view-select')) byId('view-select').value = state.viewer;
     if (byId('xray-toggle')) byId('xray-toggle').checked = false;
-    setIndex(chapter.at);
+    setIndex(chapter.at, SWAP_EVENTS.has(frames[chapter.at]?.e));
+  }
+
+  function playCardSwap(sources, signal) {
+    if (!table || !sources.length || signal.aborted) return false;
+    const tableBounds = table.getBoundingClientRect();
+    const cardAt = (player, slot) => byId('hand-' + seatId(player))?.querySelector('[data-slot="' + slot + '"]');
+    const flights = sources.map((source) => {
+      const destination = cardAt(source.to, source.toSlot);
+      if (!destination) return null;
+      const bounds = destination.getBoundingClientRect();
+      const card = source.node;
+      card.classList.add('card-swap-flight');
+      card.setAttribute('aria-hidden', 'true');
+      card.removeAttribute('title');
+      Object.assign(card.style, {
+        left: (source.left - tableBounds.left) + 'px',
+        top: (source.top - tableBounds.top) + 'px',
+        width: source.width + 'px',
+        height: source.height + 'px',
+      });
+      const previousVisibility = destination.style.visibility;
+      destination.style.visibility = 'hidden';
+      table.append(card);
+      return { card, destination, previousVisibility, dx: bounds.left - source.left, dy: bounds.top - source.top };
+    }).filter(Boolean);
+    if (!flights.length) return false;
+
+    knowledgeLayer?.classList.add('is-card-swap-animating');
+    let cleaned = false;
+    const cleanup = (cancel = false) => {
+      if (cleaned) return;
+      cleaned = true;
+      signal.removeEventListener('abort', onAbort);
+      for (const flight of flights) {
+        if (cancel) flight.animation?.cancel();
+        flight.destination.style.visibility = flight.previousVisibility;
+        flight.card.remove();
+      }
+      knowledgeLayer?.classList.remove('is-card-swap-animating');
+      renderKnowledgeLines(current());
+    };
+    const onAbort = () => cleanup(true);
+    signal.addEventListener('abort', onAbort, { once: true });
+    if (signal.aborted) {
+      cleanup(true);
+      return false;
+    }
+    const duration = 820 / speed();
+    const animations = flights.map((flight) => {
+      const { dx, dy } = flight;
+      flight.animation = flight.card.animate([
+        { transform: 'translate3d(0, 0, 0) scale(1)' },
+        { transform: 'translate3d(' + dx / 2 + 'px, ' + dy / 2 + 'px, 0) scale(1.08)' },
+        { transform: 'translate3d(' + dx + 'px, ' + dy + 'px, 0) scale(1)' },
+      ], { duration, easing: 'ease-in-out', fill: 'both' });
+      return flight.animation.finished;
+    });
+    Promise.all(animations).then(() => cleanup()).catch(() => cleanup(true));
+    return true;
   }
 
   function setIndex(index, animate = false) {
     index = Math.min(lastIndex, Math.max(0, index));
     animation?.abort();
-    if (animate && !motion.matches && index === state.index + 1 && armAnimator) {
-      animation = new AbortController();
-      const frame = frames[index];
-      // Resolve arm anchors against the previous frame, where the grabbed card still exists.
-      Promise.resolve(armAnimator.play(frame, { speed: speed(), signal: animation.signal })).catch((error) => {
-        if (error.name !== 'AbortError') console.warn('Replay animation could not run.', error);
-      });
+    animation = null;
+    armAnimator?.clear();
+    const frame = frames[index];
+    if (animate && !motion.matches && index > 0 && SWAP_EVENTS.has(frame.e)) {
+      // A guide jump may skip several frames or change the viewer. Rebuild the
+      // immediately preceding board so the cards start from that viewpoint.
+      state.index = index - 1;
+      render();
+      const action = frame.a;
+      const transfers = [
+        { from: action.player, fromSlot: action.slot, to: action.target, toSlot: action.target_slot },
+        { from: action.target, fromSlot: action.target_slot, to: action.player, toSlot: action.slot },
+      ];
+      const cardAt = (player, slot) => byId('hand-' + seatId(player))?.querySelector('[data-slot="' + slot + '"]');
+      const sources = transfers.map((transfer) => {
+        const node = cardAt(transfer.from, transfer.fromSlot);
+        if (!node) return null;
+        const bounds = node.getBoundingClientRect();
+        return { ...transfer, node: node.cloneNode(true), left: bounds.left, top: bounds.top,
+          width: bounds.width, height: bounds.height };
+      }).filter(Boolean);
+      const controller = new AbortController();
+      animation = controller;
+      state.index = index;
+      render();
+      if (!playCardSwap(sources, controller.signal)) animation = null;
+    } else {
+      if (animate && !motion.matches && index === state.index + 1 && armAnimator) {
+        animation = new AbortController();
+        // Resolve arm anchors against the previous frame, where the grabbed card still exists.
+        Promise.resolve(armAnimator.play(frame, { speed: speed(), signal: animation.signal })).catch((error) => {
+          if (error.name !== 'AbortError') console.warn('Replay animation could not run.', error);
+        });
+      }
+      state.index = index;
+      render();
     }
-    state.index = index;
-    render();
     updatePlayLabel();
   }
 
