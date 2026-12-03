@@ -146,9 +146,15 @@ function loadReplay({ frames, names, cards, seed }, guide) {
         return [who + ' swaps cards with ' + target + '.', 'Players who saw either card can track its new position.'];
       case 'king_exchange':
         return [who + ' exchanges cards with ' + target + '.', 'The Black King lets ' + who + ' choose whether to keep the peeked card.'];
-      case 'match':
-        return [who + ' matches ' + label(a.card) + (a.target === a.player ? ' from their own set.' : ' from ' + target + '’s set.'),
-          'Card ' + a.stack_count + ' on ' + names[a.owner] + '’s matching stack.'];
+      case 'match': {
+        const owner = names[a.owner];
+        const transfersCard = a.target !== a.player || (a.target !== a.owner && a.stack_count >= 3);
+        const detail = 'Card ' + a.stack_count + ' on ' + owner + '’s matching stack.' +
+          (transfersCard
+            ? ' ' + owner + ' must pass a card face down to ' + target + '.'
+            : ' No punishment card changes hands yet.');
+        return [who + ' matches ' + label(a.card) + (a.target === a.player ? ' from their own set.' : ' from ' + target + '’s set.'), detail];
+      }
       case 'wrong_grab':
         return [who + ' reveals ' + label(a.card) + ' on a wrong grab.', 'The table learns its position.'];
       case 'stack_penalty':

@@ -133,13 +133,14 @@ def build_styles(include_opening_aware=False):
     if include_opening_aware:
         policies.extend((
             replace(evolved, name="opening_aware", avoid_exposed_swaps=True),
+            replace(evolved, name="pass_only", use_pass_evidence=True),
             replace(evolved, name="pass_aware", avoid_exposed_swaps=True, use_pass_evidence=True),
         ))
     return {policy.name: policy for policy in policies}
 
 
 STYLES = build_styles(include_opening_aware=True)
-DEFAULT_STYLES = tuple(name for name in STYLES if name not in {"opening_aware", "pass_aware"})
+DEFAULT_STYLES = tuple(name for name in STYLES if name not in {"opening_aware", "pass_only", "pass_aware"})
 
 
 def read_records(path):
@@ -282,7 +283,7 @@ def main():
     parser.add_argument("--seed", type=int, default=202611301)
     parser.add_argument("--output", type=Path, default=Path("cambio_arena_results"))
     parser.add_argument("--include-opening-aware", action="store_true",
-                        help="Add opening_aware and pass_aware to paired baseline and strong tables")
+                        help="Add public-knowledge variants to paired baseline and strong tables")
     args = parser.parse_args()
     args.output.mkdir(parents=True, exist_ok=True)
     rng = Random(args.seed)
@@ -293,7 +294,7 @@ def main():
         write_records(args.output / "matchups.csv", pairs)
         ranked = sorted(DEFAULT_STYLES,
                         key=lambda name: -sum(r["win"] for r in mixed if r["style"] == name))
-        opt_in = ("opening_aware", "pass_aware") if args.include_opening_aware else ()
+        opt_in = ("opening_aware", "pass_only", "pass_aware") if args.include_opening_aware else ()
         selected = tuple(dict.fromkeys([*ranked[:5], *opt_in, "baseline", "evolved", "cautious"]))
         saved_seed = rng.getrandbits(63)
         from_baseline = run_fixed(pool, args.games, Random(saved_seed), styles,

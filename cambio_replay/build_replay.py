@@ -19,7 +19,8 @@ EVENTS = {
     "king_exchange", "match", "stack_penalty", "deck_penalty", "wrong_grab",
     "call", "call_canceled", "go_out", "score", "reshuffle", "forget_position",
 }
-POLICY = ["evolved", "baseline", "repeat_evolved", "early_peek"]
+# Jules uses the public-knowledge strategy in the guided Jack-chain replay.
+POLICY = ["evolved", "repeat_evolved", "early_peek", "pass_aware"]
 BASELINE = ["baseline"] * 4
 RNG = np.random.default_rng(823174)
 CARD_VALUES = np.array([value(c) for c in range(52)])
@@ -60,6 +61,8 @@ class RecordingRound(TimedRound):
             "actual": [list(h) for h in self.hands],
             "views": [[list(h) for h in (self.hands if revealed else v.hands)] for v in views],
             "clues": [list(v.unlocated) if not revealed else [] for v in views],
+            "publicSeen": [list(row) for row in self.public_seen_by],
+            "passHints": [list(row) for row in self.no_match_ranks],
             "seen": [sorted(v.seen) for v in views],
         })
 
@@ -211,6 +214,8 @@ def main():
     for f in frames:
         f["odds"]=[odds(f,i,noise,continuation,continuation_indices) for i in range(4)]
         del f["seen"]
+        del f["publicSeen"]
+        del f["passHints"]
     path=options.output
     path.parent.mkdir(parents=True, exist_ok=True)
     data={"seed":game["seed"],"frames":frames,"names":["Maya","Theo","Inez","Jules"],
