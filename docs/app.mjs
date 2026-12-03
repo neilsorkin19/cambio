@@ -40,10 +40,11 @@ function cardFace(label, { highlighted = false, xray = false } = {}) {
   return node;
 }
 
-function loadReplay({ frames, names, cards, seed }) {
+function loadReplay({ frames, names, cards, seed }, guide) {
   const controls = new AbortController();
   const bind = (id, event, handler) => byId(id)?.addEventListener(event, handler, { signal: controls.signal });
-  const state = { index: 0, viewer: 0, xray: false, playing: false };
+  const chapters = guide?.chapters ?? [];
+  const state = { index: 0, viewer: chapters[0]?.viewer ?? 0, xray: false, playing: false };
   const playButton = byId('play-pause');
   const timeline = byId('timeline');
   const table = byId('game-table');
@@ -64,6 +65,43 @@ function loadReplay({ frames, names, cards, seed }) {
   });
   let timer = null;
   let animation = null;
+  const guidePanel = byId('replay-guide');
+  const guideSteps = byId('guide-steps');
+  const guideReveal = byId('guide-reveal');
+  const chapterButtons = chapters.map((chapter) => {
+    const button = document.createElement('button');
+    button.type = 'button';
+    button.textContent = chapter.label;
+    button.addEventListener('click', () => openChapter(chapter), { signal: controls.signal });
+    return button;
+  });
+  if (guidePanel) guidePanel.hidden = !chapters.length;
+  guideSteps?.replaceChildren(...chapterButtons);
+
+  function activeChapter() {
+    return state.index <= guide?.end ? chapters.findLastIndex(({ at }) => at <= state.index) : -1;
+  }
+
+  function renderGuide() {
+    if (!chapters.length) return;
+    const active = activeChapter();
+    const chapter = chapters[active];
+    const note = chapter
+      ? (state.xray ? chapter.revealNote : undefined) ??
+        (state.viewer === chapter.viewer ? chapter.viewNote : undefined) ?? chapter.note
+      : 'You’re watching the full match. Return to the key moments any time.';
+    chapterButtons.forEach((button, i) => {
+      if (i === active) button.setAttribute('aria-current', 'step');
+      else button.removeAttribute('aria-current');
+    });
+    setText('guide-note', note);
+    setText('guide-next', active < 0 || active === chapters.length - 1 ? 'Restart guide' : 'Next key moment');
+    if (guideReveal) {
+      guideReveal.hidden = !chapter?.revealNote;
+      guideReveal.textContent = state.xray ? 'Hide payoff' : 'Reveal payoff';
+      guideReveal.setAttribute('aria-pressed', String(state.xray));
+    }
+  }
 
   function describe(frame) {
     const { a, e } = frame;
@@ -273,6 +311,7 @@ function loadReplay({ frames, names, cards, seed }) {
     renderOdds(frame, perspective);
     renderScore(frame);
     renderLog();
+    renderGuide();
     setText('replay-seed', 'Replay seed ' + seed);
     const overlay = byId('overlay');
     if (overlay) overlay.hidden = true;
@@ -293,6 +332,15 @@ function loadReplay({ frames, names, cards, seed }) {
     animation = null;
     armAnimator?.clear();
     updatePlayLabel();
+  }
+
+  function openChapter(chapter) {
+    stop();
+    state.viewer = chapter.viewer;
+    state.xray = false;
+    if (byId('view-select')) byId('view-select').value = state.viewer;
+    if (byId('xray-toggle')) byId('xray-toggle').checked = false;
+    setIndex(chapter.at);
   }
 
   function setIndex(index, animate = false) {
@@ -355,7 +403,18 @@ function loadReplay({ frames, names, cards, seed }) {
   if (timeline) timeline.max = lastIndex;
   if (byId('xray-toggle')) byId('xray-toggle').checked = false;
   byId('round-select')?.replaceChildren(...Array.from(openingByRound.keys(), (round) => option(round, 'Round ' + round)));
-  byId('view-select')?.replaceChildren(...names.map((name, i) => option(i, name)));
+  if (byId('view-select')) {
+    byId('view-select').replaceChildren(...names.map((name, i) => option(i, name)));
+    byId('view-select').value = state.viewer;
+  }
+  if (chapters.length) {
+    bind('guide-next', 'click', () => openChapter(chapters[(activeChapter() + 1) % chapters.length]));
+    bind('guide-reveal', 'click', () => {
+      state.xray = !state.xray;
+      if (byId('xray-toggle')) byId('xray-toggle').checked = state.xray;
+      render();
+    });
+  }
   bind('play-pause', 'click', togglePlay);
   bind('step-back', 'click', () => step(-1));
   bind('step-action', 'click', () => step(1));
@@ -410,11 +469,12 @@ async function fetchData(filename) {
 
 const games = await fetchData('./games.json').catch(() => [{ id: 'default', title: 'Game 1', file: 'replay-data.json' }]);
 const gameSelect = byId('game-select');
+const replayChoices = Array.from(document.querySelectorAll('[data-replay]'));
 const cache = new Map();
 let disposeReplay;
 let request = 0;
 
-async function openGame(selected) {
+async function openGame(selected, updateUrl = false) {
   const game = games.find(({ id }) => String(id) === String(selected)) ?? games[0];
   if (!game) return;
   const loading = ++request;
@@ -423,7 +483,14 @@ async function openGame(selected) {
     if (!cache.has(game.file)) cache.set(game.file, await fetchData(game.file));
     if (loading === request) {
       disposeReplay?.();
-      disposeReplay = loadReplay(cache.get(game.file));
+      disposeReplay = loadReplay(cache.get(game.file), game.guide);
+      if (gameSelect) gameSelect.value = game.id;
+      replayChoices.forEach((button) => button.setAttribute('aria-pressed', String(button.dataset.replay === game.id)));
+      if (updateUrl) {
+        const url = new URL(location.href);
+        url.searchParams.set('game', game.id);
+        history.replaceState(null, '', url);
+      }
     }
   } catch (error) {
     if (loading === request) setText('table-status', 'Could not load the replay. Choose a game to try again.');
@@ -434,5 +501,6 @@ async function openGame(selected) {
 }
 
 gameSelect?.replaceChildren(...games.map((game) => option(game.id, game.title)));
-gameSelect?.addEventListener('change', (event) => openGame(event.target.value));
-await openGame(gameSelect?.value);
+gameSelect?.addEventListener('change', (event) => openGame(event.target.value, true));
+replayChoices.forEach((button) => button.addEventListener('click', () => openGame(button.dataset.replay, true)));
+await openGame(new URLSearchParams(location.search).get('game') ?? gameSelect?.value);

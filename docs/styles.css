@@ -53,9 +53,30 @@ select, .check-field { padding: 7px 10px; min-height: 36px; border: 1px solid va
 select { max-width: 230px; }
 .check-field { display: flex; align-items: center; gap: 6px; white-space: nowrap; cursor: pointer; }
 .check-field input { accent-color: var(--felt); }
-.game-layout { display: grid; grid-template-columns: minmax(0, 1fr) minmax(240px, 296px); align-items: start; gap: 20px; padding-bottom: 28px; }
+.replay-choices { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; margin: 0 0 16px; }
+.replay-choice {
+  display: flex; align-items: center; gap: 12px; min-width: 0; padding: 10px 14px;
+  color: var(--ink); background: var(--surface); border: 1px solid var(--line); border-radius: 10px; text-align: left;
+}
+.replay-choice:hover { border-color: var(--felt); }
+.replay-choice[aria-pressed="true"] { background: #e8efe5; border-color: #668c78; }
+.replay-choice strong, .replay-choice-detail { display: block; }
+.replay-choice strong { font: bold 17px/1.2 var(--serif); }
+.replay-choice-detail { color: var(--muted); font-size: 14px; margin-top: 3px; }
+.replay-symbol {
+  flex: 0 0 35px; display: grid; justify-items: center; align-content: center; min-height: 44px;
+  background: var(--surface); border: 1px solid var(--line); border-radius: 5px; font: bold 19px/1 var(--serif);
+}
+.replay-symbol span { font-size: 15px; }
+.replay-choice[data-replay="3000"] .replay-symbol { color: var(--red); }
+.game-layout {
+  display: grid;
+  grid-template: "board guide" auto "board sidebar" 1fr / minmax(0, 1fr) minmax(240px, 296px);
+  align-items: start; gap: 12px 20px; padding-bottom: 28px;
+}
+.game-layout:has(.replay-guide[hidden]) { grid-template: "board sidebar" auto / minmax(0, 1fr) minmax(240px, 296px); }
 .board-panel, .info-panel { background: var(--surface); border: 1px solid var(--line); border-radius: 14px; box-shadow: 0 4px 15px #2b2f2208; }
-.board-panel { min-width: 0; padding: 12px; }
+.board-panel { grid-area: board; min-width: 0; padding: 12px; }
 .board-head { min-height: 36px; display: grid; grid-template-columns: 1fr 2fr 1fr; align-items: center; gap: 6px; padding: 0 4px 8px; color: var(--muted); font-size: 12px; white-space: nowrap; }
 .board-head p { margin: 0; color: var(--ink); text-align: center; font-weight: 700; overflow: hidden; text-overflow: ellipsis; }
 .stack-meta { text-align: right; }
@@ -145,6 +166,19 @@ select { max-width: 230px; }
 .event-summary h2 { font: 700 19px/1.25 var(--serif); margin: 0 0 3px; }
 .event-summary p { margin: 0; color: var(--muted); font-size: 13px; }
 .event-summary p:empty, .event-summary h2:empty, #drawn-card:empty, .knowledge:empty { display: none; }
+.replay-guide { grid-area: guide; padding: 12px 14px; border: 1px solid #cfdacc; border-radius: 12px; background: #eff3eb; }
+.guide-head { display: flex; justify-content: space-between; align-items: center; gap: 8px; }
+.guide-head h2 { margin: 0; font: bold 17px/1.2 var(--serif); }
+.guide-steps { display: flex; flex-wrap: wrap; gap: 5px; margin-top: 5px; }
+.guide-steps button {
+  min-height: 34px; padding: 4px 9px; border: 1px solid #bccbbd; border-radius: 6px;
+  color: var(--felt-dark); background: var(--surface); font-size: 14px; font-weight: 600;
+}
+.guide-steps button:hover { border-color: var(--felt); }
+.guide-steps button[aria-current="step"] { background: var(--felt); border-color: var(--felt); color: white; }
+.replay-guide p { margin: 8px 0 0; color: var(--ink); font-size: 15px; }
+.replay-guide .text-button { font-size: 14px; }
+#guide-reveal { margin-top: 5px; }
 #drawn-card { color: var(--felt); font-size: 12px; text-align: right; }
 .transport { display: grid; grid-template-columns: auto minmax(0, 1fr) auto; align-items: end; gap: 12px; }
 .transport-buttons { display: flex; gap: 6px; }
@@ -158,7 +192,7 @@ button:disabled { opacity: .48; }
 .seek input { accent-color: var(--felt); cursor: pointer; min-width: 0; margin: 0; }
 .jump-actions { display: flex; flex-wrap: wrap; gap: 2px 12px; margin-top: 10px; }
 .text-button { border: 0; background: none; color: var(--felt); padding: 3px 0; text-decoration: underline; text-underline-offset: 2px; font-size: 12px; font-weight: 650; }
-.side-panel { display: grid; gap: 12px; min-width: 0; }
+.side-panel { grid-area: sidebar; display: grid; gap: 12px; min-width: 0; }
 .info-panel { padding: 14px 15px; }
 .info-panel h2, .card-guide summary { font: 700 17px/1.3 var(--serif); margin: 0 0 4px; }
 .panel-note { color: var(--muted); margin: 0 0 8px; font-size: 12px; }
@@ -279,12 +313,15 @@ button:disabled { opacity: .48; }
   .intro { align-items: start; flex-direction: column; gap: 15px; }
 }
 @media (max-width: 740px) {
-  .game-layout { grid-template-columns: 1fr; }
+  .game-layout { grid-template: "guide" auto "board" auto "sidebar" auto / minmax(0, 1fr); }
+  .game-layout:has(.replay-guide[hidden]) { grid-template: "board" auto "sidebar" auto / minmax(0, 1fr); }
   .side-panel { grid-template-columns: 1fr 1fr; }
   .card-guide { grid-column: 1 / -1; }
   .felt { min-height: 324px; }
 }
 @media (max-width: 470px) {
+  .replay-choices { grid-template-columns: 1fr; gap: 6px; }
+  .replay-choice { padding: 7px 10px; }
   :root { --card-width: 34px; }
   .page-width { width: calc(100% - 22px); }
   .masthead-inner { min-height: 53px; }
