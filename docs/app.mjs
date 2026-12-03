@@ -141,9 +141,11 @@ function loadReplay({ frames, names, cards, seed }, guide) {
       case 'wrong_grab':
         return [who + ' reveals ' + label(a.card) + ' on a wrong grab.', 'The table learns its position.'];
       case 'stack_penalty':
-        return [who + ' gives ' + target + ' a punishment card.',
-          state.xray || frame.views[state.viewer][a.target]?.[a.slot] === a.card
-            ? label(a.card) + ' goes in a new slot.' : 'The card goes face down in a new slot.'];
+        return [who + ' gives ' + target + ' a face-down punishment card.',
+          state.xray ? 'X-ray shows ' + label(a.card) + '.'
+            : frame.views[state.viewer][a.target]?.[a.slot] === a.card
+              ? 'From this seat, you can track it as ' + label(a.card) + ' from earlier play.'
+              : 'There is no peek when the card is received.'];
       case 'deck_penalty':
         return [who + ' draws a punishment card.', state.xray ? 'X-ray shows ' + label(a.card) + '.' : 'The card goes face down in a new slot.'];
       case 'forget_position':
@@ -186,13 +188,22 @@ function loadReplay({ frames, names, cards, seed }, guide) {
       const viewerRows = Math.ceil(perspective[player].length / 2);
       hand.replaceChildren(...perspective[player].map((known, slot) => {
         const { a, e } = frame;
-        const shown = known == null && state.xray ? frame.actual[player][slot] : known;
+        const faceDownGift = e === 'stack_penalty' && a.target === player && a.slot === slot && !state.xray;
+        const shown = faceDownGift ? null : known ?? (state.xray ? frame.actual[player][slot] : null);
         const privateEvent = e === 'own_peek' || e === 'opponent_peek';
         const highlighted = SWAP_EVENTS.has(e)
           ? (a.player === player && a.slot === slot) || (a.target === player && a.target_slot === slot)
           : (a.target ?? a.player) === player && a.slot === slot &&
             (!privateEvent || state.viewer === a.player || state.xray);
         const card = cardFace(label(shown), { highlighted, xray: known == null && shown != null });
+        if (faceDownGift && known != null) {
+          const memory = document.createElement('span');
+          memory.className = 'card-memory';
+          memory.textContent = label(known);
+          memory.setAttribute('aria-hidden', 'true');
+          card.setAttribute('aria-label', 'Face-down card tracked from earlier as ' + label(known));
+          card.append(memory);
+        }
         card.dataset.seat = player;
         card.dataset.slot = slot;
         card.dataset.cardSeat = player;

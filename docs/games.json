@@ -26,7 +26,7 @@
           "label": "Blind swap",
           "viewer": 3,
           "note": "Jules trades his first card for Maya’s first card. Each player can track the card they already knew.",
-          "viewNote": "Jules puts his known J♣ into Maya’s first slot. He still can’t see the card he received, but he knows exactly where to grab a Jack."
+          "viewNote": "All four of Maya’s cards are unknown to Jules. His bot breaks the tie by choosing her first slot, then knows exactly where it put the J♣."
         },
         {
           "at": 4,
@@ -38,21 +38,21 @@
           "at": 5,
           "label": "Card comes back",
           "viewer": 0,
-          "note": "Jules gives Maya the card he received in the swap. Maya can still recognize it. Select this moment to see the transfer from her seat.",
-          "viewNote": "Maya recognizes the J♠ that started in her own hand. Jules had never seen it, even while it was in his hand."
+          "note": "The punishment card stays face down. Jules hands Maya the same card he took in the swap. Switch to Maya’s seat to see what she remembers.",
+          "viewNote": "Maya gets no peek. She saw J♠ at the deal, followed it into Jules’s first slot, and sees that same slot being used for the face-down transfer. The J♠ tag shows what she remembers."
         },
         {
           "at": 6,
           "label": "J♠ rematch",
           "viewer": 0,
-          "note": "Maya immediately matches the J♠. It’s the third card on Jules’s stack, so Jules owes her another card."
+          "note": "Maya matches the face-down card she tracked as J♠. The match reveals it and puts the third card on Jules’s stack, so Jules owes her another card."
         },
         {
           "at": 7,
           "label": "Payoff",
           "viewer": 0,
           "note": "Jules passes Maya another face-down card. Reveal the payoff to see what both players’ sets are worth after the chain.",
-          "revealNote": "The final gift is Q♥. Jules’s set falls from 42 to 15 points on the opening turn. Maya’s rises from 40 to 43. The unknown Jack and the hidden Queen made the sequence especially costly for Maya."
+          "revealNote": "Jules’s first gift was the first of three equally valued unknown slots. It happened to be J♠. Maya’s rematch trades her 12-point Jack for a 15-point Q♥. Jules’s set falls from 42 to 15 on the opening turn and Maya’s rises from 40 to 43."
         }
       ]
     }
