@@ -18,6 +18,11 @@ enum Policy {
     Rules, Tight, Loose, RushLead, ProtectFinish, PeekOverFace, KeepOverPeek,
     PassLate, GrabLate, RedEarly, RedAfterCall, LearnedCall, PolicyCount
 };
+enum Recovery {
+    EqualRecall, WorseRecall, ReplaceTwo, ReplaceFour, Reconstruct,
+    ReplaceAndReconstruct, ExtraPeek, PassCostlyMatch, CombineAndPeek,
+    EqualPrepared, RecoveryCount
+};
 static const char *names[] = {"rules", "tight-call", "loose-call", "rush-lead",
     "protect-finish", "peek-over-face", "keep-over-peek", "pass-late-match",
     "grab-late-match", "red-early", "red-after-call", "learned-call"};
@@ -79,6 +84,7 @@ HD void shuffle(Byte *deck, int n, uint32_t &rng) {
 
 struct Result {
     int win, score, rounds, calls, fails, open, switches, opportunity, invalid;
+    int margin, own_misses, other_misses, deductions;
 };
 
 struct Estimate {
@@ -95,6 +101,9 @@ struct Round {
     Bits occ[4], known[4][4], discard_ids;
     int total[4], n, size, owner, stack, caller, last, turn, starter;
     int focal, policy, hard_memory, lineup;
+    int recovery = -1;
+    uint32_t recall_seed;
+    Bits loose = 0, locations[52];
     uint32_t deck_rng, race_rng, memory_rng;
     Result *result;
 
@@ -110,6 +119,8 @@ struct Round {
         deck_rng = mix(seed ^ 0xca2911a1u) | 1u;
         race_rng = mix(seed ^ 0xa188ae91u) | 1u;
         memory_rng = mix(seed ^ 0x31acc0b3u) | 1u;
+        recall_seed = memory_rng;
+        loose = 0;
         for (int card = 0; card < 52; ++card) deck[card] = Byte(card);
         shuffle(deck, n, deck_rng);
         for (int p = 0; p < 4; ++p) {
@@ -135,6 +146,7 @@ struct Round {
     HD void discard(int card) {
         pile[size++] = Byte(card);
         discard_ids |= bit(card);
+        loose &= ~bit(card);
     }
     HD bool replenish() {
         if (!n && size > 1) {
@@ -152,13 +164,16 @@ struct Round {
         observe(p, s, 0);
         return hand[p][s];
     }
-    HD void gift(int p, int card, int mask) {
+    HD void gift(int p, int card, int mask, int from, int source_slot) {
         const int slot = first(~occ[p]);
+        // A correct match and its gift never increase the total of 16 occupied slots.
+        if (loose) move_clues(from, source_slot, p, slot, false);
         hand[p][slot] = Byte(card);
         occ[p] |= bit(slot);
         observe(p, slot, mask);
     }
     HD void swap(int p, int s, int q, int t) {
+        if (loose) move_clues(p, s, q, t, true);
         const int a = observers(p, s), b = observers(q, t);
         const Byte tmp = hand[p][s];
         hand[p][s] = hand[q][t];
@@ -167,6 +182,10 @@ struct Round {
         observe(q, t, a);
     }
     HD void forget() {
+        if (recovery >= 0) {
+            forget_elite();
+            return;
+        }
         for (int p = 0; p < 4; ++p) {
             const int rival_rate = 8 + min_i(count(occ[p]), 8) * 3;
             for (int q = 0; q < 4; ++q) {
@@ -177,6 +196,84 @@ struct Round {
                 }
             }
         }
+    }
+    HD bool reconstructs() const {
+        return recovery == Reconstruct || recovery == ReplaceAndReconstruct ||
+               recovery == CombineAndPeek || recovery == EqualPrepared;
+    }
+    HD void move_clues(int p, int s, int q, int t, bool swap_slots) {
+        const Bits a = bit(p * 16 + s), b = bit(q * 16 + t);
+        for (Bits ids = loose; ids; ids &= ids - 1) {
+            Bits &places = locations[first(ids)];
+            const Bits moved = (places & a ? b : 0) | (swap_slots && (places & b) ? a : 0);
+            places = (places & ~(a | b)) | moved;
+        }
+    }
+    HD void clear_location(int p, int s) {
+        const Bits place = bit(p * 16 + s);
+        for (Bits ids = loose; ids; ids &= ids - 1) locations[first(ids)] &= ~place;
+    }
+    HD void forget_elite() {
+        for (int p = 0; p < 4; ++p) {
+            const int rival_rate = 8 + min_i(count(occ[p]), 8) * 3;
+            for (int q = 0; q < 4; ++q) {
+                const bool worse = q == focal && recovery != EqualRecall && recovery != EqualPrepared;
+                const int rate = (q == p ? 3 : rival_rate) * (worse ? 3 : 2);
+                Bits misses = 0;
+                for (Bits mask = known[q][p]; mask; mask &= mask - 1) {
+                    const int s = first(mask);
+                    // The same draw is used for a given slot even when earlier memories differ.
+                    const uint32_t trial = mix(recall_seed ^ (turn * 0x9e3779b9u)
+                                              ^ ((q*64 + p*16 + s) * 0x85ebca6bu));
+                    if ((trial & 2047) < uint32_t(rate)) misses |= bit(s);
+                }
+                known[q][p] &= ~misses;
+                if (q != focal || !misses) continue;
+                if (p == q) result->own_misses += count(misses);
+                else result->other_misses += count(misses);
+                if (!reconstructs()) continue;
+                const Bits candidates = (occ[p] & ~known[q][p]) << (p * 16);
+                for (Bits cards = misses; cards; cards &= cards - 1) {
+                    const int card = hand[p][first(cards)];
+                    locations[card] = candidates;
+                    loose |= bit(card);
+                }
+            }
+        }
+        recover_clues();
+    }
+    HD void recover_clues() {
+        if (!loose) return;
+        Bits available = 0;
+        for (int p = 0; p < 4; ++p) {
+            available |= (occ[p] & ~known[focal][p]) << (p * 16);
+            for (Bits mask = known[focal][p]; mask; mask &= mask - 1)
+                loose &= ~bit(hand[p][first(mask)]);
+        }
+        bool progress;
+        do {
+            progress = false;
+            for (Bits ids = loose; ids; ids &= ids - 1) {
+                const int card = first(ids);
+                Bits &places = locations[card];
+                places &= available;
+                if (!places) loose &= ~bit(card);
+                else if (!(places & (places - 1))) {
+                    const int position = first(places), p = position / 16, s = position % 16;
+                    // Check simulation correctness. This card identity is deduced above.
+                    if (hand[p][s] != card) {
+                        result->invalid = 1;
+                        loose &= ~bit(card);
+                        continue;
+                    }
+                    known[focal][p] |= bit(s);
+                    loose &= ~bit(card);
+                    available &= ~places;
+                    ++result->deductions;
+                    progress = true;
+                }
+            }
+        } while (progress);
     }
     HD Estimate estimate(int observer) const {
         Estimate est{};
@@ -295,6 +392,7 @@ struct Round {
             if (rank_id(c) != r) continue;
             float gain = value(c);
             if (owner != player && stack >= 2) {
+                if (player == focal && recovery == PassCostlyMatch) continue;
                 const bool normal = gain > transfer;
                 bool allowed = switch_action(player, PassLate, normal, false);
                 if (policy != PassLate || player != focal)
@@ -328,7 +426,7 @@ struct Round {
             const int s = worst(owner, owner, estimate(owner).mean);
             const int mask = observers(owner, s);
             const int card = remove(owner, s);
-            gift(a.player, card, mask);
+            gift(a.player, card, mask, owner, s);
         }
         if (caller >= 0 && !occ[caller]) {
             caller = -1;
@@ -366,6 +464,7 @@ struct Round {
         Action pending[4];
         int due[4] = {}, now = 0;
         for (;;) {
+            recover_clues();
             int next_action = pending_power ? 4 : -1;
             int time = pending_power ? 230 : 1 << 29;
             for (int p = 0; p < 4; ++p) {
@@ -398,7 +497,7 @@ struct Round {
     }
     HD void take_turn(int player) {
         const Estimate est = estimate(player);
-        const int slot = worst(player, player, est.mean);
+        int slot = worst(player, player, est.mean);
         const float worst_value = slot_value(player, player, slot, est.mean);
         const int top_card = top();
         const float draw_cutoff = 9 + ((known[player][player] & bit(slot)) ? 0.f : 1.25f);
@@ -439,8 +538,24 @@ struct Round {
                     benefit += max_f(0, worst_value - slot_value(player, target.player, target.slot, est.mean));
             }
             keep = gain > benefit;
+            if (player == focal && keep && r <= 4 && est.unknown[player] &&
+                (known[player][player] & bit(slot)) && est.mean > value(card) &&
+                !match_known(player, player, r)) {
+                const int cap = recovery == ReplaceTwo ? 2 :
+                    recovery == ReplaceFour || recovery == ReplaceAndReconstruct ||
+                    recovery == CombineAndPeek || recovery == EqualPrepared ? 4 : 0;
+                if (cap && worst_value - est.mean <= cap) {
+                    slot = first(occ[player] & ~known[player][player]);
+                    ++result->switches;
+                }
+            }
             if (r >= 7 && r <= 9 && est.unknown[player] && worst_value >= 12 &&
                 (known[player][player] & bit(slot)) && !match_known(player, player, r)) {
+                if (player == focal && (recovery == ExtraPeek || recovery == CombineAndPeek ||
+                                        recovery == EqualPrepared)) {
+                    result->switches += keep;
+                    keep = false;
+                }
                 const bool normal = keep;
                 keep = switch_action(player, PeekOverFace, normal, false);
                 if (policy != PeekOverFace || player != focal)
@@ -448,6 +563,7 @@ struct Round {
             }
         }
         if (keep) {
+            if (loose) clear_location(player, slot);
             discard(hand[player][slot]);
             hand[player][slot] = Byte(card);
             observe(player, slot, pickup ? 15 : (1 << player));
@@ -505,6 +621,13 @@ struct Round {
         }
         const float adjusted = est.score[player] + 3 * est.unknown[player];
         bool normal = adjusted <= 4 && rival - adjusted >= 4;
+        if (recovery >= 0) {
+            const int style = (player - focal) & 3;
+            // The alternate lineup uses two of the best call gates with the same model.
+            if (lineup == 1 && style == 3 && !est.unknown[player]) return normal;
+            if (lineup == 1 && style == 2 && normal) return true;
+            return neural_call(player, est, rival, net);
+        }
         if (player != focal) {
             // One rival uses a score-aware finish rule, one a higher early threshold.
             const int style = (player - focal) & 3;
@@ -572,10 +695,12 @@ struct Round {
     }
 };
 
-HD Result game(unsigned index, int policy, unsigned seed, int lineup, const Net &net) {
+HD Result game(unsigned index, int policy, unsigned seed, int lineup, const Net &net,
+               int recovery = -1) {
     Result result{};
     Round round{};
     round.policy = policy;
+    round.recovery = recovery;
     round.lineup = lineup;
     round.focal = (index >> 1) & 3;
     round.hard_memory = index & 1 ? 3 : 1;
@@ -596,6 +721,10 @@ HD Result game(unsigned index, int policy, unsigned seed, int lineup, const Net 
         if (ties == 1) {
             result.win = winner == round.focal;
             result.score = round.total[round.focal];
+            int best_rival = 1 << 30;
+            for (int p = 0; p < 4; ++p)
+                if (p != round.focal) best_rival = min_i(best_rival, round.total[p]);
+            result.margin = result.score - best_rival;
             result.rounds = i + 1;
             return result;
         }
@@ -635,6 +764,7 @@ struct Stats {
     }
 };
 
+#ifndef CAMBIO_CUDA_LIBRARY
 int main(int argc, char **argv) {
     if (argc != 5 && argc != 6) {
         std::fprintf(stderr, "usage: cambio_cuda_study fixtures seed weights.bin results.csv [lineup: 0 or 1]\n");
@@ -710,3 +840,4 @@ int main(int argc, char **argv) {
     std::printf("%llu complete games on CUDA; CPU/GPU parity and card conservation checked.\n",
                 static_cast<unsigned long long>(n) * PolicyCount);
 }
+#endif
