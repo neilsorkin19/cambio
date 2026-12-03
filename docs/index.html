@@ -37,7 +37,27 @@
       </div>
     </div>
 
+    <nav class="replay-choices" aria-label="Featured replays">
+      <button type="button" class="replay-choice" data-replay="4208" aria-pressed="true">
+        <span class="replay-symbol" aria-hidden="true">J<span>♣</span></span>
+        <span><strong>Opening Jack chain</strong><span class="replay-choice-detail">Follow the blind swap, two matches, and the hidden payoff.</span></span>
+      </button>
+      <button type="button" class="replay-choice" data-replay="3000" aria-pressed="false">
+        <span class="replay-symbol" aria-hidden="true">6<span>♥</span></span>
+        <span><strong>Baseline table</strong><span class="replay-choice-detail">Watch four standard players make everyday decisions.</span></span>
+      </button>
+    </nav>
+
     <div class="game-layout">
+      <section class="replay-guide" id="replay-guide" aria-labelledby="replay-guide-title" hidden>
+        <div class="guide-head">
+          <h2 id="replay-guide-title">Key moments</h2>
+          <button type="button" id="guide-next" class="text-button">Next key moment</button>
+        </div>
+        <div class="guide-steps" id="guide-steps" role="group" aria-label="Jump to a key moment"></div>
+        <p id="guide-note" aria-live="polite"></p>
+        <button type="button" id="guide-reveal" class="text-button" aria-pressed="false" hidden>Reveal payoff</button>
+      </section>
       <section class="board-panel" aria-label="Cambio table replay">
         <div class="board-head">
           <div class="round-meta">Round <strong id="round-number">1</strong></div>

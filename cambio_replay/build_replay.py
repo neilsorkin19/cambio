@@ -20,6 +20,7 @@ EVENTS = {
     "call", "call_canceled", "go_out", "score", "reshuffle", "forget_position",
 }
 POLICY = ["evolved", "baseline", "repeat_evolved", "early_peek"]
+BASELINE = ["baseline"] * 4
 RNG = np.random.default_rng(823174)
 CARD_VALUES = np.array([value(c) for c in range(52)])
 SAMPLES = 384
@@ -63,7 +64,7 @@ class RecordingRound(TimedRound):
         })
 
 
-def recording_game(seed):
+def recording_game(seed, lineup=POLICY):
     frames = []
     base = round_factory(seed, TABLES["physical"])
     # Initialize the random streams exactly as in the original physical-table engine.
@@ -76,7 +77,7 @@ def recording_game(seed):
         return RecordingRound(*args, frames=frames, round_number=number).configure(
             TABLES["physical"], memory, timing)
 
-    policies = [STYLES[k] for k in POLICY]
+    policies = [STYLES[k] for k in lineup]
     ref = play_game(policies, seed, round_factory=base)
     game = play_game(policies, seed, round_factory=factory, trace=True)
     assert ref["totals"] == game["totals"], "Observer captures changed play"
@@ -194,9 +195,13 @@ def odds(frame, viewer, noise, rounds, perms):
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--seed", type=int, help="Record a specific simulation seed")
+    parser.add_argument("--baseline", action="store_true", help="Use the baseline policy in all four seats")
     parser.add_argument("--output", type=Path, default=ROOT / "replay-data.json")
     options = parser.parse_args()
-    game,frames=choose_example() if options.seed is None else recording_game(options.seed)
+    if options.baseline and options.seed is None:
+        parser.error("--baseline requires a replay seed")
+    game,frames=choose_example() if options.seed is None else recording_game(
+        options.seed, BASELINE if options.baseline else POLICY)
     historical=empirical_rounds()
     noise=RNG.random((SAMPLES,52))
     unshuffled=historical[RNG.integers(0,len(historical),(32,SAMPLES))]

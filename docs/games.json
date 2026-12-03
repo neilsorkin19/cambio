@@ -4,7 +4,108 @@
     "title": "Opening Jack chain",
     "file": "replay-data.json",
     "rounds": 9,
-    "seed": 4208
+    "seed": 4208,
+    "guide": {
+      "end": 7,
+      "chapters": [
+        {
+          "at": 0,
+          "label": "Deal",
+          "viewer": 3,
+          "note": "Everyone starts by privately looking at their two closest cards. Jules opens the round.",
+          "viewNote": "From Jules’s seat, you can see his J♣ and 5♦. Keep track of where the J♣ goes."
+        },
+        {
+          "at": 2,
+          "label": "J♦ discard",
+          "viewer": 3,
+          "note": "Jules discards the J♦ he drew. His Jack power resolves before the first match, giving him time to swap two cards face down."
+        },
+        {
+          "at": 3,
+          "label": "Blind swap",
+          "viewer": 3,
+          "note": "Jules trades his first card for Maya’s first card. Each player can track the card they already knew.",
+          "viewNote": "Jules puts his known J♣ into Maya’s first slot. He still can’t see the card he received, but he knows exactly where to grab a Jack."
+        },
+        {
+          "at": 4,
+          "label": "J♣ match",
+          "viewer": 3,
+          "note": "Jules grabs the J♣ he just put in Maya’s hand. Since Jules owns the discard stack, matching Maya’s card lets him give her one of his."
+        },
+        {
+          "at": 5,
+          "label": "Card comes back",
+          "viewer": 0,
+          "note": "Jules gives Maya the card he received in the swap. Maya can still recognize it. Select this moment to see the transfer from her seat.",
+          "viewNote": "Maya recognizes the J♠ that started in her own hand. Jules had never seen it, even while it was in his hand."
+        },
+        {
+          "at": 6,
+          "label": "J♠ rematch",
+          "viewer": 0,
+          "note": "Maya immediately matches the J♠. It’s the third card on Jules’s stack, so Jules owes her another card."
+        },
+        {
+          "at": 7,
+          "label": "Payoff",
+          "viewer": 0,
+          "note": "Jules passes Maya another face-down card. Reveal the payoff to see what both players’ sets are worth after the chain.",
+          "revealNote": "The final gift is Q♥. Jules’s set falls from 42 to 15 points on the opening turn. Maya’s rises from 40 to 43. The unknown Jack and the hidden Queen made the sequence especially costly for Maya."
+        }
+      ]
+    }
+  },
+  {
+    "id": "3000",
+    "title": "Baseline table",
+    "file": "replay-baseline.json",
+    "rounds": 7,
+    "seed": 3000,
+    "guide": {
+      "end": 54,
+      "chapters": [
+        {
+          "at": 0,
+          "label": "Deal",
+          "viewer": 1,
+          "note": "All four seats use the simulator’s standard rule-based policy. The key moments follow the first round. Play continues through the entire match."
+        },
+        {
+          "at": 2,
+          "label": "Lower a card",
+          "viewer": 1,
+          "note": "Theo keeps a deck draw and puts the outgoing card on the discard pile.",
+          "viewNote": "Theo replaces the known 20-point K♠ with a 9♥. The exchange takes 11 points out of his set."
+        },
+        {
+          "at": 7,
+          "label": "Own match",
+          "viewer": 1,
+          "note": "Inez discards J♠ and Theo matches the J♦ from his own set. It’s the second card on the pile, so Theo sheds it without receiving a card."
+        },
+        {
+          "at": 14,
+          "label": "Private peek",
+          "viewer": 0,
+          "note": "Maya discards a 7 to peek at one of her own unknown cards. The other players see the action but the card stays face down for them.",
+          "viewNote": "Maya sees a 5♦ in her third slot. The other players only see that she peeked."
+        },
+        {
+          "at": 39,
+          "label": "Cambio call",
+          "viewer": 3,
+          "note": "Jules calls Cambio. The other three players each get one more turn, then Jules takes the last turn."
+        },
+        {
+          "at": 54,
+          "label": "Scoring",
+          "viewer": 3,
+          "note": "Maya finishes with 6 and Jules has 7 before the penalty. The call adds 10 to Jules’s round score because another player finished lower."
+        }
+      ]
+    }
   },
   {
     "id": "919",
