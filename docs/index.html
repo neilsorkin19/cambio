@@ -34,6 +34,7 @@
           <select id="view-select"><option value="0">Seat 1</option><option value="1">Seat 2</option><option value="2">Seat 3</option><option value="3">Seat 4</option></select>
         </label>
         <label class="check-field" for="xray-toggle"><input id="xray-toggle" type="checkbox"> Reveal all</label>
+        <label class="check-field" for="knowledge-lines-toggle"><input id="knowledge-lines-toggle" type="checkbox" aria-controls="knowledge-lines"> Show who knows each card</label>
       </div>
     </div>
 
@@ -98,7 +99,9 @@
             <h2 id="hand-heading-0">Seat 1</h2>
             <div class="hand" id="hand-0" aria-labelledby="hand-heading-0"></div>
           </div>
+          <svg id="knowledge-lines" class="knowledge-lines" aria-hidden="true" focusable="false" hidden></svg>
         </div>
+        <p id="knowledge-lines-note" class="knowledge-lines-note" hidden>Each line connects a card to a seat that remembers it.</p>
 
         <div class="board-foot">
           <div class="event-summary">

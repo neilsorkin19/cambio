@@ -6,6 +6,7 @@ const setText = (id, value) => {
   if (node) node.textContent = value;
 };
 const COLORS = ['#dfac64', '#8bcfc2', '#e49ca0', '#a9a1e6'];
+const SVG_NS = 'http://www.w3.org/2000/svg';
 const FEATURE_EVENTS = new Set(['opening', 'own_peek', 'opponent_peek', 'call', 'call_canceled', 'go_out', 'score']);
 const SWAP_EVENTS = new Set(['blind_swap', 'king_exchange']);
 
@@ -40,6 +41,13 @@ function cardFace(label, { highlighted = false, xray = false } = {}) {
   return node;
 }
 
+function edgeToward(from, to, padding) {
+  const dx = to.x - from.x;
+  const dy = to.y - from.y;
+  const ratio = Math.min((from.width / 2 + padding) / Math.abs(dx), (from.height / 2 + padding) / Math.abs(dy), 0.5);
+  return { x: from.x + dx * ratio, y: from.y + dy * ratio };
+}
+
 function loadReplay({ frames, names, cards, seed }, guide) {
   const controls = new AbortController();
   const bind = (id, event, handler) => byId(id)?.addEventListener(event, handler, { signal: controls.signal });
@@ -48,6 +56,9 @@ function loadReplay({ frames, names, cards, seed }, guide) {
   const playButton = byId('play-pause');
   const timeline = byId('timeline');
   const table = byId('game-table');
+  const knowledgeToggle = byId('knowledge-lines-toggle');
+  const knowledgeLayer = byId('knowledge-lines');
+  const knowledgeNote = byId('knowledge-lines-note');
   const motion = window.matchMedia('(prefers-reduced-motion: reduce)');
   const label = (id) => Number.isInteger(id) && id >= 0 ? cards[id] : id;
   const current = () => frames[state.index];
@@ -223,6 +234,54 @@ function loadReplay({ frames, names, cards, seed }, guide) {
     }
   }
 
+  function renderKnowledgeLines(frame) {
+    if (!table || !knowledgeLayer) return;
+    const enabled = Boolean(knowledgeToggle?.checked);
+    const cardNodes = table.querySelectorAll('.hand [data-slot]');
+    knowledgeLayer.toggleAttribute('hidden', !enabled || frame.e === 'score');
+    if (knowledgeNote) knowledgeNote.hidden = !enabled || frame.e === 'score';
+    if (!enabled || frame.e === 'score') {
+      knowledgeLayer.replaceChildren();
+      cardNodes.forEach((card) => card.removeAttribute('aria-description'));
+      return;
+    }
+    const bounds = table.getBoundingClientRect();
+    if (!bounds.width || !bounds.height) return;
+    knowledgeLayer.setAttribute('viewBox', `0 0 ${bounds.width} ${bounds.height}`);
+    const position = (node) => {
+      const box = node.getBoundingClientRect();
+      return { x: box.left - bounds.left + box.width / 2, y: box.top - bounds.top + box.height / 2,
+        width: box.width, height: box.height };
+    };
+    const seats = names.map((_, player) => byId('hand-heading-' + seatId(player)));
+    const anchors = seats.map((seat) => seat && position(seat));
+    const links = document.createDocumentFragment();
+    for (const node of cardNodes) {
+      const player = Number(node.dataset.seat);
+      const slot = Number(node.dataset.slot);
+      const card = frame.actual[player][slot];
+      const knowers = [];
+      if (card != null && card >= 0) {
+        const source = position(node);
+        frame.views.forEach((seen, viewer) => {
+          if (seen[player]?.[slot] !== card || !anchors[viewer]) return;
+          const start = edgeToward(source, anchors[viewer], 1);
+          const end = edgeToward(anchors[viewer], source, 2);
+          const line = document.createElementNS(SVG_NS, 'line');
+          for (const [key, value] of Object.entries({ x1: start.x, y1: start.y, x2: end.x, y2: end.y,
+            stroke: COLORS[viewer], 'data-card-seat': player, 'data-slot': slot, 'data-knower': viewer })) {
+            line.setAttribute(key, value);
+          }
+          links.append(line);
+          knowers.push(names[viewer]);
+        });
+      }
+      if (knowers.length) node.setAttribute('aria-description', 'Known by ' + knowers.join(', '));
+      else node.removeAttribute('aria-description');
+    }
+    knowledgeLayer.replaceChildren(links);
+  }
+
   function renderOdds(frame, perspective) {
     const forecast = frame.odds[state.viewer];
     setText('odds-summary', names[state.viewer] + ' estimates ' + forecast.self +
@@ -319,6 +378,7 @@ function loadReplay({ frames, names, cards, seed }, guide) {
     if (byId('step-back')) byId('step-back').disabled = state.index === 0;
     if (byId('step-action')) byId('step-action').disabled = state.index === lastIndex;
     renderSeats(frame, perspective);
+    renderKnowledgeLines(frame);
     renderOdds(frame, perspective);
     renderScore(frame);
     renderLog();
@@ -445,6 +505,11 @@ function loadReplay({ frames, names, cards, seed }, guide) {
     state.xray = event.target.checked;
     render();
   });
+  bind('knowledge-lines-toggle', 'change', () => renderKnowledgeLines(current()));
+  const knowledgeResize = table && new ResizeObserver(() => {
+    if (knowledgeToggle?.checked) renderKnowledgeLines(current());
+  });
+  knowledgeResize?.observe(table);
   bind('speed-select', 'change', () => {
     if (!state.playing) return;
     clearTimeout(timer);
@@ -468,6 +533,7 @@ function loadReplay({ frames, names, cards, seed }, guide) {
   return () => {
     stop();
     controls.abort();
+    knowledgeResize?.disconnect();
     table?.querySelector('.arm-animation-layer')?.remove();
   };
 }
