@@ -1,7 +1,7 @@
 """Event-driven single-deck Cambio engine with player-specific observations."""
 
 from collections import Counter
-from dataclasses import dataclass
+from dataclasses import dataclass, field
 from random import Random
 
 VACANT = -1
@@ -41,6 +41,8 @@ class View:
     seen: frozenset
     out: tuple
     dealer: int | None = None
+    public_seen_by: tuple = field(default=(), kw_only=True)
+    no_match_ranks: tuple = field(default=(), kw_only=True)
 
 
 class Round:
@@ -62,6 +64,15 @@ class Round:
         self.known = [[set() for _ in range(N_PLAYERS)] for _ in range(N_PLAYERS)]
         for player in range(N_PLAYERS):
             self.known[player][player].update((0, 1))
+        # These positional marks remember who has had a chance to see each
+        # occupying card. They intentionally survive private memory decay.
+        self.public_seen_by = [[0 for _ in hand] for hand in self.hands]
+        for owner in range(N_PLAYERS):
+            for slot in (0, 1):
+                self.public_seen_by[owner][slot] = 1 << owner
+        # Missed-match evidence is public positional information and follows
+        # a card when it moves. It remains a soft clue for policies to weigh.
+        self.no_match_ranks = [[0 for _ in hand] for hand in self.hands]
         self.discards = []
         self.retention = retention
         self.memory_rngs = memory_rngs
@@ -98,7 +109,18 @@ class Round:
                                         if card is not None and card != VACANT)
         return View(player, hands, self.discards[-1] if self.discards else None,
                     self.cumulative, self.turn, self.caller, self.stack_count,
-                    self.stack_owner, seen, tuple(self.out), self.starter)
+                    self.stack_owner, seen, tuple(self.out), self.starter,
+                    public_seen_by=tuple(tuple(row) for row in self.public_seen_by),
+                    no_match_ranks=tuple(tuple(row) for row in self.no_match_ranks))
+
+    def mark_seen(self, owner, slot, observers):
+        """Record observers who saw the current card without exposing its rank."""
+        for observer in observers:
+            self.public_seen_by[owner][slot] |= 1 << observer
+
+    def clear_slot_marks(self, owner, slot):
+        self.public_seen_by[owner][slot] = 0
+        self.no_match_ranks[owner][slot] = 0
 
     def observe(self, owner, slot, observers):
         for observer, places in enumerate(self.known):
@@ -113,22 +135,33 @@ class Round:
     def remove(self, owner, slot):
         card = self.hands[owner][slot]
         self.hands[owner][slot] = VACANT
+        self.clear_slot_marks(owner, slot)
         self.observe(owner, slot, ())
         return card
 
     def add_penalty(self, owner, card, observers=()):
         slot = len(self.hands[owner])
         self.hands[owner].append(card)
+        self.public_seen_by[owner].append(0)
+        self.no_match_ranks[owner].append(0)
         self.observe(owner, slot, observers)
         return slot
 
     def swap(self, player, own_slot, target, target_slot):
         first = self.observers(player, own_slot)
         second = self.observers(target, target_slot)
+        first_seen = self.public_seen_by[player][own_slot]
+        second_seen = self.public_seen_by[target][target_slot]
+        first_evidence = self.no_match_ranks[player][own_slot]
+        second_evidence = self.no_match_ranks[target][target_slot]
         self.hands[player][own_slot], self.hands[target][target_slot] = (
             self.hands[target][target_slot], self.hands[player][own_slot])
         self.observe(player, own_slot, second)
         self.observe(target, target_slot, first)
+        self.public_seen_by[player][own_slot], self.public_seen_by[target][target_slot] = (
+            second_seen, first_seen)
+        self.no_match_ranks[player][own_slot], self.no_match_ranks[target][target_slot] = (
+            second_evidence, first_evidence)
 
     def decay_memory(self):
         """Forget independent card identities at a table-wide turn boundary."""
@@ -180,6 +213,7 @@ class Round:
 
     def grabbing(self, player, target, slot, cue):
         self.observe(target, slot, range(N_PLAYERS))
+        self.mark_seen(target, slot, range(N_PLAYERS))
         card = self.hands[target][slot]
         if rank(card) != rank(self.discards[-1]):
             self.log("wrong_grab", player=player, target=target, slot=slot, card=card, cue=cue)
@@ -202,8 +236,12 @@ class Round:
             if not self.occupied(owner, gift):
                 gift = next(i for i, card in enumerate(self.hands[owner]) if card != VACANT)
             observers = self.observers(owner, gift)
+            seen_mask = self.public_seen_by[owner][gift]
+            gift_marks = self.no_match_ranks[owner][gift]
             card = self.remove(owner, gift)
             new_slot = self.add_penalty(target, card, observers)
+            self.public_seen_by[target][new_slot] = seen_mask
+            self.no_match_ranks[target][new_slot] = gift_marks
             self.log("stack_penalty", player=owner, target=target, slot=new_slot, card=card)
         self.check_outs()
 
@@ -249,6 +287,19 @@ class Round:
             else:
                 self.grabbing(*action, cue="public")
 
+    def record_no_match_evidence(self, card_rank, wrong_grabs_before):
+        """Add a soft rank clue after a clean window with no matches."""
+        if (self.stack_count != 1 or self.counts["wrong_grab"] != wrong_grabs_before
+                or card_rank is None or not 1 <= card_rank <= 12):
+            return
+        bit = 1 << card_rank
+        for owner, hand in enumerate(self.hands):
+            for slot, card in enumerate(hand):
+                if card != VACANT and self.public_seen_by[owner][slot] & (1 << owner):
+                    # This public clue is visible to every observer. Private
+                    # memory decay only changes exact identities in self.known.
+                    self.no_match_ranks[owner][slot] |= bit
+
     def use_power(self, player, card):
         if self.out[player]:
             return
@@ -260,6 +311,7 @@ class Round:
             slot = action
             if self.occupied(player, slot):
                 self.known[player][player].add(slot)
+                self.mark_seen(player, slot, (player,))
                 self.log("own_peek", player=player, slot=slot, card=self.hands[player][slot])
         elif number in (10, 11):
             slot, target, target_slot = action
@@ -272,6 +324,7 @@ class Round:
                 return
             shown = self.hands[target][target_slot]
             self.known[player][target].add(target_slot)
+            self.mark_seen(target, target_slot, (player,))
             self.log("opponent_peek", player=player, target=target, slot=target_slot, card=shown,
                      power=number)
             if number == 13:
@@ -332,15 +385,21 @@ class Round:
             if not self.occupied(player, slot):
                 raise ValueError("Invalid swap slot")
             outgoing = self.hands[player][slot]
+            self.clear_slot_marks(player, slot)
             self.hands[player][slot] = card
-            self.observe(player, slot, range(N_PLAYERS) if take_discard else (player,))
+            observers = range(N_PLAYERS) if take_discard else (player,)
+            self.mark_seen(player, slot, observers)
+            self.observe(player, slot, observers)
             self.log("replace", player=player, slot=slot, card=card, outgoing=outgoing)
             power = None
         self.discard(outgoing)
         self.stack_owner = player
         self.stack_count = 1
         self.log("discard", player=player, card=outgoing, from_draw=slot is None)
+        wrong_grabs_before = self.counts["wrong_grab"]
+        window_rank = rank(outgoing)
         self.resolve(player, power)
+        self.record_no_match_evidence(window_rank, wrong_grabs_before)
 
     def declare(self, player):
         view = self.view(player)

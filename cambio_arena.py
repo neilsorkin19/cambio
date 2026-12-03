@@ -116,25 +116,30 @@ def load_prior(name, location):
     return Strategy(**(fields | {"name": name}))
 
 
-def build_styles():
+def build_styles(include_opening_aware=False):
     evolved = load_prior("evolved", "cambio_evolution/finalists.json")
     repeat = load_prior("repeat_evolved", "cambio_style_results/repeat_finalists.json")
     calls = dict(call_max=4, call_gap=4, call_min_turn=1, unknown_call_cost=3.0)
-    return {
-        policy.name: policy for policy in [
-            CONTROL, CONTROL_CAUTIOUS, CONTROL_EARLY, evolved, repeat,
-            Strategy(name="calls_only", **calls),
-            Strategy(name="low_score_only", call_max=4, call_gap=0, call_min_turn=1),
-            EarlyPeek(name="early_peek", **calls),
-            MarginMatcher(name="margin_match", **calls),
-            RedKingPickup(name="red_king_pickup", **calls),
-            Scoreboard(name="scoreboard", **calls),
-            ClueReader(name="clue_reader", **calls),
-        ]
-    }
+    policies = [
+        CONTROL, CONTROL_CAUTIOUS, CONTROL_EARLY, evolved, repeat,
+        Strategy(name="calls_only", **calls),
+        Strategy(name="low_score_only", call_max=4, call_gap=0, call_min_turn=1),
+        EarlyPeek(name="early_peek", **calls),
+        MarginMatcher(name="margin_match", **calls),
+        RedKingPickup(name="red_king_pickup", **calls),
+        Scoreboard(name="scoreboard", **calls),
+        ClueReader(name="clue_reader", **calls),
+    ]
+    if include_opening_aware:
+        policies.extend((
+            replace(evolved, name="opening_aware", avoid_exposed_swaps=True),
+            replace(evolved, name="pass_aware", avoid_exposed_swaps=True, use_pass_evidence=True),
+        ))
+    return {policy.name: policy for policy in policies}
 
 
-STYLES = build_styles()
+STYLES = build_styles(include_opening_aware=True)
+DEFAULT_STYLES = tuple(name for name in STYLES if name not in {"opening_aware", "pass_aware"})
 
 
 def read_records(path):
@@ -172,9 +177,9 @@ def play(task):
     }
 
 
-def tasks_for_pool(rng, blocks, memory):
+def tasks_for_pool(rng, blocks, memory, styles=DEFAULT_STYLES):
     for block in range(blocks):
-        lineup = list(STYLES)
+        lineup = list(styles)
         rng.shuffle(lineup)
         for start in range(0, len(lineup), 4):
             yield block, rng.getrandbits(63), tuple(lineup[start:start + 4]), memory
@@ -195,8 +200,8 @@ def record(name, seed, block, lineup, result, focal=None):
         }
 
 
-def run_mixed(pool, blocks, rng):
-    games = list(tasks_for_pool(rng, blocks, True))
+def run_mixed(pool, blocks, rng, styles=DEFAULT_STYLES):
+    games = list(tasks_for_pool(rng, blocks, True, styles))
     tasks = [(seed, lineup, memory) for _, seed, lineup, memory in games]
     rows, pairs = [], defaultdict(Counter)
     for (block, seed, lineup, _), result in zip(games, pool.map(play, tasks, chunksize=7)):
@@ -276,17 +281,22 @@ def main():
     parser.add_argument("--workers", type=int, default=2)
     parser.add_argument("--seed", type=int, default=202611301)
     parser.add_argument("--output", type=Path, default=Path("cambio_arena_results"))
+    parser.add_argument("--include-opening-aware", action="store_true",
+                        help="Add opening_aware and pass_aware to paired baseline and strong tables")
     args = parser.parse_args()
     args.output.mkdir(parents=True, exist_ok=True)
     rng = Random(args.seed)
+    styles = tuple(STYLES) if args.include_opening_aware else DEFAULT_STYLES
     with ProcessPoolExecutor(max_workers=args.workers) as pool:
         mixed, pairs = run_mixed(pool, args.blocks, rng)
         write_records(args.output / "mixed_games.csv", mixed)
         write_records(args.output / "matchups.csv", pairs)
-        ranked = sorted(STYLES, key=lambda name: -sum(r["win"] for r in mixed if r["style"] == name))
-        selected = tuple(dict.fromkeys([*ranked[:5], "baseline", "evolved", "cautious"]))
+        ranked = sorted(DEFAULT_STYLES,
+                        key=lambda name: -sum(r["win"] for r in mixed if r["style"] == name))
+        opt_in = ("opening_aware", "pass_aware") if args.include_opening_aware else ()
+        selected = tuple(dict.fromkeys([*ranked[:5], *opt_in, "baseline", "evolved", "cautious"]))
         saved_seed = rng.getrandbits(63)
-        from_baseline = run_fixed(pool, args.games, Random(saved_seed), tuple(STYLES),
+        from_baseline = run_fixed(pool, args.games, Random(saved_seed), styles,
                                   ("baseline",) * 3, "baseline table")
         write_records(args.output / "baseline_table_games.csv", from_baseline)
         strong = run_fixed(pool, args.games, Random(saved_seed), selected,
