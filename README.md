@@ -62,6 +62,8 @@ The [100-epoch pilot](cambio_az_results/cuda_selfplay.md) includes a fresh compa
 
 Add `--time-limit-seconds 3600` when starting or resuming training to finish the current epoch at the one-hour mark. Set `--epochs` above the expected final epoch. If you previously ran an extra evaluation on the next training seed blocks, reserve those blocks with `--skip-fixture-epochs` on the first resumed command.
 
+Use `--expanded-league` to add opponents with tight, late King, greedy, immediate call, cautious call, and random decision policies to self-play. Each challenger starts from the current champion. To be promoted it must also meet a minimum result against the starting checkpoint on a second set of deals.
+
 Build the wider league with the same compiler:
 
 ```cmd
@@ -69,7 +71,7 @@ nvcc -O3 -arch=sm_86 cambio_cuda_league.cu -o cambio_cuda_league.exe
 .venv\Scripts\python run_cambio_cuda_league.py --run work/cuda-selfplay-100 --before model_0085.json --output work/cuda-wide-arena --seed 72865131 --pair-games 24576 --timed-games 3072
 ```
 
-The league keeps the policies fixed and evaluates the trained checkpoint in two-seat matchups, a self mirror, and all lineups of four distinct agents. It rotates the seats, reverses clockwise arrangements, and balances two recall settings. The optional timed comparison checks the checkpoints in the original Python engine against the missed-match clue reader, repeat-evolved policy, and scoreboard policy.
+The league keeps the policies fixed and evaluates the trained checkpoint in two-seat matchups, a self mirror, and all lineups of four distinct agents. It rotates the seats, reverses clockwise arrangements, and balances two recall settings. Use `--alternate-run` to seat a promoted champion from a second training run. The optional timed comparison checks the checkpoints in the original Python engine against the missed-match clue reader, repeat-evolved policy, and scoreboard policy.
 
 ## Public knowledge and missed matches
 

@@ -275,25 +275,40 @@ struct SearchAgents {
 };
 
 __device__ Match match(unsigned index, unsigned seed, int candidate, int lineup,
-                       int budget, int horizon, Example *examples, const int *table = nullptr) {
+                       int budget, int horizon, Example *examples, const int *table = nullptr,
+                       bool expanded = false) {
     Result result{};
     Round state{};
     state.policy = Rules;
     state.focal = index & 3;
     state.hard_memory = index & 4 ? 3 : 1;
     state.result = &result;
-    state.uniform_rules = table != nullptr;
+    state.uniform_rules = table != nullptr || expanded;
     const unsigned game_seed = mix(index + seed);
     const int starter = mix(game_seed ^ 0x50cc3u) & 3;
     SearchAgents agents{ {}, state.focal, budget, horizon, 0, 0,
                         mix(game_seed ^ 0x35acd3u) | 1u, examples };
     const int rotation = (index / 8) % 3;
+    const int variety = (index / 24) % 6;
+    const int study[6][3] = {
+        {Champion, Champion, Champion}, {Bootstrap, Archive, Champion},
+        {Bootstrap, ProtectAgent, LateKingAgent}, {Champion, TightAgent, RulesAgent},
+        {Archive, WaitAgent, GreedyAgent}, {Archive, RandomAgent, RushAgent},
+    };
+    const int gauntlet[6][3] = {
+        {Bootstrap, ProtectAgent, LateKingAgent}, {Bootstrap, TightAgent, RulesAgent},
+        {Bootstrap, LateKingAgent, WaitAgent}, {Bootstrap, TightAgent, ProtectAgent},
+        {Bootstrap, GreedyAgent, RulesAgent}, {Bootstrap, LateKingAgent, RulesAgent},
+    };
     for (int p = 0; p < 4; ++p) {
         const int relative = (p - state.focal) & 3;
         const int mixed[] = {Bootstrap, TightAgent, LateKingAgent};
         const int league[] = {Champion, Archive, Bootstrap};
         if (table) agents.direct.seats[p] = table[relative];
         else if (!relative) agents.direct.seats[p] = candidate;
+        else if (expanded && examples) agents.direct.seats[p] = study[variety][(relative - 1 + rotation) % 3];
+        else if (expanded && lineup == 1)
+            agents.direct.seats[p] = gauntlet[variety][(relative - 1 + rotation) % 3];
         else if (examples && (index & 8) == 0) agents.direct.seats[p] = Champion;
         else if (examples) agents.direct.seats[p] = league[(relative - 1 + rotation) % 3];
         else if (lineup == 0) agents.direct.seats[p] = Champion;
@@ -327,19 +342,19 @@ __device__ Match match(unsigned index, unsigned seed, int candidate, int lineup,
 }
 
 __global__ void self_play(Match *results, Example *examples, unsigned start, unsigned n,
-                          unsigned seed, int budget, int horizon) {
+                          unsigned seed, int budget, int horizon, bool expanded) {
     const unsigned i = blockIdx.x * blockDim.x + threadIdx.x;
     if (i < n) results[i] = match(start + i, seed, Champion, 0, budget, horizon,
-                                  examples + size_t(i) * SampleLimit);
+                                  examples + size_t(i) * SampleLimit, nullptr, expanded);
 }
 
 struct Pair { Match challenger, champion; };
 __global__ void tournament(Pair *results, unsigned start, unsigned n, unsigned seed,
-                           int lineup, int budget, int horizon) {
+                           int lineup, int budget, int horizon, bool expanded) {
     const unsigned i = blockIdx.x * blockDim.x + threadIdx.x;
     if (i >= n) return;
-    results[i] = {match(start + i, seed, Challenger, lineup, budget, horizon, nullptr),
-                  match(start + i, seed, Champion, lineup, budget, horizon, nullptr)};
+    results[i] = {match(start + i, seed, Challenger, lineup, budget, horizon, nullptr, nullptr, expanded),
+                  match(start + i, seed, Champion, lineup, budget, horizon, nullptr, nullptr, expanded)};
 }
 
 template <class T>
@@ -352,13 +367,14 @@ T *gpu_buffer(size_t count) {
 #ifndef CAMBIO_CUDA_SELFPLAY_LIBRARY
 int main(int argc, char **argv) {
     if (argc != 9) {
-        std::fprintf(stderr, "usage: cambio_cuda_selfplay train|arena games seed simulations horizon weights output batch\n");
+        std::fprintf(stderr, "usage: cambio_cuda_selfplay train|arena|train-league|arena-league games seed simulations horizon weights output batch\n");
         return 1;
     }
-    const bool train = std::strcmp(argv[1], "train") == 0;
+    const bool expanded = std::strcmp(argv[1], "train-league") == 0 || std::strcmp(argv[1], "arena-league") == 0;
+    const bool train = std::strcmp(argv[1], "train") == 0 || std::strcmp(argv[1], "train-league") == 0;
     const unsigned n = std::strtoul(argv[2], nullptr, 10), seed = std::strtoul(argv[3], nullptr, 10);
     const int budget = std::atoi(argv[4]), horizon = std::atoi(argv[5]), batch = std::atoi(argv[8]);
-    if ((!train && std::strcmp(argv[1], "arena") != 0) || !n ||
+    if ((!train && !expanded && std::strcmp(argv[1], "arena") != 0) || !n ||
         budget < 0 || budget == 1 || (train && budget == 0) || horizon < 1 ||
         batch < 32 || batch > Batch * 16) return 1;
     FILE *input = std::fopen(argv[6], "rb");
@@ -386,7 +402,7 @@ int main(int argc, char **argv) {
         std::vector<Example> examples(batch * SampleLimit);
         for (unsigned start = 0; start < n; start += batch) {
             const unsigned size = std::min(unsigned(batch), n - start);
-            self_play<<<(size + 63) / 64, 64>>>(gpu_results, gpu_examples, start, size, seed, budget, horizon);
+            self_play<<<(size + 63) / 64, 64>>>(gpu_results, gpu_examples, start, size, seed, budget, horizon, expanded);
             check(cudaGetLastError());
             check(cudaMemcpy(results.data(), gpu_results, size * sizeof(Match), cudaMemcpyDeviceToHost));
             check(cudaMemcpy(examples.data(), gpu_examples, size * SampleLimit * sizeof(Example), cudaMemcpyDeviceToHost));
@@ -409,7 +425,7 @@ int main(int argc, char **argv) {
             for (unsigned start = 0; start < n; start += batch) {
                 const unsigned size = std::min(unsigned(batch), n - start);
                 tournament<<<(size + 63) / 64, 64>>>(gpu_results, start, size,
-                    seed + (1u << 20) * lineup, lineup, budget, horizon);
+                    seed + (1u << 20) * lineup, lineup, budget, horizon, expanded);
                 check(cudaGetLastError());
                 check(cudaMemcpy(results.data(), gpu_results, size * sizeof(Pair), cudaMemcpyDeviceToHost));
                 for (unsigned i = 0; i < size; ++i) {

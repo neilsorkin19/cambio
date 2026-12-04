@@ -40,9 +40,9 @@ def rate(wins, games):
     return {"wins": wins, "games": games, "rate": wins / games, "interval_95": wilson(wins, games)}
 
 
-def summarize(path, pair_games, mixed_games):
+def summarize(path, pair_games, mixed_games, names=NAMES):
     pairs = defaultdict(dict)
-    standings = [[0, 0] for _ in NAMES]
+    standings = [[0, 0] for _ in names]
     mixed_count = 0
     mixed_rows = 0
     mixed_matchups = defaultdict(lambda: [0, 0, 0])
@@ -78,11 +78,11 @@ def summarize(path, pair_games, mixed_games):
                         matchup[2] += games
             else:
                 raise RuntimeError(f"Unknown league mode {mode}")
-    if len(pairs) != len(NAMES) or mixed_rows != comb(len(NAMES), 4) * 12:
+    if len(pairs) != len(names) or mixed_rows != comb(len(names), 4) * 12:
         raise RuntimeError("CUDA league output was incomplete")
 
     head_to_head = []
-    for i, name in enumerate(NAMES):
+    for i, name in enumerate(names):
         wins = sum(count for count, _ in pairs[i].values())
         if len(pairs[i]) != 2:
             raise RuntimeError("Missing memory setting")
@@ -91,21 +91,21 @@ def summarize(path, pair_games, mixed_games):
             **rate(wins, pair_games),
             "by_memory": {label: rate(*pairs[i][m]) for m, label in enumerate(MEMORY)},
         })
-    ranking = sorted(({"agent": name, **rate(*totals)} for name, totals in zip(NAMES, standings)),
+    ranking = sorted(({"agent": name, **rate(*totals)} for name, totals in zip(names, standings)),
                      key=lambda row: row["rate"], reverse=True)
     return {"head_to_head": head_to_head, "standings": ranking, "mixed_games": mixed_count,
-            "shared_tables": [{"opponent": NAMES[i], "champion_wins": w, "opponent_wins": l,
+            "shared_tables": [{"opponent": names[i], "champion_wins": w, "opponent_wins": l,
                                "games": n} for i, (w, l, n) in sorted(mixed_matchups.items())]}
 
 
-def setup_timed_workers(run, checkpoints, heads):
+def setup_timed_workers(checkpoint_paths, heads):
     from cambio_arena import STYLES
     from cambio_az_search import DirectPlayer
 
     global _TIMED_AGENTS, _TIMED_OPPONENTS
-    _TIMED_AGENTS = tuple(DirectPlayer(PolicyValue.load(run / name),
+    _TIMED_AGENTS = tuple(DirectPlayer(PolicyValue.load(path),
                                      heads=tuple(i for i in range(3) if mask & (1 << i)))
-                          for name, mask in zip(checkpoints, heads))
+                          for path, mask in zip(checkpoint_paths, heads))
     _TIMED_OPPONENTS = tuple(STYLES[name] for name in ("pass_only", "repeat_evolved", "scoreboard"))
 
 
@@ -118,30 +118,30 @@ def timed_fixture(task):
     opponents = _TIMED_OPPONENTS[shift:] + _TIMED_OPPONENTS[:shift]
     wins = [eval_episode(seed, table, index & 3, agent, opponents=opponents)["win"]
             for agent in _TIMED_AGENTS]
-    return dict(fixture=index, seed=seed, table=table, seat=index & 3,
-                starting_hybrid=wins[0], before=wins[1], trained=wins[2])
+    labels = ("starting_hybrid", "before", "trained", "guarded")
+    return dict(fixture=index, seed=seed, table=table, seat=index & 3, **dict(zip(labels, wins)))
 
 
-def timed_crosscheck(output, games, workers, seed, run, checkpoints, entries):
-    masks = [mask for _, mask in entries[:3]]
+def timed_crosscheck(output, games, workers, seed, checkpoint_paths, heads):
     rng = Random(seed ^ 0x710ed3)
     fixtures = [(i, rng.getrandbits(63)) for i in range(games)]
-    print(f"Original timed engine: {games} paired deals, three focal agents", flush=True)
+    print(f"Original timed engine: {games} paired deals, {len(heads)} focal agents", flush=True)
     with ProcessPoolExecutor(max_workers=workers, initializer=setup_timed_workers,
-                             initargs=(run, checkpoints[:3], masks)) as executor:
+                             initargs=(checkpoint_paths, heads)) as executor:
         rows = list(executor.map(timed_fixture, fixtures, chunksize=8))
     with (output / "timed_matches.csv").open("w", newline="", encoding="utf-8") as dest:
         writer = csv.DictWriter(dest, fieldnames=tuple(rows[0]))
         writer.writeheader()
         writer.writerows(rows)
-    estimates = {}
-    for reference in ("starting_hybrid", "before"):
-        deltas = [row["trained"] - row[reference] for row in rows]
-        mean = sum(deltas) / games
-        half = 1.96 * sqrt(sum((d - mean) ** 2 for d in deltas) / (games * (games - 1)))
-        estimates[reference] = {"reference_wins": sum(row[reference] for row in rows),
-                                "trained_wins": sum(row["trained"] for row in rows),
-                                "delta": mean, "interval_95": [mean - half, mean + half], "games": games}
+    estimates = {name: {} for name in ("trained", "guarded") if name in rows[0]}
+    for candidate, results in estimates.items():
+        for reference in ("starting_hybrid", "before"):
+            deltas = [row[candidate] - row[reference] for row in rows]
+            mean = sum(deltas) / games
+            half = 1.96 * sqrt(sum((d - mean) ** 2 for d in deltas) / (games * (games - 1)))
+            results[reference] = {"reference_wins": sum(row[reference] for row in rows),
+                                  "candidate_wins": sum(row[candidate] for row in rows),
+                                  "delta": mean, "interval_95": [mean - half, mean + half], "games": games}
     return estimates
 
 
@@ -151,6 +151,8 @@ def main():
     parser.add_argument("--output", required=True, type=Path)
     parser.add_argument("--before", required=True, help="Checkpoint to compare from before the continuation.")
     parser.add_argument("--candidate", help="Defaults to the champion named in the manifest.")
+    parser.add_argument("--alternate-run", type=Path,
+                        help="Seat a promoted champion from another run in place of the previous champion.")
     parser.add_argument("--executable", type=Path, default=ROOT / BINARY)
     parser.add_argument("--pair-games", type=int, default=12288)
     parser.add_argument("--mixed-games", type=int, default=32, help="Games per ordering of each four-agent table.")
@@ -174,10 +176,20 @@ def main():
                      if row["promoted"] and row["checkpoint"] not in (args.before, candidate)), start)
     config = manifest["config"]
     learned = {"all": ALL_HEADS, "call": CALL_ONLY}
-    checkpoints = (start, args.before, candidate, previous)
+    checkpoints = [start, args.before, candidate, previous]
     entries = [(PolicyValue.load(args.run / name), learned[
         config.get("bootstrap_heads", "call") if name == start else config["train_heads"]])
         for name in checkpoints]
+    names = list(NAMES)
+    timed_paths = [args.run / name for name in checkpoints[:3]]
+    if args.alternate_run:
+        alternate = json.loads((args.alternate_run / "manifest.json").read_text(encoding="utf-8"))
+        if alternate["champion"] != start:
+            weights = PolicyValue.load(args.alternate_run / alternate["champion"])
+            entries[3] = (weights, learned[alternate["config"]["train_heads"]])
+            checkpoints[3] = alternate["champion"]
+            names[3] = "Guarded league champion"
+            timed_paths.append(args.alternate_run / alternate["champion"])
 
     begun = perf_counter()
     args.output.mkdir(parents=True, exist_ok=False)
@@ -187,8 +199,8 @@ def main():
         full = args.output / "matches.csv"
         subprocess.run([str(args.executable.resolve()), str(args.pair_games), str(args.mixed_games),
                         str(args.seed), str(weights), str(full)], check=True)
-    stats = summarize(full, args.pair_games, args.mixed_games)
-    summary = {"checkpoint": candidate, "checkpoints": dict(zip(NAMES[:4], checkpoints)),
+    stats = summarize(full, args.pair_games, args.mixed_games, names)
+    summary = {"checkpoint": candidate, "checkpoints": dict(zip(names[:4], checkpoints)),
                "seed": args.seed, "pair_games_per_opponent": args.pair_games, "seconds": perf_counter() - begun,
                **stats}
     save_json(args.output / "summary.json", summary)
@@ -198,8 +210,9 @@ def main():
     for result in stats["standings"]:
         print(f"{result['agent']:<25} {result['wins']:>6}/{result['games']:<6} {result['rate']:6.2%}")
     if args.timed_games:
-        summary["timed_crosscheck"] = timed_crosscheck(args.output, args.timed_games, args.workers,
-                                                        args.seed, args.run, checkpoints, entries)
+        summary["timed_crosscheck"] = timed_crosscheck(
+            args.output, args.timed_games, args.workers, args.seed,
+            timed_paths, [mask for _, mask in entries[:len(timed_paths)]])
         save_json(args.output / "summary.json", summary)
         print(json.dumps(summary["timed_crosscheck"], indent=2))
 
