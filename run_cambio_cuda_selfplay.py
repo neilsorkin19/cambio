@@ -127,8 +127,9 @@ def write_curve(output, history):
     pending.replace(output / "learning_curve.csv")
 
 
-def fixtures(seed, epoch, stream):
-    return (seed + (epoch * 4 + stream) * FIXTURE_BLOCK) & 0xffffffff
+def fixtures(seed, epoch, stream, lane_stride=FIXTURE_BLOCK):
+    lane, block = divmod(epoch, 1024)
+    return (seed + (block * 4 + stream) * FIXTURE_BLOCK + lane * lane_stride) & 0xffffffff
 
 
 def native(args, mode, games, seed, simulations, weights, output):
@@ -149,6 +150,10 @@ def parse_args():
     parser.add_argument("--bootstrap-heads", choices=("all", "call"), default="call",
                         help="Action heads used by the starting checkpoint.")
     parser.add_argument("--epochs", type=int, default=100)
+    parser.add_argument("--time-limit-seconds", type=float, default=None,
+                        help="Stop after the current epoch once this many seconds have elapsed.")
+    parser.add_argument("--skip-fixture-epochs", type=int, default=0,
+                        help="Skip reserved seed blocks, for example after a separate evaluation.")
     parser.add_argument("--games", type=int, default=4080, help="Self-play matches per epoch.")
     parser.add_argument("--arena-games", type=int, default=8184, help="Paired deals per lineup per epoch.")
     parser.add_argument("--simulations", type=int, default=12, help="Root continuations per decision.")
@@ -167,8 +172,11 @@ def parse_args():
     parser.add_argument("--seed", type=int, default=72465131)
     parser.add_argument("--resume", action="store_true")
     args = parser.parse_args()
-    if not (1 <= args.epochs <= 1023 and 0 <= args.seed <= 0xffffffff):
-        parser.error("Use 1–1,023 epochs and a 32-bit unsigned seed")
+    if not (args.epochs >= 1 and 0 <= args.seed <= 0xffffffff):
+        parser.error("Use a positive epoch count and a 32-bit unsigned seed")
+    if (args.skip_fixture_epochs < 0 or
+            args.time_limit_seconds is not None and not 0 < args.time_limit_seconds < float("inf")):
+        parser.error("Use a nonnegative fixture skip and a positive finite time limit")
     if any(g % 24 or not 24 <= g <= FIXTURE_BLOCK for g in (args.games, args.arena_games)):
         parser.error("Both game counts must be positive multiples of 24, at most 1,048,576")
     if (args.simulations < 2 or args.arena_simulations < 0 or args.arena_simulations == 1
@@ -207,11 +215,21 @@ def main():
         save_json(output / "manifest.json", state)
     write_curve(output, state["epochs"])
     mask = ALL_HEADS if args.train_heads == "all" else CALL_ONLY
+    last = state["epochs"][-1] if state["epochs"] else {"epoch": 0}
+    fixture_epoch = last.get("fixture_epoch", last["epoch"]) + args.skip_fixture_epochs
+    lane_stride = 1 << (max(args.games, args.arena_games) - 1).bit_length()
+    if fixture_epoch + args.epochs - len(state["epochs"]) >= 1024 * (FIXTURE_BLOCK // lane_stride):
+        raise SystemExit("The requested epochs exceed the available nonoverlapping fixture seeds.")
+    begun = perf_counter()
 
     def entry(name):
         return bootstrap if name == checkpoint_zero else (PolicyValue.load(output / name), mask)
 
     for epoch in range(len(state["epochs"]) + 1, args.epochs + 1):
+        if args.time_limit_seconds is not None and perf_counter() - begun >= args.time_limit_seconds:
+            print(f"Reached the time limit after epoch {epoch - 1}.", flush=True)
+            break
+        fixture_epoch += 1
         print(f"Epoch {epoch}/{args.epochs} | self-play with {state['champion']}", flush=True)
         champion = entry(state["champion"])
         archive = entry(state["archive"])
@@ -224,7 +242,7 @@ def main():
             temp = Path(temporary)
             weights = temp / "weights.bin"
             save_weights(weights, [bootstrap, champion, (candidate, mask), archive])
-            train_time = native(args, "train", args.games, fixtures(args.seed, epoch, 0),
+            train_time = native(args, "train", args.games, fixtures(args.seed, fixture_epoch, 0, lane_stride),
                                 args.simulations, weights, temp / "examples.bin")
             raw = np.fromfile(temp / "examples.bin", dtype="<f4")
             examples = raw.reshape(-1, WIDTH)
@@ -240,11 +258,11 @@ def main():
             replay.append(temp / replay_name)
             started = perf_counter()
             training = fit(candidate, replay, args.replay_samples, args.learning_rate, args.fit_passes,
-                           fixtures(args.seed, epoch, 3), device)
+                           fixtures(args.seed, fixture_epoch, 3, lane_stride), device)
             fit_time = round(perf_counter() - started, 3)
             candidate.save(temp / checkpoint)
             save_weights(weights, [bootstrap, champion, (candidate, mask), archive])
-            arena_time = native(args, "arena", args.arena_games, fixtures(args.seed, epoch, 1),
+            arena_time = native(args, "arena", args.arena_games, fixtures(args.seed, fixture_epoch, 1, lane_stride),
                                 args.arena_simulations, weights, temp / arena_name)
             arena = summarize(temp / arena_name, args.arena_games)
             promote = (arena[LINEUPS[0]]["lower_95_one_sided"] > 0
@@ -254,7 +272,8 @@ def main():
         if promote:
             state["archive"], state["champion"] = state["champion"], checkpoint
         state["epochs"].append({
-            "epoch": epoch, "checkpoint": checkpoint, "replay": replay_name, "arena_file": arena_name,
+            "epoch": epoch, "fixture_epoch": fixture_epoch, "checkpoint": checkpoint,
+            "replay": replay_name, "arena_file": arena_name,
             "promoted": promote, "train_games": args.games, "decisions": decisions,
             "train_seconds": train_time, "fit_seconds": fit_time, "arena_seconds": arena_time,
             "training": training, "arena": arena,

@@ -58,6 +58,19 @@ The run saves each contender, its examples, and paired arena results. Open `lear
 
 The [100-epoch pilot](cambio_az_results/cuda_selfplay.md) includes a fresh comparison with the starting hybrid. Start a new league from its [promoted checkpoint](cambio_az_results/cuda_selfplay_champion.json) with `--bootstrap cambio_az_results/cuda_selfplay_champion.json --bootstrap-heads all`.
 
+### Time limits and a wider arena
+
+Add `--time-limit-seconds 3600` when starting or resuming training to finish the current epoch at the one-hour mark. Set `--epochs` above the expected final epoch. If you previously ran an extra evaluation on the next training seed blocks, reserve those blocks with `--skip-fixture-epochs` on the first resumed command.
+
+Build the wider league with the same compiler:
+
+```cmd
+nvcc -O3 -arch=sm_86 cambio_cuda_league.cu -o cambio_cuda_league.exe
+.venv\Scripts\python run_cambio_cuda_league.py --run work/cuda-selfplay-100 --before model_0085.json --output work/cuda-wide-arena --seed 72865131 --pair-games 24576 --timed-games 3072
+```
+
+The league keeps the policies fixed and evaluates the trained checkpoint in two-seat matchups, a self mirror, and all lineups of four distinct agents. It rotates the seats, reverses clockwise arrangements, and balances two recall settings. The optional timed comparison checks the checkpoints in the original Python engine against the missed-match clue reader, repeat-evolved policy, and scoreboard policy.
+
 ## Public knowledge and missed matches
 
 The `opening_aware` policy breaks equal-value swap ties toward cards their owners have not seen. The `pass_only` policy uses a different clue: after a clean single-card match window closes without a match, it lowers the weight of that rank for cards their owners had seen. The rank remains possible because players can forget or choose to pass. `pass_aware` combines both signals.

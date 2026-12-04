@@ -8,3 +8,6 @@ __pycache__/
 /cambio_cuda_selfplay.exe
 /cambio_cuda_selfplay.lib
 /cambio_cuda_selfplay.exp
+/cambio_cuda_league.exe
+/cambio_cuda_league.lib
+/cambio_cuda_league.exp

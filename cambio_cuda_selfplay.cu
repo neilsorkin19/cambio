@@ -6,7 +6,10 @@
 constexpr int ModelCount = 4;
 constexpr int SampleLimit = 48;
 constexpr int Batch = 256;
-enum AgentId { Bootstrap, Champion, Challenger, Archive, TightAgent, LateKingAgent };
+enum AgentId {
+    Bootstrap, Champion, Challenger, Archive, TightAgent, LateKingAgent,
+    RulesAgent, GreedyAgent, RandomAgent, RushAgent, WaitAgent, ProtectAgent
+};
 
 struct PolicyValueNet {
     float w1[48][32], b1[32], w2[32][16], b2[16], wp[16][3], bp[3], wv[16], bv;
@@ -88,6 +91,7 @@ __device__ float uniform(uint32_t &rng) { return (next(rng) >> 8) * (1.f / 16777
 struct DirectAgents {
     int seats[4];
     int forced = -1;
+    uint32_t seed = 0;
 
     __device__ bool choose(Round &state, int player, Decision head, bool rule,
                            const Estimate &est, int card) {
@@ -97,6 +101,30 @@ struct DirectAgents {
             return action;
         }
         const int id = seats[player];
+        if (id == RandomAgent) {
+            // A separate deterministic random stream avoids dependence on hidden card identities.
+            const uint32_t key = state.turn * 0x9e3779b9u + player * 0x7f4a7c15u + head;
+            return mix(seed ^ key) & 1u;
+        }
+        if (id == RushAgent && head == CallDecision) return true;
+        if (id == WaitAgent && head == CallDecision) return false;
+        if (id == GreedyAgent && head != CallDecision) {
+            const int slot = state.worst(player, player, est.mean);
+            return value(card) < state.slot_value(player, player, slot, est.mean);
+        }
+        if (id == ProtectAgent && head == CallDecision) {
+            if (rule) return true;
+            if (state.turn < 3 || est.unknown[player] || est.score[player] > 15.f) return false;
+            float rival = 1e6f, high = -1e6f;
+            for (int p = 0; p < 4; ++p) {
+                if (p == player) continue;
+                if (state.total[p] < state.total[player] + 12) return false;
+                const float projected = state.total[p] + est.score[p];
+                rival = min_f(rival, projected);
+                high = max_f(high, projected);
+            }
+            return high >= 95.f && rival - state.total[player] - est.score[player] >= 12.f;
+        }
         if (id == TightAgent && head == CallDecision)
             return rule && est.score[player] + 3 * est.unknown[player] <= 1;
         if (id == LateKingAgent && head == DrawDecision && value(card) == -1)
@@ -247,13 +275,14 @@ struct SearchAgents {
 };
 
 __device__ Match match(unsigned index, unsigned seed, int candidate, int lineup,
-                       int budget, int horizon, Example *examples) {
+                       int budget, int horizon, Example *examples, const int *table = nullptr) {
     Result result{};
     Round state{};
     state.policy = Rules;
     state.focal = index & 3;
     state.hard_memory = index & 4 ? 3 : 1;
     state.result = &result;
+    state.uniform_rules = table != nullptr;
     const unsigned game_seed = mix(index + seed);
     const int starter = mix(game_seed ^ 0x50cc3u) & 3;
     SearchAgents agents{ {}, state.focal, budget, horizon, 0, 0,
@@ -263,7 +292,8 @@ __device__ Match match(unsigned index, unsigned seed, int candidate, int lineup,
         const int relative = (p - state.focal) & 3;
         const int mixed[] = {Bootstrap, TightAgent, LateKingAgent};
         const int league[] = {Champion, Archive, Bootstrap};
-        if (!relative) agents.direct.seats[p] = candidate;
+        if (table) agents.direct.seats[p] = table[relative];
+        else if (!relative) agents.direct.seats[p] = candidate;
         else if (examples && (index & 8) == 0) agents.direct.seats[p] = Champion;
         else if (examples) agents.direct.seats[p] = league[(relative - 1 + rotation) % 3];
         else if (lineup == 0) agents.direct.seats[p] = Champion;
@@ -273,7 +303,9 @@ __device__ Match match(unsigned index, unsigned seed, int candidate, int lineup,
     bool tiebreak = false;
     for (int r = 0; r < 100; ++r) {
         agents.round_index = r;
-        state.init(game_seed + r * 0x9e3779b9u, (starter + r) & 3, r);
+        const unsigned round_seed = game_seed + r * 0x9e3779b9u;
+        agents.direct.seed = mix(round_seed ^ 0x9013c339u);
+        state.init(round_seed, (starter + r) & 3, r);
         if (!state.play(gpu_net, agents)) return {-1, 1, 0};
         if (examples) outcomes[r] = round_reward(state, state.focal);
         int high = state.total[0], low = high, winner = 0, ties = 0;
@@ -317,6 +349,7 @@ T *gpu_buffer(size_t count) {
     return data;
 }
 
+#ifndef CAMBIO_CUDA_SELFPLAY_LIBRARY
 int main(int argc, char **argv) {
     if (argc != 9) {
         std::fprintf(stderr, "usage: cambio_cuda_selfplay train|arena games seed simulations horizon weights output batch\n");
@@ -394,3 +427,4 @@ int main(int argc, char **argv) {
     const int close_error = std::fclose(output);
     return invalid || close_error ? 1 : 0;
 }
+#endif

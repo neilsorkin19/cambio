@@ -109,6 +109,7 @@ struct Round {
     Bits exposed[4][4];  // Seen at least once, regardless of subsequent forgetting.
     int total[4], n, size, owner, stack, caller, last, turn, starter;
     int focal, policy, hard_memory, lineup;
+    bool uniform_rules = false;
     int recovery = -1;
     uint32_t recall_seed;
     Bits loose = 0, locations[52];
@@ -646,6 +647,7 @@ struct Round {
         }
         const float adjusted = est.score[player] + 3 * est.unknown[player];
         bool normal = adjusted <= 4 && rival - adjusted >= 4;
+        if (uniform_rules) return agent.choose(*this, player, CallDecision, normal, est, -1);
         if (recovery >= 0) {
             const int style = (player - focal) & 3;
             // The alternate lineup uses two of the best call gates with the same model.
