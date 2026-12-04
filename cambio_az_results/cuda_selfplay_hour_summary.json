@@ -1,0 +1,872 @@
+{
+  "checkpoint": "model_0911.json",
+  "checkpoints": {
+    "Starting hybrid": "model_0000.json",
+    "Pre-run champion": "model_0085.json",
+    "Trained champion": "model_0911.json",
+    "Previous champion": "model_0909.json"
+  },
+  "seed": 72865131,
+  "pair_games_per_opponent": 24576,
+  "seconds": 79.464946699969,
+  "head_to_head": [
+    {
+      "opponent": "Starting hybrid",
+      "wins": 11783,
+      "games": 24576,
+      "rate": 0.4794514973958333,
+      "interval_95": [
+        0.4732091756205697,
+        0.4857002422497229
+      ],
+      "by_memory": {
+        "light forgetting": {
+          "wins": 5881,
+          "games": 12288,
+          "rate": 0.4785970052083333,
+          "interval_95": [
+            0.4697724994826202,
+            0.48743488919703865
+          ]
+        },
+        "higher forgetting": {
+          "wins": 5902,
+          "games": 12288,
+          "rate": 0.4803059895833333,
+          "interval_95": [
+            0.47147970744100065,
+            0.48914458176233566
+          ]
+        }
+      }
+    },
+    {
+      "opponent": "Pre-run champion",
+      "wins": 12193,
+      "games": 24576,
+      "rate": 0.4961344401041667,
+      "interval_95": [
+        0.4898844176164036,
+        0.5023856708938497
+      ],
+      "by_memory": {
+        "light forgetting": {
+          "wins": 6093,
+          "games": 12288,
+          "rate": 0.495849609375,
+          "interval_95": [
+            0.487011916554129,
+            0.5046898964597972
+          ]
+        },
+        "higher forgetting": {
+          "wins": 6100,
+          "games": 12288,
+          "rate": 0.4964192708333333,
+          "interval_95": [
+            0.4875813221380935,
+            0.5052594577170586
+          ]
+        }
+      }
+    },
+    {
+      "opponent": "Self mirror",
+      "wins": 12342,
+      "games": 24576,
+      "rate": 0.502197265625,
+      "interval_95": [
+        0.4959461691427477,
+        0.5084476752830033
+      ],
+      "by_memory": {
+        "light forgetting": {
+          "wins": 6084,
+          "games": 12288,
+          "rate": 0.4951171875,
+          "interval_95": [
+            0.48627984051660184,
+            0.5039575865586056
+          ]
+        },
+        "higher forgetting": {
+          "wins": 6258,
+          "games": 12288,
+          "rate": 0.50927734375,
+          "interval_95": [
+            0.5004366711245443,
+            0.5181122174325619
+          ]
+        }
+      }
+    },
+    {
+      "opponent": "Previous champion",
+      "wins": 12257,
+      "games": 24576,
+      "rate": 0.4987386067708333,
+      "interval_95": [
+        0.4924880103847101,
+        0.5049895974449515
+      ],
+      "by_memory": {
+        "light forgetting": {
+          "wins": 6127,
+          "games": 12288,
+          "rate": 0.4986165364583333,
+          "interval_95": [
+            0.4897777082717395,
+            0.5074562293995692
+          ]
+        },
+        "higher forgetting": {
+          "wins": 6130,
+          "games": 12288,
+          "rate": 0.4988606770833333,
+          "interval_95": [
+            0.49002176170972533,
+            0.507700304607823
+          ]
+        }
+      }
+    },
+    {
+      "opponent": "Tight caller",
+      "wins": 12141,
+      "games": 24576,
+      "rate": 0.4940185546875,
+      "interval_95": [
+        0.48776912333847194,
+        0.5002698557247619
+      ],
+      "by_memory": {
+        "light forgetting": {
+          "wins": 6067,
+          "games": 12288,
+          "rate": 0.4937337239583333,
+          "interval_95": [
+            0.4848970819651076,
+            0.5025742827814085
+          ]
+        },
+        "higher forgetting": {
+          "wins": 6074,
+          "games": 12288,
+          "rate": 0.4943033854166667,
+          "interval_95": [
+            0.4854664449387309,
+            0.503143886649011
+          ]
+        }
+      }
+    },
+    {
+      "opponent": "Late red King",
+      "wins": 12078,
+      "games": 24576,
+      "rate": 0.491455078125,
+      "interval_95": [
+        0.48520651293693456,
+        0.4977063142962565
+      ],
+      "by_memory": {
+        "light forgetting": {
+          "wins": 6125,
+          "games": 12288,
+          "rate": 0.4984537760416667,
+          "interval_95": [
+            0.4896150071502027,
+            0.507293511423613
+          ]
+        },
+        "higher forgetting": {
+          "wins": 5953,
+          "games": 12288,
+          "rate": 0.4844563802083333,
+          "interval_95": [
+            0.47562621462170857,
+            0.4932962615677014
+          ]
+        }
+      }
+    },
+    {
+      "opponent": "Standard rules",
+      "wins": 12274,
+      "games": 24576,
+      "rate": 0.4994303385416667,
+      "interval_95": [
+        0.49317961821221923,
+        0.5056812369366603
+      ],
+      "by_memory": {
+        "light forgetting": {
+          "wins": 6146,
+          "games": 12288,
+          "rate": 0.5001627604166666,
+          "interval_95": [
+            0.4913234156272054,
+            0.5090020034702877
+          ]
+        },
+        "higher forgetting": {
+          "wins": 6128,
+          "games": 12288,
+          "rate": 0.4986979166666667,
+          "interval_95": [
+            0.4898590591836443,
+            0.5075375880364109
+          ]
+        }
+      }
+    },
+    {
+      "opponent": "Greedy card values",
+      "wins": 16502,
+      "games": 24576,
+      "rate": 0.6714680989583334,
+      "interval_95": [
+        0.6655694829821241,
+        0.6773131172051774
+      ],
+      "by_memory": {
+        "light forgetting": {
+          "wins": 8299,
+          "games": 12288,
+          "rate": 0.6753743489583334,
+          "interval_95": [
+            0.667041626649898,
+            0.6835974508989049
+          ]
+        },
+        "higher forgetting": {
+          "wins": 8203,
+          "games": 12288,
+          "rate": 0.6675618489583334,
+          "interval_95": [
+            0.6591811612103233,
+            0.6758377996588112
+          ]
+        }
+      }
+    },
+    {
+      "opponent": "Random binary decisions",
+      "wins": 21675,
+      "games": 24576,
+      "rate": 0.8819580078125,
+      "interval_95": [
+        0.8778641217468779,
+        0.8859325009294863
+      ],
+      "by_memory": {
+        "light forgetting": {
+          "wins": 10817,
+          "games": 12288,
+          "rate": 0.8802897135416666,
+          "interval_95": [
+            0.8744307632789686,
+            0.8859109580136323
+          ]
+        },
+        "higher forgetting": {
+          "wins": 10858,
+          "games": 12288,
+          "rate": 0.8836263020833334,
+          "interval_95": [
+            0.8778361012040867,
+            0.8891767115871227
+          ]
+        }
+      }
+    },
+    {
+      "opponent": "Call immediately",
+      "wins": 16741,
+      "games": 24576,
+      "rate": 0.6811930338541666,
+      "interval_95": [
+        0.6753387126315124,
+        0.686990717514205
+      ],
+      "by_memory": {
+        "light forgetting": {
+          "wins": 8312,
+          "games": 12288,
+          "rate": 0.6764322916666666,
+          "interval_95": [
+            0.6681062655424024,
+            0.6846480361401053
+          ]
+        },
+        "higher forgetting": {
+          "wins": 8429,
+          "games": 12288,
+          "rate": 0.6859537760416666,
+          "interval_95": [
+            0.6776902038272552,
+            0.6941011150585983
+          ]
+        }
+      }
+    },
+    {
+      "opponent": "Wait to call",
+      "wins": 12090,
+      "games": 24576,
+      "rate": 0.491943359375,
+      "interval_95": [
+        0.48569461653390816,
+        0.498194620571672
+      ],
+      "by_memory": {
+        "light forgetting": {
+          "wins": 6060,
+          "games": 12288,
+          "rate": 0.4931640625,
+          "interval_95": [
+            0.4843277304645095,
+            0.5020046674407808
+          ]
+        },
+        "higher forgetting": {
+          "wins": 6030,
+          "games": 12288,
+          "rate": 0.49072265625,
+          "interval_95": [
+            0.4818877825674382,
+            0.4995633288754558
+          ]
+        }
+      }
+    },
+    {
+      "opponent": "Protect match lead",
+      "wins": 12287,
+      "games": 24576,
+      "rate": 0.4999593098958333,
+      "interval_95": [
+        0.4937085028574697,
+        0.5062101296531646
+      ],
+      "by_memory": {
+        "light forgetting": {
+          "wins": 6099,
+          "games": 12288,
+          "rate": 0.496337890625,
+          "interval_95": [
+            0.4874999777809162,
+            0.5051780925254894
+          ]
+        },
+        "higher forgetting": {
+          "wins": 6188,
+          "games": 12288,
+          "rate": 0.5035807291666666,
+          "interval_95": [
+            0.4947405422829414,
+            0.5124186778619064
+          ]
+        }
+      }
+    }
+  ],
+  "standings": [
+    {
+      "agent": "Starting hybrid",
+      "wins": 10192,
+      "games": 31680,
+      "rate": 0.32171717171717173,
+      "interval_95": [
+        0.31659499468108965,
+        0.3268825815986758
+      ]
+    },
+    {
+      "agent": "Pre-run champion",
+      "wins": 9925,
+      "games": 31680,
+      "rate": 0.31328914141414144,
+      "interval_95": [
+        0.3082043658721534,
+        0.3184191935638969
+      ]
+    },
+    {
+      "agent": "Standard rules",
+      "wins": 9590,
+      "games": 31680,
+      "rate": 0.30271464646464646,
+      "interval_95": [
+        0.2976795748412797,
+        0.30779755896688843
+      ]
+    },
+    {
+      "agent": "Late red King",
+      "wins": 9561,
+      "games": 31680,
+      "rate": 0.30179924242424244,
+      "interval_95": [
+        0.296768621474933,
+        0.30687792623410504
+      ]
+    },
+    {
+      "agent": "Tight caller",
+      "wins": 9358,
+      "games": 31680,
+      "rate": 0.2953914141414141,
+      "interval_95": [
+        0.29039261906033786,
+        0.30043982595478935
+      ]
+    },
+    {
+      "agent": "Protect match lead",
+      "wins": 9300,
+      "games": 31680,
+      "rate": 0.2935606060606061,
+      "interval_95": [
+        0.2885711217222477,
+        0.2986001510946194
+      ]
+    },
+    {
+      "agent": "Previous champion",
+      "wins": 9202,
+      "games": 31680,
+      "rate": 0.29046717171717173,
+      "interval_95": [
+        0.2854936415790207,
+        0.2954915126959585
+      ]
+    },
+    {
+      "agent": "Trained champion",
+      "wins": 9183,
+      "games": 31680,
+      "rate": 0.28986742424242423,
+      "interval_95": [
+        0.2848970197629612,
+        0.2948887849987948
+      ]
+    },
+    {
+      "agent": "Wait to call",
+      "wins": 8916,
+      "games": 31680,
+      "rate": 0.28143939393939393,
+      "interval_95": [
+        0.27651404352144576,
+        0.2864177443965951
+      ]
+    },
+    {
+      "agent": "Greedy card values",
+      "wins": 5808,
+      "games": 31680,
+      "rate": 0.18333333333333332,
+      "interval_95": [
+        0.17911086208029875,
+        0.18763259493786788
+      ]
+    },
+    {
+      "agent": "Call immediately",
+      "wins": 3213,
+      "games": 31680,
+      "rate": 0.10142045454545455,
+      "interval_95": [
+        0.09814429871713133,
+        0.1047932642581867
+      ]
+    },
+    {
+      "agent": "Random binary decisions",
+      "wins": 792,
+      "games": 31680,
+      "rate": 0.025,
+      "interval_95": [
+        0.023337495365275424,
+        0.02677769016197454
+      ]
+    }
+  ],
+  "mixed_games": 95040,
+  "shared_tables": [
+    {
+      "opponent": "Starting hybrid",
+      "champion_wins": 2294,
+      "opponent_wins": 2680,
+      "games": 8640
+    },
+    {
+      "opponent": "Pre-run champion",
+      "champion_wins": 2398,
+      "opponent_wins": 2500,
+      "games": 8640
+    },
+    {
+      "opponent": "Previous champion",
+      "champion_wins": 2486,
+      "opponent_wins": 2422,
+      "games": 8640
+    },
+    {
+      "opponent": "Tight caller",
+      "champion_wins": 2327,
+      "opponent_wins": 2491,
+      "games": 8640
+    },
+    {
+      "opponent": "Late red King",
+      "champion_wins": 2448,
+      "opponent_wins": 2485,
+      "games": 8640
+    },
+    {
+      "opponent": "Standard rules",
+      "champion_wins": 2400,
+      "opponent_wins": 2495,
+      "games": 8640
+    },
+    {
+      "opponent": "Greedy card values",
+      "champion_wins": 2632,
+      "opponent_wins": 1476,
+      "games": 8640
+    },
+    {
+      "opponent": "Random binary decisions",
+      "champion_wins": 2988,
+      "opponent_wins": 168,
+      "games": 8640
+    },
+    {
+      "opponent": "Call immediately",
+      "champion_wins": 2807,
+      "opponent_wins": 817,
+      "games": 8640
+    },
+    {
+      "opponent": "Wait to call",
+      "champion_wins": 2333,
+      "opponent_wins": 2506,
+      "games": 8640
+    },
+    {
+      "opponent": "Protect match lead",
+      "champion_wins": 2436,
+      "opponent_wins": 2457,
+      "games": 8640
+    }
+  ],
+  "timed_crosscheck": {
+    "trained": {
+      "starting_hybrid": {
+        "reference_wins": 822,
+        "candidate_wins": 728,
+        "delta": -0.030598958333333332,
+        "interval_95": [
+          -0.051208743435002646,
+          -0.009989173231664015
+        ],
+        "games": 3072
+      },
+      "before": {
+        "reference_wins": 871,
+        "candidate_wins": 728,
+        "delta": -0.046549479166666664,
+        "interval_95": [
+          -0.0669329784524724,
+          -0.026165979880860925
+        ],
+        "games": 3072
+      }
+    }
+  },
+  "timed_prerun_vs_hybrid": {
+    "delta": 0.015950520833333332,
+    "interval_95": [
+      -0.004630543412224287,
+      0.036531585078890955
+    ],
+    "games": 3072
+  },
+  "training": {
+    "original": {
+      "epochs": 862,
+      "final_epoch": 962,
+      "champion": "model_0911.json",
+      "seed": 72465131,
+      "self_play_games": 165504,
+      "decisions": 6327092,
+      "arena_games": 5296128,
+      "promotions": [
+        123,
+        138,
+        209,
+        215,
+        278,
+        374,
+        411,
+        420,
+        446,
+        475,
+        520,
+        530,
+        537,
+        560,
+        632,
+        642,
+        652,
+        654,
+        657,
+        680,
+        693,
+        700,
+        713,
+        829,
+        863,
+        872,
+        894,
+        909,
+        911
+      ],
+      "anchor_checks": []
+    },
+    "guarded": {
+      "epochs": 225,
+      "final_epoch": 225,
+      "champion": "model_0000.json",
+      "seed": 72515131,
+      "self_play_games": 43200,
+      "decisions": 1526907,
+      "arena_games": 1413120,
+      "promotions": [],
+      "anchor_checks": [
+        7,
+        28,
+        109,
+        145,
+        185
+      ]
+    }
+  },
+  "fixed_benchmark": {
+    "seed": 73315131,
+    "checkpoint_results": [
+      {
+        "checkpoint": "model_0123.json",
+        "training_epoch": 646,
+        "seconds": 9.097,
+        "arena": {
+          "champion table": {
+            "games_per_agent": 6144,
+            "challenger_wins": 1667,
+            "champion_wins": 1663,
+            "difference": 0.0006510416666666666,
+            "lower_95_one_sided": -0.0059513441731910395
+          },
+          "mixed league": {
+            "games_per_agent": 6144,
+            "challenger_wins": 1659,
+            "champion_wins": 1710,
+            "difference": -0.00830078125,
+            "lower_95_one_sided": -0.01615575653269903
+          }
+        }
+      },
+      {
+        "checkpoint": "model_0138.json",
+        "training_epoch": 647,
+        "seconds": 8.722,
+        "arena": {
+          "champion table": {
+            "games_per_agent": 6144,
+            "challenger_wins": 1661,
+            "champion_wins": 1663,
+            "difference": -0.0003255208333333333,
+            "lower_95_one_sided": -0.00743006420501037
+          },
+          "mixed league": {
+            "games_per_agent": 6144,
+            "challenger_wins": 1617,
+            "champion_wins": 1710,
+            "difference": -0.01513671875,
+            "lower_95_one_sided": -0.02369504510434844
+          }
+        }
+      },
+      {
+        "checkpoint": "model_0215.json",
+        "training_epoch": 649,
+        "seconds": 9.301,
+        "arena": {
+          "champion table": {
+            "games_per_agent": 6144,
+            "challenger_wins": 1651,
+            "champion_wins": 1663,
+            "difference": -0.001953125,
+            "lower_95_one_sided": -0.009704272067019166
+          },
+          "mixed league": {
+            "games_per_agent": 6144,
+            "challenger_wins": 1628,
+            "champion_wins": 1710,
+            "difference": -0.013346354166666666,
+            "lower_95_one_sided": -0.022342963343006325
+          }
+        }
+      },
+      {
+        "checkpoint": "model_0278.json",
+        "training_epoch": 330,
+        "seconds": 8.327,
+        "arena": {
+          "champion table": {
+            "games_per_agent": 6144,
+            "challenger_wins": 1639,
+            "champion_wins": 1663,
+            "difference": -0.00390625,
+            "lower_95_one_sided": -0.012253861498000203
+          },
+          "mixed league": {
+            "games_per_agent": 6144,
+            "challenger_wins": 1600,
+            "champion_wins": 1710,
+            "difference": -0.017903645833333332,
+            "lower_95_one_sided": -0.027248642276833636
+          }
+        }
+      },
+      {
+        "checkpoint": "model_0374.json",
+        "training_epoch": 650,
+        "seconds": 8.374,
+        "arena": {
+          "champion table": {
+            "games_per_agent": 6144,
+            "challenger_wins": 1615,
+            "champion_wins": 1663,
+            "difference": -0.0078125,
+            "lower_95_one_sided": -0.016479184121870195
+          },
+          "mixed league": {
+            "games_per_agent": 6144,
+            "challenger_wins": 1535,
+            "champion_wins": 1710,
+            "difference": -0.028483072916666668,
+            "lower_95_one_sided": -0.03790442156198405
+          }
+        }
+      },
+      {
+        "checkpoint": "model_0537.json",
+        "training_epoch": 652,
+        "seconds": 8.487,
+        "arena": {
+          "champion table": {
+            "games_per_agent": 6144,
+            "challenger_wins": 1544,
+            "champion_wins": 1663,
+            "difference": -0.019368489583333332,
+            "lower_95_one_sided": -0.029114076838474594
+          },
+          "mixed league": {
+            "games_per_agent": 6144,
+            "challenger_wins": 1482,
+            "champion_wins": 1710,
+            "difference": -0.037109375,
+            "lower_95_one_sided": -0.04771743837234052
+          }
+        }
+      },
+      {
+        "checkpoint": "model_0632.json",
+        "training_epoch": 632,
+        "seconds": 7.455,
+        "arena": {
+          "champion table": {
+            "games_per_agent": 6144,
+            "challenger_wins": 1560,
+            "champion_wins": 1663,
+            "difference": -0.016764322916666668,
+            "lower_95_one_sided": -0.026744629483208063
+          },
+          "mixed league": {
+            "games_per_agent": 6144,
+            "challenger_wins": 1494,
+            "champion_wins": 1710,
+            "difference": -0.03515625,
+            "lower_95_one_sided": -0.04569945852976091
+          }
+        }
+      },
+      {
+        "checkpoint": "model_0642.json",
+        "training_epoch": 653,
+        "seconds": 8.072,
+        "arena": {
+          "champion table": {
+            "games_per_agent": 6144,
+            "challenger_wins": 1568,
+            "champion_wins": 1663,
+            "difference": -0.015462239583333334,
+            "lower_95_one_sided": -0.02531332667389302
+          },
+          "mixed league": {
+            "games_per_agent": 6144,
+            "challenger_wins": 1497,
+            "champion_wins": 1710,
+            "difference": -0.03466796875,
+            "lower_95_one_sided": -0.045289799675407125
+          }
+        }
+      },
+      {
+        "checkpoint": "model_0713.json",
+        "training_epoch": 816,
+        "seconds": 12.006,
+        "arena": {
+          "champion table": {
+            "games_per_agent": 6144,
+            "challenger_wins": 1631,
+            "champion_wins": 1663,
+            "difference": -0.005208333333333333,
+            "lower_95_one_sided": -0.015626446556958384
+          },
+          "mixed league": {
+            "games_per_agent": 6144,
+            "challenger_wins": 1533,
+            "champion_wins": 1710,
+            "difference": -0.02880859375,
+            "lower_95_one_sided": -0.039552188290652185
+          }
+        }
+      },
+      {
+        "checkpoint": "model_0911.json",
+        "training_epoch": 962,
+        "seconds": 8.387,
+        "arena": {
+          "champion table": {
+            "games_per_agent": 6144,
+            "challenger_wins": 1605,
+            "champion_wins": 1663,
+            "difference": -0.009440104166666666,
+            "lower_95_one_sided": -0.02007487615269793
+          },
+          "mixed league": {
+            "games_per_agent": 6144,
+            "challenger_wins": 1500,
+            "champion_wins": 1710,
+            "difference": -0.0341796875,
+            "lower_95_one_sided": -0.045045780211786145
+          }
+        }
+      }
+    ]
+  }
+}

@@ -73,6 +73,8 @@ nvcc -O3 -arch=sm_86 cambio_cuda_league.cu -o cambio_cuda_league.exe
 
 The league keeps the policies fixed and evaluates the trained checkpoint in two-seat matchups, a self mirror, and all lineups of four distinct agents. It rotates the seats, reverses clockwise arrangements, and balances two recall settings. Use `--alternate-run` to seat a promoted champion from a second training run. The optional timed comparison checks the checkpoints in the original Python engine against the missed-match clue reader, repeat-evolved policy, and scoreboard policy.
 
+See the [one-hour continuation](cambio_az_results/cuda_selfplay_hour.md) for the full comparison across training settings and opponents.
+
 ## Public knowledge and missed matches
 
 The `opening_aware` policy breaks equal-value swap ties toward cards their owners have not seen. The `pass_only` policy uses a different clue: after a clean single-card match window closes without a match, it lowers the weight of that rank for cards their owners had seen. The rank remains possible because players can forget or choose to pass. `pass_aware` combines both signals.
