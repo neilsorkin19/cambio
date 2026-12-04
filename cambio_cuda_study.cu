@@ -96,9 +96,17 @@ struct Action {
     int player = -1, slot = -1;
 };
 
+enum Decision { DrawDecision, KeepDecision, CallDecision };
+
+struct RuleDecisions {
+    template <class State>
+    HD bool choose(State &, int, Decision, bool rule, const Estimate &, int) { return rule; }
+};
+
 struct Round {
     Byte deck[52], pile[52], hand[4][52];
     Bits occ[4], known[4][4], discard_ids;
+    Bits exposed[4][4];  // Seen at least once, regardless of subsequent forgetting.
     int total[4], n, size, owner, stack, caller, last, turn, starter;
     int focal, policy, hard_memory, lineup;
     int recovery = -1;
@@ -125,23 +133,30 @@ struct Round {
         shuffle(deck, n, deck_rng);
         for (int p = 0; p < 4; ++p) {
             occ[p] = 15;
-            for (int q = 0; q < 4; ++q) known[p][q] = p == q ? 3 : 0;
+            for (int q = 0; q < 4; ++q) known[p][q] = exposed[p][q] = p == q ? 3 : 0;
             for (int s = 0; s < 4; ++s) hand[p][s] = deck[--n];
         }
         if (index == 0) result->open = value(hand[focal][0]) + value(hand[focal][1]);
     }
 
     HD int top() const { return size ? pile[size - 1] : -1; }
-    HD int observers(int p, int s) const {
+    HD int observers(int p, int s, bool remembered = true) const {
         int mask = 0;
-        for (int q = 0; q < 4; ++q) if (known[q][p] & bit(s)) mask |= 1 << q;
+        for (int q = 0; q < 4; ++q)
+            if ((remembered ? known[q][p] : exposed[q][p]) & bit(s)) mask |= 1 << q;
         return mask;
     }
-    HD void observe(int p, int s, int mask) {
+    HD void observe(int p, int s, int mask, int public_mask) {
         for (int q = 0; q < 4; ++q) {
             if (mask & (1 << q)) known[q][p] |= bit(s);
             else known[q][p] &= ~bit(s);
+            if (public_mask & (1 << q)) exposed[q][p] |= bit(s);
+            else exposed[q][p] &= ~bit(s);
         }
+    }
+    HD void peek(int observer, int p, int s) {
+        known[observer][p] |= bit(s);
+        exposed[observer][p] |= bit(s);
     }
     HD void discard(int card) {
         pile[size++] = Byte(card);
@@ -161,25 +176,26 @@ struct Round {
     }
     HD int remove(int p, int s) {
         occ[p] &= ~bit(s);
-        observe(p, s, 0);
+        observe(p, s, 0, 0);
         return hand[p][s];
     }
-    HD void gift(int p, int card, int mask, int from, int source_slot) {
+    HD void gift(int p, int card, int mask, int public_mask, int from, int source_slot) {
         const int slot = first(~occ[p]);
         // A correct match and its gift never increase the total of 16 occupied slots.
         if (loose) move_clues(from, source_slot, p, slot, false);
         hand[p][slot] = Byte(card);
         occ[p] |= bit(slot);
-        observe(p, slot, mask);
+        observe(p, slot, mask, public_mask);
     }
     HD void swap(int p, int s, int q, int t) {
         if (loose) move_clues(p, s, q, t, true);
         const int a = observers(p, s), b = observers(q, t);
+        const int public_a = observers(p, s, false), public_b = observers(q, t, false);
         const Byte tmp = hand[p][s];
         hand[p][s] = hand[q][t];
         hand[q][t] = tmp;
-        observe(p, s, b);
-        observe(q, t, a);
+        observe(p, s, b, public_b);
+        observe(q, t, a, public_a);
     }
     HD void forget() {
         if (recovery >= 0) {
@@ -425,8 +441,9 @@ struct Round {
         if (needs_gift) {
             const int s = worst(owner, owner, estimate(owner).mean);
             const int mask = observers(owner, s);
+            const int public_mask = observers(owner, s, false);
             const int card = remove(owner, s);
-            gift(a.player, card, mask, owner, s);
+            gift(a.player, card, mask, public_mask, owner, s);
         }
         if (caller >= 0 && !occ[caller]) {
             caller = -1;
@@ -438,7 +455,7 @@ struct Round {
         const int r = rank_id(card);
         if (r <= 9) {
             const Bits slots = occ[player] & ~known[player][player];
-            if (slots) known[player][player] |= bit(first(slots));
+            if (slots) peek(player, player, first(slots));
             return;
         }
         const Estimate est = estimate(player);
@@ -449,7 +466,7 @@ struct Round {
         if (r <= 11) {
             swap(player, slot, target.player, target.slot);
         } else {
-            known[player][target.player] |= bit(target.slot);
+            peek(player, target.player, target.slot);
             const int shown = hand[target.player][target.slot];
             if (r == 13 && v > value(shown)) swap(player, slot, target.player, target.slot);
             if (r == 12 && rank_id(shown) == 12) {
@@ -495,7 +512,8 @@ struct Round {
             }
         }
     }
-    HD void take_turn(int player) {
+    template <class Agent>
+    HD void take_turn(int player, Agent &agent) {
         const Estimate est = estimate(player);
         int slot = worst(player, player, est.mean);
         const float worst_value = slot_value(player, player, slot, est.mean);
@@ -507,6 +525,7 @@ struct Round {
             if (caller >= 0) pickup = switch_action(player, RedAfterCall, pickup, true);
         }
         if (!n && size == 1) pickup = true;
+        else if (top_card >= 0) pickup = agent.choose(*this, player, DrawDecision, pickup, est, top_card);
         int card;
         if (pickup) {
             card = pile[--size];
@@ -561,12 +580,17 @@ struct Round {
                 if (policy != PeekOverFace || player != focal)
                     keep = switch_action(player, KeepOverPeek, normal, true);
             }
+            keep = agent.choose(*this, player, KeepDecision, keep, est, card);
         }
+        resolve_draw(player, card, pickup, slot, keep);
+    }
+    HD void resolve_draw(int player, int card, bool pickup, int slot, bool keep) {
         if (keep) {
             if (loose) clear_location(player, slot);
             discard(hand[player][slot]);
             hand[player][slot] = Byte(card);
-            observe(player, slot, pickup ? 15 : (1 << player));
+            const int mask = pickup ? 15 : (1 << player);
+            observe(player, slot, mask, mask);
         } else discard(card);
         resolve(player, keep ? -1 : card);
     }
@@ -607,7 +631,8 @@ struct Round {
         for (int j = 0; j < 16; ++j) logit += max_f(0, second[j]) * net.call[j];
         return logit >= 0;
     }
-    HD bool should_call(int player, const Net &net) {
+    template <class Agent>
+    HD bool should_call(int player, const Net &net, Agent &agent) {
         if (turn >= 60) return true;
         const Estimate est = estimate(player);
         float rival = 1e6f, match_margin = 1e6f, highest_projected = -1000;
@@ -635,7 +660,7 @@ struct Round {
             if (style == 2 && turn >= 3 && highest_projected >= 100 && match_margin >= 16 &&
                 est.score[player] <= 15) return true;
             if (style == 3) return turn >= 8 && adjusted <= 7 && rival - adjusted >= 3;
-            return normal;
+            return agent.choose(*this, player, CallDecision, normal, est, -1);
         }
         const bool tight = switch_action(player, Tight, normal, adjusted <= 0 && rival - adjusted >= 4);
         const bool loose = switch_action(player, Loose, normal, adjusted <= 7 && rival - adjusted >= 3);
@@ -648,7 +673,7 @@ struct Round {
         if (policy == RushLead) return rush;
         if (policy == ProtectFinish) return protect;
         if (policy == LearnedCall) return neural_call(player, est, rival, net);
-        return normal;
+        return agent.choose(*this, player, CallDecision, normal, est, -1);
     }
     HD bool valid_cards() const {
         Bits cards = discard_ids;
@@ -660,38 +685,55 @@ struct Round {
         }
         return n_cards == 52 && cards == (bit(52) - 1) && count(discard_ids) == size;
     }
-    HD bool play(const Net &net) {
-        int player = starter;
-        for (turn = 1; turn <= 400; ++turn) {
-            if (!(occ[0] | occ[1] | occ[2] | occ[3])) break;
-            while (!occ[player]) {
-                if (last > 0 && --last == 0) break;
-                player = (player + 1) & 3;
-            }
-            if (last == 0) break;
-            const int existing = caller;
-            if (turn > 1) forget();
-            take_turn(player);
-            if (existing >= 0 && caller >= 0 && --last == 0) break;
-            if (caller < 0 && occ[player] && should_call(player, net)) {
-                caller = player;
-                last = 4;
-            }
+    HD bool next_player(int &player) {
+        if (!(occ[0] | occ[1] | occ[2] | occ[3])) return false;
+        while (!occ[player]) {
+            if (last > 0 && --last == 0) break;
             player = (player + 1) & 3;
         }
-        if (turn > 400 || !valid_cards()) return false;
-        int scores[4] = {}, low = 1000;
+        return last != 0;
+    }
+    template <class Agent>
+    HD bool after_turn(int player, int existing, const Net &net, Agent &agent) {
+        if (existing >= 0 && caller >= 0 && --last == 0) return false;
+        if (caller < 0 && occ[player] && should_call(player, net, agent)) {
+            caller = player;
+            last = 4;
+        }
+        return true;
+    }
+    HD void scores(int *scores) const {
+        int low = 1000;
         for (int p = 0; p < 4; ++p) {
+            scores[p] = 0;
             for (Bits slots = occ[p]; slots; slots &= slots - 1) scores[p] += value(hand[p][first(slots)]);
             low = min_i(low, scores[p]);
         }
-        if (caller == focal) ++result->calls;
-        if (caller >= 0 && scores[caller] > low) {
-            scores[caller] += 10;
-            if (caller == focal) ++result->fails;
+        if (caller >= 0 && scores[caller] > low) scores[caller] += 10;
+    }
+    template <class Agent>
+    HD bool play(const Net &net, Agent &agent) {
+        int player = starter;
+        for (turn = 1; turn <= 400; ++turn) {
+            if (!next_player(player)) break;
+            const int existing = caller;
+            if (turn > 1) forget();
+            take_turn(player, agent);
+            if (!after_turn(player, existing, net, agent)) break;
+            player = (player + 1) & 3;
         }
-        for (int p = 0; p < 4; ++p) total[p] += scores[p];
+        if (turn > 400 || !valid_cards()) return false;
+        int points[4];
+        scores(points);
+        if (caller == focal) ++result->calls;
+        if (caller == focal && points[caller] >
+                min_i(min_i(points[0], points[1]), min_i(points[2], points[3]))) ++result->fails;
+        for (int p = 0; p < 4; ++p) total[p] += points[p];
         return true;
+    }
+    HD bool play(const Net &net) {
+        RuleDecisions agent;
+        return play(net, agent);
     }
 };
 

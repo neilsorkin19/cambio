@@ -33,6 +33,31 @@ The replay data builder can record a game with a chosen seed:
 python -m cambio_replay.build_replay --seed 4208 --output docs/replay-data.json
 ```
 
+## CUDA self-play league
+
+Build from an **x64 Native Tools Command Prompt for Visual Studio** with the CUDA Toolkit on `PATH`. This example targets the RTX 3070. Adjust `sm_86` for other GPUs.
+
+```cmd
+nvcc -O3 -arch=sm_86 cambio_cuda_selfplay.cu -o cambio_cuda_selfplay.exe
+python -m venv .venv
+.venv\Scripts\python -m pip install numpy
+.venv\Scripts\python -m pip install torch==2.7.1 --index-url https://download.pytorch.org/whl/cu128
+.venv\Scripts\python run_cambio_cuda_selfplay.py --output work/cuda-league --epochs 100
+```
+
+| Each epoch | What happens |
+| --- | --- |
+| Self-play | The champion searches from one rotating seat per match. The other seats mix champion mirrors, earlier champions, and a frozen rules plus learned call hybrid. The simulator alternates two recall settings. |
+| Search | The policy head supplies action priors. PUCT allocates continuations between the two root actions. Hidden cards are sampled from the acting player's information, and rival recall is estimated from exposure. Continuing plays use the seated policies. A learned value estimates unfinished rounds. |
+| Fit | CUDA trains on root visit fractions and the fraction of a round win, with ties split by the number of winners. A rolling window supplies examples from recent epochs. |
+| Arena | Challenger and champion take the same seat on fresh matched deals, surrounded by champion copies or a mixed table of frozen hybrid, tight call, and late red King agents. The challenger needs a positive one-sided 95% lower bound on the champion table and must stay within one percentage point on the mixed table. |
+
+The network can learn drawing from the deck versus the discard, keeping versus discarding a draw, and calling versus waiting. The rules choose slots and handle powers and matching races. Search optimizes round outcomes while the arena measures full match wins. By default, arena agents play their network policies directly. Set `--arena-simulations 8` to give both focal agents search, or `--train-heads call` to train a hybrid with rule-based draw and keep decisions.
+
+The run saves each contender, its examples, and paired arena results. Open `learning_curve.csv` to compare epochs and `manifest.json` to find the current champion. Repeat the command with `--resume` and the same training settings to continue or extend a run. For a brief GPU check, use `--epochs 1 --games 48 --arena-games 48 --simulations 4 --arena-simulations 2 --horizon 5 --fit-passes 1`.
+
+The [100-epoch pilot](cambio_az_results/cuda_selfplay.md) includes a fresh comparison with the starting hybrid. Start a new league from its [promoted checkpoint](cambio_az_results/cuda_selfplay_champion.json) with `--bootstrap cambio_az_results/cuda_selfplay_champion.json --bootstrap-heads all`.
+
 ## Public knowledge and missed matches
 
 The `opening_aware` policy breaks equal-value swap ties toward cards their owners have not seen. The `pass_only` policy uses a different clue: after a clean single-card match window closes without a match, it lowers the weight of that rank for cards their owners had seen. The rank remains possible because players can forget or choose to pass. `pass_aware` combines both signals.

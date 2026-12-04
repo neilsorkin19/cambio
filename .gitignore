@@ -5,3 +5,6 @@ __pycache__/
 .env.*
 .DS_Store
 *.zip
+/cambio_cuda_selfplay.exe
+/cambio_cuda_selfplay.lib
+/cambio_cuda_selfplay.exp

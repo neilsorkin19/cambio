@@ -1,0 +1,270 @@
+"""Train a Cambio policy/value agent with native CUDA self-play and PyTorch CUDA."""
+
+import argparse
+import csv
+import json
+import os
+from pathlib import Path
+import struct
+import subprocess
+from tempfile import TemporaryDirectory
+from time import perf_counter
+import zlib
+
+import numpy as np
+
+from cambio_az_network import HEADS, INPUTS, PolicyValue
+
+WEIGHTS = ("w1", "b1", "w2", "b2", "wp", "bp", "wv", "bv")
+ALL_HEADS = (1 << len(HEADS)) - 1
+CALL_ONLY = 1 << HEADS.index("call")
+WIDTH = INPUTS + 3
+FIXTURE_BLOCK = 1 << 20
+ROOT = Path(__file__).resolve().parent
+BINARY = "cambio_cuda_selfplay.exe" if os.name == "nt" else "cambio_cuda_selfplay"
+LINEUPS = ("champion table", "mixed league")
+CONFIG_KEYS = ("seed", "games", "arena_games", "simulations", "arena_simulations", "horizon",
+               "fit_passes", "learning_rate", "replay_epochs", "replay_samples", "train_heads",
+               "league_tolerance", "bootstrap_crc", "bootstrap_heads")
+
+
+def save_json(path, data):
+    pending = path.with_suffix(".tmp")
+    pending.write_text(json.dumps(data, indent=2, allow_nan=False) + "\n", encoding="utf-8")
+    pending.replace(path)
+
+
+def save_weights(path, entries):
+    with path.open("wb") as out:
+        out.write(struct.pack("<4i", *(mask for _, mask in entries)))
+        for network, _ in entries:
+            for name in WEIGHTS:
+                out.write(np.asarray(getattr(network, name), dtype="<f4").tobytes())
+
+
+def fit(network, replay, samples, learning_rate, passes, seed, device):
+    import torch
+    from torch.nn import functional as fn
+
+    rng = np.random.default_rng(seed)
+    snapshots = []
+    remaining = samples
+    for i, path in enumerate(replay):
+        with np.load(path, allow_pickle=False) as saved:
+            rows = saved["examples"]
+        # Give recent and old epochs similar weight, with spare budget carried forward.
+        take = min(len(rows), remaining // (len(replay) - i))
+        if take < len(rows):
+            rows = rows[rng.choice(len(rows), take, replace=False)]
+        snapshots.append(rows)
+        remaining -= take
+    rows = torch.as_tensor(np.concatenate(snapshots), device=device)
+    x = rows[:, :INPUTS]
+    heads = rows[:, INPUTS].long().unsqueeze(1)
+    targets = rows[:, INPUTS + 1:]
+    params = [torch.nn.Parameter(torch.tensor(getattr(network, name), device=device))
+              for name in WEIGHTS]
+    w1, b1, w2, b2, wp, bp, wv, bv = params
+
+    def evaluate(ids):
+        hidden = torch.relu(torch.relu(x[ids] @ w1 + b1) @ w2 + b2)
+        logits = (hidden @ wp + bp).gather(1, heads[ids]).squeeze(1)
+        value = (hidden @ wv + bv).squeeze(1)
+        policy_loss = fn.binary_cross_entropy_with_logits(logits, targets[ids, 0])
+        value_loss = fn.binary_cross_entropy_with_logits(value, targets[ids, 1])
+        return policy_loss, value_loss
+
+    optimizer = torch.optim.AdamW(params, lr=learning_rate, fused=True)
+    generator = torch.Generator(device=device).manual_seed(seed)
+    for _ in range(passes):
+        order = torch.randperm(len(x), device=device, generator=generator)
+        for ids in order.split(1024):
+            optimizer.zero_grad(set_to_none=True)
+            policy_loss, value_loss = evaluate(ids)
+            (policy_loss + value_loss).backward()
+            optimizer.step()
+    with torch.no_grad():
+        loss_ids = torch.arange(min(8192, len(x)), device=device)
+        losses = [float(v) for v in evaluate(loss_ids)]
+        for name, param in zip(WEIGHTS, params):
+            setattr(network, name, param.detach().cpu().numpy())
+    return dict(samples=len(x), policy_loss=losses[0], value_loss=losses[1])
+
+
+def summarize(path, games):
+    wins = np.loadtxt(path, dtype=np.int32, delimiter=",", skiprows=1, ndmin=2)
+    if wins.shape != (len(LINEUPS) * games, 4) or not np.isin(wins[:, 2:], [0, 1]).all():
+        raise RuntimeError("CUDA arena returned incomplete results")
+    results = {}
+    for lineup, name in enumerate(LINEUPS):
+        fixtures = wins[wins[:, 0] == lineup]
+        if not np.array_equal(fixtures[:, 1], np.arange(games)):
+            raise RuntimeError(f"Missing or repeated fixtures for {name}")
+        challenger, champion = fixtures[:, 2:].T
+        delta = challenger - champion
+        mean = float(delta.mean())
+        stderr = float(delta.std(ddof=1) / np.sqrt(len(delta)))
+        results[name] = {
+            "games_per_agent": len(delta),
+            "challenger_wins": int(challenger.sum()), "champion_wins": int(champion.sum()),
+            "difference": mean, "lower_95_one_sided": mean - 1.645 * stderr,
+        }
+    return results
+
+
+def write_curve(output, history):
+    fields = ("epoch", "promoted", "train_games", "decisions", "train_seconds", "fit_seconds",
+              "arena_seconds", "lineup", "games_per_agent", "challenger_wins", "champion_wins",
+              "difference", "lower_95_one_sided")
+    pending = output / "learning_curve.tmp"
+    with pending.open("w", newline="", encoding="utf-8") as file:
+        writer = csv.DictWriter(file, fieldnames=fields)
+        writer.writeheader()
+        for epoch in history:
+            common = {key: value for key, value in epoch.items() if key in fields}
+            for lineup, stats in epoch["arena"].items():
+                writer.writerow(dict(common, lineup=lineup, **stats))
+    pending.replace(output / "learning_curve.csv")
+
+
+def fixtures(seed, epoch, stream):
+    return (seed + (epoch * 4 + stream) * FIXTURE_BLOCK) & 0xffffffff
+
+
+def native(args, mode, games, seed, simulations, weights, output):
+    start = perf_counter()
+    subprocess.run(
+        [str(args.executable.resolve()), mode, str(games), str(seed), str(simulations),
+         str(args.horizon), str(weights), str(output), str(args.gpu_batch)],
+        check=True,
+    )
+    return round(perf_counter() - start, 3)
+
+
+def parse_args():
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--output", type=Path, required=True)
+    parser.add_argument("--executable", type=Path, default=ROOT / BINARY)
+    parser.add_argument("--bootstrap", type=Path, default=ROOT / "cambio_az_results/model_100.json")
+    parser.add_argument("--bootstrap-heads", choices=("all", "call"), default="call",
+                        help="Action heads used by the starting checkpoint.")
+    parser.add_argument("--epochs", type=int, default=100)
+    parser.add_argument("--games", type=int, default=4080, help="Self-play matches per epoch.")
+    parser.add_argument("--arena-games", type=int, default=8184, help="Paired deals per lineup per epoch.")
+    parser.add_argument("--simulations", type=int, default=12, help="Root continuations per decision.")
+    parser.add_argument("--arena-simulations", type=int, default=0,
+                        help="Play both arena agents with this search budget, or 0 for direct play.")
+    parser.add_argument("--horizon", type=int, default=10, help="Continuation turns before learned value.")
+    parser.add_argument("--fit-passes", type=int, default=3)
+    parser.add_argument("--learning-rate", type=float, default=.001)
+    parser.add_argument("--replay-epochs", type=int, default=6)
+    parser.add_argument("--replay-samples", type=int, default=262144)
+    parser.add_argument("--train-heads", choices=("all", "call"), default="all",
+                        help="Enable all learned actions, or keep the hybrid's rule-based card decisions.")
+    parser.add_argument("--league-tolerance", type=float, default=.01,
+                        help="Allowed loss in measured win rate in the mixed league.")
+    parser.add_argument("--gpu-batch", type=int, default=256)
+    parser.add_argument("--seed", type=int, default=72465131)
+    parser.add_argument("--resume", action="store_true")
+    args = parser.parse_args()
+    if not (1 <= args.epochs <= 1023 and 0 <= args.seed <= 0xffffffff):
+        parser.error("Use 1–1,023 epochs and a 32-bit unsigned seed")
+    if any(g % 24 or not 24 <= g <= FIXTURE_BLOCK for g in (args.games, args.arena_games)):
+        parser.error("Both game counts must be positive multiples of 24, at most 1,048,576")
+    if (args.simulations < 2 or args.arena_simulations < 0 or args.arena_simulations == 1
+            or not 1 <= args.horizon <= 400 or not 32 <= args.gpu_batch <= 4096):
+        parser.error("Use >=2 search simulations (or 0 in arena), horizon 1–400, batch 32–4,096")
+    if not (args.fit_passes >= 1 and args.replay_samples >= args.replay_epochs >= 1
+            and 0 < args.learning_rate <= 1 and 0 <= args.league_tolerance <= 1):
+        parser.error("Check fit passes, learning rate, replay window, and league tolerance")
+    if not args.executable.is_file():
+        parser.error(f"Build the native CUDA runner first: {args.executable}")
+    args.bootstrap_crc = zlib.crc32(args.bootstrap.read_bytes())
+    return args
+
+
+def main():
+    args = parse_args()
+    import torch
+
+    if not torch.cuda.is_available():
+        raise SystemExit("A CUDA-enabled PyTorch build and NVIDIA GPU are required.")
+    device = torch.device("cuda:0")
+    print(f"Using {torch.cuda.get_device_name(device)} with PyTorch CUDA {torch.version.cuda}", flush=True)
+    output = args.output.resolve()
+    config = {name: getattr(args, name) for name in CONFIG_KEYS}
+    bootstrap = (PolicyValue.load(args.bootstrap), ALL_HEADS if args.bootstrap_heads == "all" else CALL_ONLY)
+    checkpoint_zero = "model_0000.json"
+    if args.resume:
+        state = json.loads((output / "manifest.json").read_text(encoding="utf-8"))
+        state["config"].setdefault("bootstrap_heads", "call")
+        if state["config"] != config or args.epochs < len(state["epochs"]):
+            raise SystemExit("Resume requires the original training settings and a target at least as large.")
+    else:
+        output.mkdir(parents=True, exist_ok=False)
+        bootstrap[0].save(output / checkpoint_zero)
+        state = {"config": config, "champion": checkpoint_zero, "archive": checkpoint_zero, "epochs": []}
+        save_json(output / "manifest.json", state)
+    write_curve(output, state["epochs"])
+    mask = ALL_HEADS if args.train_heads == "all" else CALL_ONLY
+
+    def entry(name):
+        return bootstrap if name == checkpoint_zero else (PolicyValue.load(output / name), mask)
+
+    for epoch in range(len(state["epochs"]) + 1, args.epochs + 1):
+        print(f"Epoch {epoch}/{args.epochs} | self-play with {state['champion']}", flush=True)
+        champion = entry(state["champion"])
+        archive = entry(state["archive"])
+        latest = state["epochs"][-1]["checkpoint"] if state["epochs"] else checkpoint_zero
+        candidate = PolicyValue.load(output / latest)
+        checkpoint = f"model_{epoch:04}.json"
+        replay_name = f"selfplay_{epoch:04}.npz"
+        arena_name = f"arena_{epoch:04}.csv"
+        with TemporaryDirectory(prefix=f".epoch-{epoch}-", dir=output) as temporary:
+            temp = Path(temporary)
+            weights = temp / "weights.bin"
+            save_weights(weights, [bootstrap, champion, (candidate, mask), archive])
+            train_time = native(args, "train", args.games, fixtures(args.seed, epoch, 0),
+                                args.simulations, weights, temp / "examples.bin")
+            raw = np.fromfile(temp / "examples.bin", dtype="<f4")
+            examples = raw.reshape(-1, WIDTH)
+            if (not len(examples) or not np.isfinite(examples).all()
+                    or not np.isin(examples[:, INPUTS], range(len(HEADS))).all()
+                    or ((examples[:, -2:] < 0) | (examples[:, -2:] > 1)).any()):
+                raise RuntimeError("CUDA self-play did not produce valid search examples")
+            decisions = len(examples)
+            np.savez_compressed(temp / replay_name, examples=examples)
+            del raw, examples
+            first = max(0, epoch - args.replay_epochs)
+            replay = [output / row["replay"] for row in state["epochs"][first:]]
+            replay.append(temp / replay_name)
+            started = perf_counter()
+            training = fit(candidate, replay, args.replay_samples, args.learning_rate, args.fit_passes,
+                           fixtures(args.seed, epoch, 3), device)
+            fit_time = round(perf_counter() - started, 3)
+            candidate.save(temp / checkpoint)
+            save_weights(weights, [bootstrap, champion, (candidate, mask), archive])
+            arena_time = native(args, "arena", args.arena_games, fixtures(args.seed, epoch, 1),
+                                args.arena_simulations, weights, temp / arena_name)
+            arena = summarize(temp / arena_name, args.arena_games)
+            promote = (arena[LINEUPS[0]]["lower_95_one_sided"] > 0
+                       and arena[LINEUPS[1]]["difference"] >= -args.league_tolerance)
+            for name in (checkpoint, replay_name, arena_name):
+                (temp / name).replace(output / name)
+        if promote:
+            state["archive"], state["champion"] = state["champion"], checkpoint
+        state["epochs"].append({
+            "epoch": epoch, "checkpoint": checkpoint, "replay": replay_name, "arena_file": arena_name,
+            "promoted": promote, "train_games": args.games, "decisions": decisions,
+            "train_seconds": train_time, "fit_seconds": fit_time, "arena_seconds": arena_time,
+            "training": training, "arena": arena,
+        })
+        save_json(output / "manifest.json", state)
+        write_curve(output, state["epochs"])
+        changes = ", ".join(f"{name}: {stats['difference']:+.2%}" for name, stats in arena.items())
+        print(f"  {changes} | champion {state['champion']} | "
+              f"{train_time:.1f}s self-play, {fit_time:.1f}s fit, {arena_time:.1f}s arena", flush=True)
+
+
+if __name__ == "__main__":
+    main()
