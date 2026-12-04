@@ -13,10 +13,11 @@ import zlib
 
 import numpy as np
 
-from cambio_az_network import HEADS, INPUTS, PolicyValue
+from cambio_az_network import HEADS, INPUTS as LEGACY_INPUTS, PolicyValue as LegacyPolicyValue
 
 WEIGHTS = ("w1", "b1", "w2", "b2", "wp", "bp", "wv", "bv")
 ALL_HEADS = (1 << len(HEADS)) - 1
+INPUTS = 64
 CALL_ONLY = 1 << HEADS.index("call")
 WIDTH = INPUTS + 3
 FIXTURE_BLOCK = 1 << 20
@@ -25,7 +26,46 @@ BINARY = "cambio_cuda_selfplay.exe" if os.name == "nt" else "cambio_cuda_selfpla
 LINEUPS = ("champion table", "mixed league")
 CONFIG_KEYS = ("seed", "games", "arena_games", "simulations", "arena_simulations", "horizon",
                "fit_passes", "learning_rate", "replay_epochs", "replay_samples", "train_heads",
-               "league_tolerance", "bootstrap_crc", "bootstrap_heads", "expanded_league")
+               "league_tolerance", "bootstrap_crc", "bootstrap_heads", "expanded_league", "objective")
+
+
+class PolicyValue:
+    """CUDA checkpoints add sixteen public history inputs to the original network."""
+
+    @classmethod
+    def load(cls, path):
+        payload = json.loads(Path(path).read_text(encoding="utf-8"))
+        if payload.get("format") == "cambio-policy-value-v1":
+            model = LegacyPolicyValue.load(path)
+            model.w1 = np.pad(model.w1, ((0, INPUTS - LEGACY_INPUTS), (0, 0)))
+            return cls.from_weights({name: getattr(model, name) for name in WEIGHTS})
+        if (payload.get("format") != "cambio-cuda-policy-value-v2" or payload.get("inputs") != INPUTS
+                or tuple(payload.get("heads", ())) != HEADS):
+            raise ValueError(f"Unsupported CUDA checkpoint: {path}")
+        return cls.from_weights(payload["weights"])
+
+    @classmethod
+    def from_weights(cls, weights):
+        model = cls()
+        legacy = LegacyPolicyValue()
+        for name in WEIGHTS:
+            shape = (INPUTS, 32) if name == "w1" else getattr(legacy, name).shape
+            values = np.asarray(weights[name], dtype=np.float32)
+            if values.shape != shape or not np.isfinite(values).all():
+                raise ValueError(f"Invalid CUDA checkpoint weights for {name}")
+            setattr(model, name, values)
+        return model
+
+    def save(self, path):
+        if not self.w1[LEGACY_INPUTS:].any():
+            legacy = LegacyPolicyValue()
+            for name in WEIGHTS:
+                setattr(legacy, name, self.w1[:LEGACY_INPUTS] if name == "w1" else getattr(self, name))
+            legacy.save(path)
+            return
+        payload = {"format": "cambio-cuda-policy-value-v2", "inputs": INPUTS, "heads": list(HEADS),
+                   "weights": {name: getattr(self, name).tolist() for name in WEIGHTS}}
+        Path(path).write_text(json.dumps(payload, separators=(",", ":")), encoding="utf-8")
 
 
 def save_json(path, data):
@@ -39,7 +79,10 @@ def save_weights(path, entries):
         out.write(struct.pack("<4i", *(mask for _, mask in entries)))
         for network, _ in entries:
             for name in WEIGHTS:
-                out.write(np.asarray(getattr(network, name), dtype="<f4").tobytes())
+                values = getattr(network, name)
+                if name == "w1" and values.shape[0] == LEGACY_INPUTS:
+                    values = np.pad(values, ((0, INPUTS - LEGACY_INPUTS), (0, 0)))
+                out.write(np.asarray(values, dtype="<f4").tobytes())
 
 
 def fit(network, replay, samples, learning_rate, passes, seed, device):
@@ -52,6 +95,9 @@ def fit(network, replay, samples, learning_rate, passes, seed, device):
     for i, path in enumerate(replay):
         with np.load(path, allow_pickle=False) as saved:
             rows = saved["examples"]
+        if rows.shape[1] == LEGACY_INPUTS + 3:
+            features = np.pad(rows[:, :LEGACY_INPUTS], ((0, 0), (0, INPUTS - LEGACY_INPUTS)))
+            rows = np.concatenate((features, rows[:, LEGACY_INPUTS:]), axis=1)
         # Give recent and old epochs similar weight, with spare budget carried forward.
         take = min(len(rows), remaining // (len(replay) - i))
         if take < len(rows):
@@ -145,9 +191,10 @@ def fixture_progress(history, skip):
 
 def native(args, mode, games, seed, simulations, weights, output):
     start = perf_counter()
+    objective_arg = ["match"] if getattr(args, "objective", "round") == "match" else []
     subprocess.run(
         [str(args.executable.resolve()), mode, str(games), str(seed), str(simulations),
-         str(args.horizon), str(weights), str(output), str(args.gpu_batch)],
+         str(args.horizon), str(weights), str(output), str(args.gpu_batch), *objective_arg],
         check=True,
     )
     return round(perf_counter() - start, 3)
@@ -162,6 +209,8 @@ def parse_args():
                         help="Action heads used by the starting checkpoint.")
     parser.add_argument("--expanded-league", action="store_true",
                         help="Train against more styles and check promotions against the starting checkpoint.")
+    parser.add_argument("--objective", choices=("match", "round"), default="match",
+                        help="Train on full-match wins, or reproduce the older round-lowest objective.")
     parser.add_argument("--epochs", type=int, default=100)
     parser.add_argument("--time-limit-seconds", type=float, default=None,
                         help="Stop after the current epoch once this many seconds have elapsed.")
@@ -172,7 +221,8 @@ def parse_args():
     parser.add_argument("--simulations", type=int, default=12, help="Root continuations per decision.")
     parser.add_argument("--arena-simulations", type=int, default=0,
                         help="Play both arena agents with this search budget, or 0 for direct play.")
-    parser.add_argument("--horizon", type=int, default=10, help="Continuation turns before learned value.")
+    parser.add_argument("--horizon", type=int, default=10,
+                        help="Continuation turns before learned value with the round objective.")
     parser.add_argument("--fit-passes", type=int, default=3)
     parser.add_argument("--learning-rate", type=float, default=.001)
     parser.add_argument("--replay-epochs", type=int, default=6)
@@ -211,7 +261,8 @@ def main():
     if not torch.cuda.is_available():
         raise SystemExit("A CUDA-enabled PyTorch build and NVIDIA GPU are required.")
     device = torch.device("cuda:0")
-    print(f"Using {torch.cuda.get_device_name(device)} with PyTorch CUDA {torch.version.cuda}", flush=True)
+    print(f"Using {torch.cuda.get_device_name(device)} with PyTorch CUDA {torch.version.cuda} "
+          f"| Objective: {args.objective}", flush=True)
     output = args.output.resolve()
     config = {name: getattr(args, name) for name in CONFIG_KEYS}
     bootstrap = (PolicyValue.load(args.bootstrap), ALL_HEADS if args.bootstrap_heads == "all" else CALL_ONLY)
@@ -220,6 +271,7 @@ def main():
         state = json.loads((output / "manifest.json").read_text(encoding="utf-8"))
         state["config"].setdefault("bootstrap_heads", "call")
         state["config"].setdefault("expanded_league", False)
+        state["config"].setdefault("objective", "round")
         if state["config"] != config or args.epochs < len(state["epochs"]):
             raise SystemExit("Resume requires the original training settings and a target at least as large.")
     else:
@@ -254,7 +306,8 @@ def main():
         champion = entry(state["champion"])
         archive = entry(state["archive"])
         latest = state["epochs"][-1]["checkpoint"] if state["epochs"] else checkpoint_zero
-        candidate = PolicyValue.load(output / (state["champion"] if args.expanded_league else latest))
+        start_from_champion = args.expanded_league or args.objective == "match"
+        candidate = PolicyValue.load(output / (state["champion"] if start_from_champion else latest))
         checkpoint = f"model_{epoch:04}.json"
         replay_name = f"selfplay_{epoch:04}.npz"
         arena_name = f"arena_{epoch:04}.csv"
@@ -273,6 +326,8 @@ def main():
                     or not np.isin(examples[:, INPUTS], range(len(HEADS))).all()
                     or ((examples[:, -2:] < 0) | (examples[:, -2:] > 1)).any()):
                 raise RuntimeError("CUDA self-play did not produce valid search examples")
+            if args.objective == "match" and not np.isin(examples[:, -1], (0., 1.)).all():
+                raise RuntimeError("Full-match training requires binary match outcomes")
             decisions = len(examples)
             np.savez_compressed(temp / replay_name, examples=examples)
             del raw, examples

@@ -20,7 +20,7 @@ Search during play reduced the trained agent's match win rate at both budgets te
 After building the runner and installing the CUDA PyTorch build described in the [project README](../README.md#cuda-self-play-league), run:
 
 ```cmd
-.venv\Scripts\python run_cambio_cuda_selfplay.py --output work/cuda-selfplay-100 --epochs 100 --games 192 --arena-games 1536 --simulations 8 --horizon 8 --fit-passes 2
+.venv\Scripts\python run_cambio_cuda_selfplay.py --output work/cuda-selfplay-100 --objective round --epochs 100 --games 192 --arena-games 1536 --simulations 8 --horizon 8 --fit-passes 2
 ```
 
 The training seed was 72,465,131. Fresh direct evaluation used native arena seed 497,138,411 and the search comparison used 501,332,715. The small network sees hand summaries and score context from the acting player's perspective. Search estimates rival recall and compares two actions at the root through sampled continuations. Card targeting, powers, and matching remain rule decisions.

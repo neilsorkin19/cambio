@@ -5,6 +5,7 @@
 
 constexpr int ModelCount = 4;
 constexpr int SampleLimit = 48;
+constexpr int InputCount = 64;
 constexpr int Batch = 256;
 enum AgentId {
     Bootstrap, Champion, Challenger, Archive, TightAgent, LateKingAgent,
@@ -12,15 +13,15 @@ enum AgentId {
 };
 
 struct PolicyValueNet {
-    float w1[48][32], b1[32], w2[32][16], b2[16], wp[16][3], bp[3], wv[16], bv;
+    float w1[InputCount][32], b1[32], w2[32][16], b2[16], wp[16][3], bp[3], wv[16], bv;
 };
 __constant__ PolicyValueNet models[ModelCount];
 __constant__ int enabled_heads[ModelCount];
 
 struct Example {
-    float x[48], head, policy, outcome;
+    float x[InputCount], head, policy, outcome;
 };
-static_assert(sizeof(Example) == 51 * sizeof(float), "Example format changed");
+static_assert(sizeof(Example) == (InputCount + 3) * sizeof(float), "Example format changed");
 struct Match {
     int winner, invalid, examples;
 };
@@ -59,9 +60,25 @@ __device__ void features(const Round &state, int player, Decision head, const Es
         row[2] = est.known[p] / 4.f;
         row[3] = est.hi[p] / 20.f;
         row[4] = est.lo[p] / 20.f;
-        row[5] = state.total[p] / 100.f;
+        row[5] = state.total[p] / 100.f;  // Public scoreboard before this round's points.
         row[6] = p == state.caller;
         row[7] = !state.occ[p];
+        const int remembered = min_i(state.rounds_seen, state.hard_memory > 1 ? 2 : 4);
+        int wins = 0, calls = 0, early = 0, failed = 0;
+        for (int j = 0; j < remembered; ++j) {
+            const auto &round = state.history[(state.rounds_seen - 1 - j) % 4];
+            wins += (round.winners & (1 << p)) != 0;
+            if (round.caller == p) {
+                ++calls;
+                early += round.call_turn <= 8;
+                failed += round.failed;
+            }
+        }
+        float *history = x + 48 + i * 4;
+        history[0] = float(wins) / max_i(1, remembered);
+        history[1] = float(calls) / max_i(1, remembered);
+        history[2] = float(early) / max_i(1, calls);
+        history[3] = float(failed) / max_i(1, calls);
     }
     x[6] = (rival - est.score[player]) / 24.f;
 }
@@ -70,7 +87,7 @@ __device__ float predict(int model, const float *x, Decision head, bool value_on
     const auto &net = models[model];
     float hidden[32], enriched[16];
     for (int j = 0; j < 32; ++j) hidden[j] = net.b1[j];
-    for (int i = 0; i < 48; ++i) {
+    for (int i = 0; i < InputCount; ++i) {
         if (x[i] != 0.f)
             for (int j = 0; j < 32; ++j) hidden[j] += net.w1[i][j] * x[i];
     }
@@ -131,7 +148,7 @@ struct DirectAgents {
             return state.caller >= 0 && state.slot_value(player, player, state.worst(player, player, est.mean),
                                                        est.mean) >= 4.f;
         if (id >= ModelCount || !(enabled_heads[id] & (1 << head))) return rule;
-        float x[48];
+        float x[InputCount];
         features(state, player, head, est, head == KeepDecision ? card : -1, x);
         return predict(id, x, head, false) >= 0.f;
     }
@@ -183,8 +200,42 @@ __device__ float round_reward(const Round &state, int observer) {
     return 1.f / ties;
 }
 
+// Called after points and any failed-call penalty have been added to totals.
+__device__ int winner_after_round(const Round &state, bool &tiebreak) {
+    int high = state.total[0], winner = 0, ties = 0;
+    for (int p = 1; p < 4; ++p) {
+        high = max_i(high, state.total[p]);
+        if (state.total[p] < state.total[winner]) winner = p;
+    }
+    if (high < 100 && !tiebreak) return -1;
+    tiebreak = true;
+    for (int p = 0; p < 4; ++p) ties += state.total[p] == state.total[winner];
+    return ties == 1 ? winner : -1;
+}
+
+__device__ float finish_continuation(Round &state, int observer, DirectAgents &agents, uint32_t seed,
+                                     int round_index, bool tiebreak, bool match_objective) {
+    if (!match_objective) return round_reward(state, observer);
+    if (!state.valid_cards()) return -1.f;
+    int points[4];
+    state.scores(points);
+    for (int p = 0; p < 4; ++p) state.total[p] += points[p];
+    state.remember_round(points);
+    int winner = winner_after_round(state, tiebreak);
+    for (int r = round_index + 1; winner < 0 && r < 100; ++r) {
+        const int starter = (state.starter + 1) & 3;
+        const unsigned round_seed = seed + r * 0x9e3779b9u;
+        agents.seed = mix(round_seed ^ 0x9013c339u);
+        state.init(round_seed, starter, r);
+        if (!state.play(gpu_net, agents)) return -1.f;
+        winner = winner_after_round(state, tiebreak);
+    }
+    return winner < 0 ? -1.f : float(winner == observer);
+}
+
 __device__ __noinline__ float continuation(const Round &root, int observer, Decision head, int card,
-                                           bool action, DirectAgents agents, uint32_t seed, int horizon) {
+                                           bool action, DirectAgents agents, uint32_t seed, int horizon,
+                                           int round_index, bool tiebreak, bool match_objective) {
     Round state = root;
     Result scratch{};
     state.result = &scratch;
@@ -193,6 +244,7 @@ __device__ __noinline__ float continuation(const Round &root, int observer, Deci
     if (head == CallDecision) {
         if (action) {
             state.caller = observer;
+            state.call_turn = state.turn;
             state.last = 4;
         }
     } else {
@@ -204,21 +256,24 @@ __device__ __noinline__ float continuation(const Round &root, int observer, Deci
                                state.estimate(observer).mean), action);
         }
         if (!state.after_turn(observer, existing, gpu_net, agents))
-            return round_reward(state, observer);
+            return finish_continuation(state, observer, agents, seed, round_index, tiebreak, match_objective);
     }
     int player = (observer + 1) & 3;
-    for (int i = 0; i < horizon; ++i) {
-        if (!state.next_player(player)) return round_reward(state, observer);
+    while (match_objective || horizon-- > 0) {
+        if (!state.next_player(player))
+            return finish_continuation(state, observer, agents, seed, round_index, tiebreak, match_objective);
+        if (match_objective && state.turn >= 400) return -1.f;
         ++state.turn;
         const int caller = state.caller;
         state.forget();
         state.take_turn(player, agents);
-        if (!state.after_turn(player, caller, gpu_net, agents)) return round_reward(state, observer);
+        if (!state.after_turn(player, caller, gpu_net, agents))
+            return finish_continuation(state, observer, agents, seed, round_index, tiebreak, match_objective);
         player = (player + 1) & 3;
     }
     if (!state.next_player(player)) return round_reward(state, observer);
     const Estimate estimate = state.estimate(observer);
-    float x[48];
+    float x[InputCount];
     features(state, observer, CallDecision, estimate, -1, x);
     return sigmoid(predict(agents.seats[observer], x, CallDecision, true));
 }
@@ -228,13 +283,14 @@ struct SearchAgents {
     int focal, budget, horizon, round_index, seen = 0;
     uint32_t rng;
     Example *examples;
+    bool match_objective = false, tiebreak = false;
 
     __device__ __noinline__ bool choose(Round &state, int player, Decision head, bool rule,
                                        const Estimate &est, int card) {
         if (player != focal || !budget)
             return direct.choose(state, player, head, rule, est, card);
         const int id = direct.seats[player];
-        float x[48];
+        float x[InputCount];
         features(state, player, head, est, head == KeepDecision ? card : -1, x);
         float prior = (enabled_heads[id] & (1 << head))
             ? sigmoid(predict(id, x, head, false)) : (rule ? .8f : .2f);
@@ -251,8 +307,13 @@ struct SearchAgents {
                 const float b = rewards[1] / visits[1] + exploration * prior / (1 + visits[1]);
                 action = b > a;
             }
-            rewards[action] += continuation(state, player, head, card, action, direct,
-                                            i < 2 ? first_deal : (next(rng) | 1u), horizon);
+            const float reward = continuation(state, player, head, card, action, direct,
+                i < 2 ? first_deal : (next(rng) | 1u), horizon, round_index, tiebreak, match_objective);
+            if (reward < 0.f) {
+                state.result->invalid = 1;
+                return direct.choose(state, player, head, rule, est, card);
+            }
+            rewards[action] += reward;
             ++visits[action];
         }
         const float target = float(visits[1]) / budget;
@@ -261,7 +322,7 @@ struct SearchAgents {
             ++seen;
             if (index < SampleLimit) {
                 Example &sample = examples[index];
-                for (int j = 0; j < 48; ++j) sample.x[j] = x[j];
+                for (int j = 0; j < InputCount; ++j) sample.x[j] = x[j];
                 sample.head = float(head);
                 sample.policy = target;
                 sample.outcome = float(round_index);
@@ -276,7 +337,7 @@ struct SearchAgents {
 
 __device__ Match match(unsigned index, unsigned seed, int candidate, int lineup,
                        int budget, int horizon, Example *examples, const int *table = nullptr,
-                       bool expanded = false) {
+                       bool expanded = false, bool match_objective = false) {
     Result result{};
     Round state{};
     state.policy = Rules;
@@ -284,10 +345,12 @@ __device__ Match match(unsigned index, unsigned seed, int candidate, int lineup,
     state.hard_memory = index & 4 ? 3 : 1;
     state.result = &result;
     state.uniform_rules = table != nullptr || expanded;
+    state.track_history = match_objective || table != nullptr;
     const unsigned game_seed = mix(index + seed);
     const int starter = mix(game_seed ^ 0x50cc3u) & 3;
     SearchAgents agents{ {}, state.focal, budget, horizon, 0, 0,
                         mix(game_seed ^ 0x35acd3u) | 1u, examples };
+    agents.match_objective = match_objective;
     const int rotation = (index / 8) % 3;
     const int variety = (index / 24) % 6;
     const int study[6][3] = {
@@ -318,23 +381,18 @@ __device__ Match match(unsigned index, unsigned seed, int candidate, int lineup,
     bool tiebreak = false;
     for (int r = 0; r < 100; ++r) {
         agents.round_index = r;
+        agents.tiebreak = tiebreak;
         const unsigned round_seed = game_seed + r * 0x9e3779b9u;
         agents.direct.seed = mix(round_seed ^ 0x9013c339u);
         state.init(round_seed, (starter + r) & 3, r);
-        if (!state.play(gpu_net, agents)) return {-1, 1, 0};
-        if (examples) outcomes[r] = round_reward(state, state.focal);
-        int high = state.total[0], low = high, winner = 0, ties = 0;
-        for (int p = 1; p < 4; ++p) {
-            high = max_i(high, state.total[p]);
-            if (state.total[p] < low) { low = state.total[p]; winner = p; }
-        }
-        if (high < 100 && !tiebreak) continue;
-        for (int p = 0; p < 4; ++p) ties += state.total[p] == low;
-        tiebreak = true;
-        if (ties != 1) continue;
+        if (!state.play(gpu_net, agents) || result.invalid) return {-1, 1, 0};
+        if (examples && !match_objective) outcomes[r] = round_reward(state, state.focal);
+        const int winner = winner_after_round(state, tiebreak);
+        if (winner < 0) continue;
         const int size = min_i(agents.seen, SampleLimit);
         if (examples) {
-            for (int i = 0; i < size; ++i) examples[i].outcome = outcomes[int(examples[i].outcome)];
+            for (int i = 0; i < size; ++i) examples[i].outcome = match_objective
+                ? float(winner == state.focal) : outcomes[int(examples[i].outcome)];
         }
         return {winner, 0, size};
     }
@@ -342,19 +400,19 @@ __device__ Match match(unsigned index, unsigned seed, int candidate, int lineup,
 }
 
 __global__ void self_play(Match *results, Example *examples, unsigned start, unsigned n,
-                          unsigned seed, int budget, int horizon, bool expanded) {
+                          unsigned seed, int budget, int horizon, bool expanded, bool match_objective) {
     const unsigned i = blockIdx.x * blockDim.x + threadIdx.x;
     if (i < n) results[i] = match(start + i, seed, Champion, 0, budget, horizon,
-                                  examples + size_t(i) * SampleLimit, nullptr, expanded);
+                                  examples + size_t(i) * SampleLimit, nullptr, expanded, match_objective);
 }
 
 struct Pair { Match challenger, champion; };
 __global__ void tournament(Pair *results, unsigned start, unsigned n, unsigned seed,
-                           int lineup, int budget, int horizon, bool expanded) {
+                           int lineup, int budget, int horizon, bool expanded, bool match_objective) {
     const unsigned i = blockIdx.x * blockDim.x + threadIdx.x;
     if (i >= n) return;
-    results[i] = {match(start + i, seed, Challenger, lineup, budget, horizon, nullptr, nullptr, expanded),
-                  match(start + i, seed, Champion, lineup, budget, horizon, nullptr, nullptr, expanded)};
+    results[i] = {match(start + i, seed, Challenger, lineup, budget, horizon, nullptr, nullptr, expanded, match_objective),
+                  match(start + i, seed, Champion, lineup, budget, horizon, nullptr, nullptr, expanded, match_objective)};
 }
 
 template <class T>
@@ -366,12 +424,14 @@ T *gpu_buffer(size_t count) {
 
 #ifndef CAMBIO_CUDA_SELFPLAY_LIBRARY
 int main(int argc, char **argv) {
-    if (argc != 9) {
-        std::fprintf(stderr, "usage: cambio_cuda_selfplay train|arena|train-league|arena-league games seed simulations horizon weights output batch\n");
+    if (argc != 9 && argc != 10) {
+        std::fprintf(stderr, "usage: cambio_cuda_selfplay train|arena|train-league|arena-league games seed simulations horizon weights output batch [match]\n");
         return 1;
     }
     const bool expanded = std::strcmp(argv[1], "train-league") == 0 || std::strcmp(argv[1], "arena-league") == 0;
     const bool train = std::strcmp(argv[1], "train") == 0 || std::strcmp(argv[1], "train-league") == 0;
+    const bool match_objective = argc == 10 && std::strcmp(argv[9], "match") == 0;
+    if (argc == 10 && !match_objective) return 1;
     const unsigned n = std::strtoul(argv[2], nullptr, 10), seed = std::strtoul(argv[3], nullptr, 10);
     const int budget = std::atoi(argv[4]), horizon = std::atoi(argv[5]), batch = std::atoi(argv[8]);
     if ((!train && !expanded && std::strcmp(argv[1], "arena") != 0) || !n ||
@@ -402,7 +462,7 @@ int main(int argc, char **argv) {
         std::vector<Example> examples(batch * SampleLimit);
         for (unsigned start = 0; start < n; start += batch) {
             const unsigned size = std::min(unsigned(batch), n - start);
-            self_play<<<(size + 63) / 64, 64>>>(gpu_results, gpu_examples, start, size, seed, budget, horizon, expanded);
+            self_play<<<(size + 63) / 64, 64>>>(gpu_results, gpu_examples, start, size, seed, budget, horizon, expanded, match_objective);
             check(cudaGetLastError());
             check(cudaMemcpy(results.data(), gpu_results, size * sizeof(Match), cudaMemcpyDeviceToHost));
             check(cudaMemcpy(examples.data(), gpu_examples, size * SampleLimit * sizeof(Example), cudaMemcpyDeviceToHost));
@@ -425,7 +485,7 @@ int main(int argc, char **argv) {
             for (unsigned start = 0; start < n; start += batch) {
                 const unsigned size = std::min(unsigned(batch), n - start);
                 tournament<<<(size + 63) / 64, 64>>>(gpu_results, start, size,
-                    seed + (1u << 20) * lineup, lineup, budget, horizon, expanded);
+                    seed + (1u << 20) * lineup, lineup, budget, horizon, expanded, match_objective);
                 check(cudaGetLastError());
                 check(cudaMemcpy(results.data(), gpu_results, size * sizeof(Pair), cudaMemcpyDeviceToHost));
                 for (unsigned i = 0; i < size; ++i) {

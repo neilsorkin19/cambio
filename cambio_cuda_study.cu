@@ -110,6 +110,13 @@ struct Round {
     int total[4], n, size, owner, stack, caller, last, turn, starter;
     int focal, policy, hard_memory, lineup;
     bool uniform_rules = false;
+    bool track_history = false;
+    struct PublicRound {
+        int winners, caller, call_turn;
+        bool failed;
+    };
+    PublicRound history[4];
+    int rounds_seen = 0, call_turn = 0;
     int recovery = -1;
     uint32_t recall_seed;
     Bits loose = 0, locations[52];
@@ -123,6 +130,7 @@ struct Round {
         caller = owner = -1;
         last = -1;
         turn = 0;
+        call_turn = 0;
         stack = 0;
         starter = start;
         deck_rng = mix(seed ^ 0xca2911a1u) | 1u;
@@ -700,6 +708,7 @@ struct Round {
         if (existing >= 0 && caller >= 0 && --last == 0) return false;
         if (caller < 0 && occ[player] && should_call(player, net, agent)) {
             caller = player;
+            call_turn = turn;
             last = 4;
         }
         return true;
@@ -712,6 +721,15 @@ struct Round {
             low = min_i(low, scores[p]);
         }
         if (caller >= 0 && scores[caller] > low) scores[caller] += 10;
+    }
+    HD void remember_round(const int *points) {
+        if (!track_history) return;
+        const int low = min_i(min_i(points[0], points[1]), min_i(points[2], points[3]));
+        int winners = 0;
+        for (int p = 0; p < 4; ++p)
+            if (points[p] == low) winners |= 1 << p;
+        history[rounds_seen % 4] = {winners, caller, call_turn, caller >= 0 && points[caller] > low};
+        ++rounds_seen;
     }
     template <class Agent>
     HD bool play(const Net &net, Agent &agent) {
@@ -731,6 +749,7 @@ struct Round {
         if (caller == focal && points[caller] >
                 min_i(min_i(points[0], points[1]), min_i(points[2], points[3]))) ++result->fails;
         for (int p = 0; p < 4; ++p) total[p] += points[p];
+        remember_round(points);
         return true;
     }
     HD bool play(const Net &net) {

@@ -100,10 +100,11 @@ def summarize(path, pair_games, mixed_games, names=NAMES):
 
 def setup_timed_workers(checkpoint_paths, heads):
     from cambio_arena import STYLES
+    from cambio_az_network import PolicyValue as TimedPolicyValue
     from cambio_az_search import DirectPlayer
 
     global _TIMED_AGENTS, _TIMED_OPPONENTS
-    _TIMED_AGENTS = tuple(DirectPlayer(PolicyValue.load(path),
+    _TIMED_AGENTS = tuple(DirectPlayer(TimedPolicyValue.load(path),
                                      heads=tuple(i for i in range(3) if mask & (1 << i)))
                           for path, mask in zip(checkpoint_paths, heads))
     _TIMED_OPPONENTS = tuple(STYLES[name] for name in ("pass_only", "repeat_evolved", "scoreboard"))
@@ -192,6 +193,8 @@ def main():
             timed_paths.append(args.alternate_run / alternate["champion"])
 
     begun = perf_counter()
+    if args.timed_games and any(network.w1[48:].any() for network, _ in entries[:len(timed_paths)]):
+        parser.error("The original timed Python engine does not encode the new CUDA history inputs.")
     args.output.mkdir(parents=True, exist_ok=False)
     with TemporaryDirectory(dir=args.output) as temp:
         weights = Path(temp) / "weights.bin"
