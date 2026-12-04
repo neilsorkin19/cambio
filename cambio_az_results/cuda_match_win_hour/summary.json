@@ -1,0 +1,78 @@
+{
+  "hardware": {
+    "gpu": "NVIDIA GeForce RTX 3070 Laptop GPU",
+    "pytorch_cuda": "12.8"
+  },
+  "main_run": {
+    "time_limit_seconds": 3600,
+    "epochs": 49,
+    "selfplay_matches": 9408,
+    "decisions": 292230,
+    "invalid_games": 0,
+    "promotions": 0,
+    "final_champion": "model_0000.json",
+    "measured_train_fit_arena_seconds": 3614.561,
+    "per_epoch": {
+      "champion table": {
+        "mean_difference": -0.009553039965986394,
+        "median_difference": -0.011067708333333334,
+        "best_epoch_difference": 0.009765625,
+        "worst_epoch_difference": -0.035807291666666664
+      },
+      "mixed league": {
+        "mean_difference": -0.009885204081632654,
+        "median_difference": -0.010416666666666666,
+        "best_epoch_difference": 0.03125,
+        "worst_epoch_difference": -0.0390625
+      }
+    },
+    "config": {
+      "seed": 94365131,
+      "games": 192,
+      "arena_games": 1536,
+      "simulations": 4,
+      "arena_simulations": 0,
+      "horizon": 10,
+      "fit_passes": 3,
+      "learning_rate": 0.001,
+      "replay_epochs": 6,
+      "replay_samples": 262144,
+      "train_heads": "all",
+      "league_tolerance": 0.01,
+      "bootstrap_crc": 1214825179,
+      "bootstrap_heads": "all",
+      "expanded_league": true,
+      "objective": "match"
+    },
+    "independent_epoch_44_holdout": {
+      "paired_deals_per_lineup": 12288,
+      "champion_table": {
+        "wins": 2918,
+        "incumbent_wins": 3066,
+        "difference": -0.012044270833333334,
+        "ci95": [
+          -0.018296269656136812,
+          -0.005792272010529857
+        ]
+      },
+      "mixed_league": {
+        "wins": 3336,
+        "incumbent_wins": 3422,
+        "difference": -0.006998697916666667,
+        "ci95": [
+          -0.014328252869982547,
+          0.0003308570366492127
+        ]
+      }
+    }
+  },
+  "two_search_control": {
+    "epochs": 10,
+    "selfplay_matches": 1920,
+    "decisions": 40022,
+    "promotions": 0,
+    "champion_table_mean_difference": -0.1533203125,
+    "mixed_league_mean_difference": -0.18294270833333334,
+    "reason": "Two initial search visits force one sample of each action; visit-based training policy target is always 0.5."
+  }
+}
