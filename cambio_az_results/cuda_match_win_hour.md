@@ -35,8 +35,9 @@ Main run settings: seed 94,365,131; match objective; four searches; 192 self-pla
 
 Run command:
 
-\`\`\`powershell
+```powershell
 .\.venv\Scripts\python.exe -u run_cambio_cuda_selfplay.py --output outputs\cuda-match-win-hour-sims4 --bootstrap cambio_az_results\cuda_selfplay_champion.json --bootstrap-heads all --expanded-league --objective match --epochs 100 --time-limit-seconds 3600 --games 192 --arena-games 1536 --simulations 4 --gpu-batch 64 --fit-passes 3 --seed 94365131
-\`\`\`
+```
 
 See [per-epoch arena data](cuda_match_win_hour/epoch_summary.csv), [full manifest](cuda_match_win_hour/manifest.json), [independent holdout games](cuda_match_win_hour/holdout_epoch_0044.csv), and [two-search control](cuda_match_win_hour/two_search_control/manifest.json).
+
