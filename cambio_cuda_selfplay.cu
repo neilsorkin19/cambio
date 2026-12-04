@@ -24,6 +24,7 @@ struct Example {
 static_assert(sizeof(Example) == (InputCount + 3) * sizeof(float), "Example format changed");
 struct Match {
     int winner, invalid, examples;
+    int wide_keep_decisions, wide_keep_actions, wide_keep_evaluations;
 };
 
 __device__ void features(const Round &state, int player, Decision head, const Estimate &est,
@@ -152,6 +153,13 @@ struct DirectAgents {
         features(state, player, head, est, head == KeepDecision ? card : -1, x);
         return predict(id, x, head, false) >= 0.f;
     }
+
+    __device__ int choose_keep_action(Round &state, int player, bool rule, int suggested_slot,
+                                      const Estimate &est, int card, bool pickup) {
+        if (pickup) return suggested_slot;
+        return choose(state, player, KeepDecision, rule, est, card)
+            ? suggested_slot : -1;
+    }
 };
 
 // Keep the public pile and the observer's known slots fixed. Sample other
@@ -234,8 +242,9 @@ __device__ float finish_continuation(Round &state, int observer, DirectAgents &a
 }
 
 __device__ __noinline__ float continuation(const Round &root, int observer, Decision head, int card,
-                                           bool action, DirectAgents agents, uint32_t seed, int horizon,
-                                           int round_index, bool tiebreak, bool match_objective) {
+                                           int action, DirectAgents agents, uint32_t seed, int horizon,
+                                           int round_index, bool tiebreak, bool match_objective,
+                                           bool multi_keep = false, bool pickup = false) {
     Round state = root;
     Result scratch{};
     state.result = &scratch;
@@ -252,8 +261,10 @@ __device__ __noinline__ float continuation(const Round &root, int observer, Deci
             agents.forced = action;
             state.take_turn(observer, agents);
         } else {
-            state.resolve_draw(observer, card, false, state.worst(observer, observer,
-                               state.estimate(observer).mean), action);
+            const bool keep = multi_keep ? action >= 0 : action != 0;
+            const int slot = multi_keep ? action : (keep ? state.worst(observer, observer,
+                               state.estimate(observer).mean) : -1);
+            state.resolve_draw(observer, card, pickup, slot, keep);
         }
         if (!state.after_turn(observer, existing, gpu_net, agents))
             return finish_continuation(state, observer, agents, seed, round_index, tiebreak, match_objective);
@@ -284,6 +295,7 @@ struct SearchAgents {
     uint32_t rng;
     Example *examples;
     bool match_objective = false, tiebreak = false;
+    bool wide_keep = false;
 
     __device__ __noinline__ bool choose(Round &state, int player, Decision head, bool rule,
                                        const Estimate &est, int card) {
@@ -333,11 +345,105 @@ struct SearchAgents {
         const float a = rewards[0] / visits[0], b = rewards[1] / visits[1];
         return a == b ? prior >= .5f : b > a;
     }
+
+    __device__ int choose_keep_action(Round &state, int player, bool rule, int suggested_slot,
+                                      const Estimate &est, int card, bool pickup) {
+        if (pickup && !wide_keep) return suggested_slot;
+        if (player != focal || !budget || !wide_keep) {
+            const bool keep = player == focal
+                ? choose(state, player, KeepDecision, rule, est, card)
+                : direct.choose(state, player, KeepDecision, rule, est, card);
+            return pickup || keep ? suggested_slot : -1;
+        }
+
+        int actions[53], action_count = 0;
+        if (!pickup) actions[action_count++] = -1;  // Decline the deck card.
+        for (Bits slots = state.occ[player]; slots && action_count < 53; slots &= slots - 1)
+            actions[action_count++] = first(slots);
+        if (!action_count) return -1;
+
+        const int simulations = max_i(budget, action_count);
+        float x[InputCount];
+        features(state, player, KeepDecision, est, card, x);
+        float keep_prior = (enabled_heads[direct.seats[player]] & (1 << KeepDecision))
+            ? sigmoid(predict(direct.seats[player], x, KeepDecision, false))
+            : (rule ? .8f : .2f);
+        keep_prior = .05f + .9f * keep_prior;
+
+        float priors[53] = {};
+        float total_weight = 0.f;
+        for (int i = 0; i < action_count; ++i) {
+            if (pickup) priors[i] = actions[i] == suggested_slot ? 2.f : 1.f;
+            else if (actions[i] < 0) priors[i] = 1.f - keep_prior;
+            else priors[i] = keep_prior * (actions[i] == suggested_slot ? 2.f : 1.f);
+            total_weight += priors[i];
+        }
+        for (int i = 0; i < action_count; ++i) {
+            priors[i] /= total_weight;
+        }
+
+        int visits[53] = {};
+        float rewards[53] = {};
+        const uint32_t first_deal = next(rng) | 1u;
+        for (int i = 0; i < simulations; ++i) {
+            int action_index = i < action_count ? i : 0;
+            if (i >= action_count) {
+                float best = -1e30f;
+                const float exploration = 1.2f * sqrtf(float(i));
+                for (int candidate = 0; candidate < action_count; ++candidate) {
+                    const float score = rewards[candidate] / visits[candidate]
+                        + exploration * priors[candidate] / (1 + visits[candidate]);
+                    if (score > best) { best = score; action_index = candidate; }
+                }
+            }
+            const float reward = continuation(state, player, KeepDecision, card,
+                actions[action_index], direct, i < action_count ? first_deal : (next(rng) | 1u),
+                horizon, round_index, tiebreak, match_objective, true, pickup);
+            if (reward < 0.f) {
+                state.result->invalid = 1;
+                return direct.choose_keep_action(state, player, rule, suggested_slot, est, card, pickup);
+            }
+            rewards[action_index] += reward;
+            ++visits[action_index];
+        }
+
+        int selected = 0;
+        int kept = 0;
+        for (int i = 0; i < action_count; ++i) {
+            if (actions[i] >= 0) kept += visits[i];
+            if (visits[i] > visits[selected] ||
+                (visits[i] == visits[selected] && rewards[i] * visits[selected] > rewards[selected] * visits[i]) ||
+                (visits[i] == visits[selected] && rewards[i] * visits[selected] == rewards[selected] * visits[i]
+                 && priors[i] > priors[selected])) selected = i;
+        }
+        ++state.result->wide_keep_decisions;
+        state.result->wide_keep_actions += action_count;
+        state.result->wide_keep_evaluations += simulations;
+
+        if (examples) {
+            const int index = seen < SampleLimit ? seen : int(next(rng) % (seen + 1));
+            ++seen;
+            if (index < SampleLimit) {
+                Example &sample = examples[index];
+                for (int j = 0; j < InputCount; ++j) sample.x[j] = x[j];
+                sample.head = float(KeepDecision);
+                sample.policy = pickup ? 1.f : float(kept) / simulations;
+                sample.outcome = float(round_index);
+            }
+            int draw = int(uniform(rng) * simulations), cumulative = 0;
+            for (int i = 0; i < action_count; ++i) {
+                cumulative += visits[i];
+                if (draw < cumulative) return actions[i];
+            }
+        }
+        return actions[selected];
+    }
 };
 
 __device__ Match match(unsigned index, unsigned seed, int candidate, int lineup,
                        int budget, int horizon, Example *examples, const int *table = nullptr,
-                       bool expanded = false, bool match_objective = false) {
+                       bool expanded = false, bool match_objective = false,
+                       bool wide_keep = false, int reaction_slots = 0) {
     Result result{};
     Round state{};
     state.policy = Rules;
@@ -346,11 +452,13 @@ __device__ Match match(unsigned index, unsigned seed, int candidate, int lineup,
     state.result = &result;
     state.uniform_rules = table != nullptr || expanded;
     state.track_history = match_objective || table != nullptr;
+    state.reaction_slots = reaction_slots;
     const unsigned game_seed = mix(index + seed);
     const int starter = mix(game_seed ^ 0x50cc3u) & 3;
     SearchAgents agents{ {}, state.focal, budget, horizon, 0, 0,
                         mix(game_seed ^ 0x35acd3u) | 1u, examples };
     agents.match_objective = match_objective;
+    agents.wide_keep = wide_keep;
     const int rotation = (index / 8) % 3;
     const int variety = (index / 24) % 6;
     const int study[6][3] = {
@@ -394,7 +502,8 @@ __device__ Match match(unsigned index, unsigned seed, int candidate, int lineup,
             for (int i = 0; i < size; ++i) examples[i].outcome = match_objective
                 ? float(winner == state.focal) : outcomes[int(examples[i].outcome)];
         }
-        return {winner, 0, size};
+        return {winner, 0, size, result.wide_keep_decisions,
+                result.wide_keep_actions, result.wide_keep_evaluations};
     }
     return {-1, 1, 0};
 }

@@ -85,6 +85,9 @@ HD void shuffle(Byte *deck, int n, uint32_t &rng) {
 struct Result {
     int win, score, rounds, calls, fails, open, switches, opportunity, invalid;
     int margin, own_misses, other_misses, deductions;
+    int reaction_windows, reaction_grabs, reaction_ticks, empty_ticks;
+    int late4_grabs, late8_grabs;
+    int wide_keep_decisions, wide_keep_actions, wide_keep_evaluations;
 };
 
 struct Estimate {
@@ -101,6 +104,10 @@ enum Decision { DrawDecision, KeepDecision, CallDecision };
 struct RuleDecisions {
     template <class State>
     HD bool choose(State &, int, Decision, bool rule, const Estimate &, int) { return rule; }
+    template <class State>
+    HD int choose_keep_action(State &, int, bool keep, int slot, const Estimate &, int, bool pickup) {
+        return pickup || keep ? slot : -1;
+    }
 };
 
 struct Round {
@@ -109,6 +116,7 @@ struct Round {
     Bits exposed[4][4];  // Seen at least once, regardless of subsequent forgetting.
     int total[4], n, size, owner, stack, caller, last, turn, starter;
     int focal, policy, hard_memory, lineup;
+    int reaction_slots = 0;
     bool uniform_rules = false;
     bool track_history = false;
     struct PublicRound {
@@ -458,8 +466,9 @@ struct Round {
             caller = -1;
             last = -1;
         }
+        if (result) ++result->reaction_grabs;
     }
-    HD void power(int player, int card) {
+    HD void power(int player, int card, bool defer_queen_match = false) {
         if (!occ[player]) return;
         const int r = rank_id(card);
         if (r <= 9) {
@@ -478,7 +487,7 @@ struct Round {
             peek(player, target.player, target.slot);
             const int shown = hand[target.player][target.slot];
             if (r == 13 && v > value(shown)) swap(player, slot, target.player, target.slot);
-            if (r == 12 && rank_id(shown) == 12) {
+            if (r == 12 && !defer_queen_match && rank_id(shown) == 12) {
                 const Action proposal = nominate(player);
                 if (proposal.player == target.player && proposal.slot == target.slot)
                     grab(player, proposal);
@@ -486,6 +495,41 @@ struct Round {
         }
     }
     HD void resolve(int player, int card) {
+        ++result->reaction_windows;
+        if (reaction_slots > 0) {
+            const bool has_power = card >= 0 && rank_id(card) >= 7 && value(card) != -1;
+            const int power_slot = reaction_slots == 1 ? 0 : 1;
+            for (int slot = 0; slot < reaction_slots; ++slot) {
+                recover_clues();
+                if (has_power && slot == power_slot)
+                    power(player, card, true);
+
+                Action selected;
+                int best_time = 1 << 29;
+                for (int p = 0; p < 4; ++p) {
+                    const Action proposal = nominate(p);
+                    if (proposal.player < 0) continue;
+                    const int reach = p == proposal.player ? 210 : 380;
+                    const int noise = int(next(race_rng) % 113) - 56;
+                    const int arrival = 180 + reach + 12 * (proposal.slot / 2) + noise
+                        - (slot == 0 && p == player ? 120 : 0);
+                    if (arrival < best_time) {
+                        best_time = arrival;
+                        selected = {p, proposal.player * 64 + proposal.slot};
+                    }
+                }
+                ++result->reaction_ticks;
+                if (selected.player < 0) {
+                    ++result->empty_ticks;
+                    continue;
+                }
+                const Action proposal = {selected.slot / 64, selected.slot % 64};
+                if (slot >= 4) ++result->late4_grabs;
+                if (slot >= 8) ++result->late8_grabs;
+                grab(selected.player, proposal);
+            }
+            return;
+        }
         bool pending_power = card >= 0 && rank_id(card) >= 7 && value(card) != -1;
         Action pending[4];
         int due[4] = {}, now = 0;
@@ -511,13 +555,15 @@ struct Round {
             }
             if (next_action < 0) return;
             now = time;
+            ++result->reaction_ticks;
             if (next_action == 4) {
                 pending_power = false;
                 power(player, card);
             } else {
                 const Action a = pending[next_action];
                 pending[next_action] = {};
-                grab(next_action, a);
+                if (next_action < 0) ++result->empty_ticks;
+                else grab(next_action, a);
             }
         }
     }
@@ -589,7 +635,8 @@ struct Round {
                 if (policy != PeekOverFace || player != focal)
                     keep = switch_action(player, KeepOverPeek, normal, true);
             }
-            keep = agent.choose(*this, player, KeepDecision, keep, est, card);
+            slot = agent.choose_keep_action(*this, player, keep, slot, est, card, pickup);
+            keep = slot >= 0;
         }
         resolve_draw(player, card, pickup, slot, keep);
     }
@@ -759,12 +806,13 @@ struct Round {
 };
 
 HD Result game(unsigned index, int policy, unsigned seed, int lineup, const Net &net,
-               int recovery = -1) {
+               int recovery = -1, int reaction_slots = 0) {
     Result result{};
     Round round{};
     round.policy = policy;
     round.recovery = recovery;
     round.lineup = lineup;
+    round.reaction_slots = reaction_slots;
     round.focal = (index >> 1) & 3;
     round.hard_memory = index & 1 ? 3 : 1;
     round.result = &result;
@@ -797,9 +845,10 @@ HD Result game(unsigned index, int policy, unsigned seed, int lineup, const Net 
     return result;
 }
 
-__global__ void games(Result *output, unsigned start, unsigned n, int policy, unsigned seed, int lineup) {
+__global__ void games(Result *output, unsigned start, unsigned n, int policy, unsigned seed,
+                      int lineup, int reaction_slots = 0) {
     const unsigned i = blockIdx.x * blockDim.x + threadIdx.x;
-    if (i < n) output[i] = game(start + i, policy, seed, lineup, gpu_net);
+    if (i < n) output[i] = game(start + i, policy, seed, lineup, gpu_net, -1, reaction_slots);
 }
 
 void check(cudaError_t error) {
@@ -829,14 +878,15 @@ struct Stats {
 
 #ifndef CAMBIO_CUDA_LIBRARY
 int main(int argc, char **argv) {
-    if (argc != 5 && argc != 6) {
-        std::fprintf(stderr, "usage: cambio_cuda_study fixtures seed weights.bin results.csv [lineup: 0 or 1]\n");
+    if (argc < 5 || argc > 7) {
+        std::fprintf(stderr, "usage: cambio_cuda_study fixtures seed weights.bin results.csv [lineup: 0 or 1] [reaction-slots: 0 for legacy]\n");
         return 1;
     }
     const unsigned n = std::strtoul(argv[1], nullptr, 10);
     const unsigned seed = std::strtoul(argv[2], nullptr, 10);
     const int lineup = argc == 6 ? std::atoi(argv[5]) : 0;
-    if (!n || n % 8 || lineup < 0 || lineup > 1) return 1;
+    const int reaction_slots = argc == 7 ? std::atoi(argv[6]) : 0;
+    if (!n || n % 8 || lineup < 0 || lineup > 1 || reaction_slots < 0 || reaction_slots > 64) return 1;
     Net net;
     FILE *weights = std::fopen(argv[3], "rb");
     if (!weights || std::fread(&net, sizeof(net), 1, weights) != 1) {
@@ -860,7 +910,7 @@ int main(int argc, char **argv) {
         auto &rows = policy == Rules ? baseline : actual;
         for (unsigned offset = 0; offset < n; offset += 8192) {
             const unsigned batch = std::min(8192u, n - offset);
-            games<<<(batch + 63) / 64, 64>>>(device, offset, batch, policy, seed, lineup);
+            games<<<(batch + 63) / 64, 64>>>(device, offset, batch, policy, seed, lineup, reaction_slots);
             check(cudaGetLastError());
             check(cudaMemcpy(rows.data() + offset, device, batch * sizeof(Result), cudaMemcpyDeviceToHost));
         }
@@ -872,7 +922,7 @@ int main(int argc, char **argv) {
                 return 2;
             }
             if (i < 384) {
-                const Result cpu = game(i, policy, seed, lineup, net);
+                const Result cpu = game(i, policy, seed, lineup, net, -1, reaction_slots);
                 if (std::memcmp(&cpu, &row, sizeof(Result))) {
                     std::fprintf(stderr, "%s differs between CPU and CUDA on fixture %u\n", names[policy], i);
                     return 2;

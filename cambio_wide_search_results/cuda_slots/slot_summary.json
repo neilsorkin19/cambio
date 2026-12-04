@@ -1,0 +1,238 @@
+{
+  "fixtures_per_policy": 16384,
+  "policies": [
+    "rules",
+    "tight-call",
+    "loose-call",
+    "rush-lead",
+    "protect-finish",
+    "peek-over-face",
+    "keep-over-peek",
+    "pass-late-match",
+    "grab-late-match",
+    "red-early",
+    "red-after-call",
+    "learned-call"
+  ],
+  "slot_counts": [
+    0,
+    1,
+    2,
+    4,
+    8,
+    16
+  ],
+  "cuda_match_policy_comparisons": [
+    {
+      "policy": "rules",
+      "from_slots": 0,
+      "to_slots": 1,
+      "win_rate_delta": 0.00146484375,
+      "win_delta_ci_95": [
+        -0.00531005859375,
+        0.008241271972656256
+      ],
+      "mean_score_delta": 0.36163330078125,
+      "score_ci_95": [
+        0.11781855900100832,
+        0.6054480425614917
+      ],
+      "same_winner_score_margin_rounds_call": 0.06097412109375,
+      "same_win": 0.801025390625
+    },
+    {
+      "policy": "learned-call",
+      "from_slots": 0,
+      "to_slots": 1,
+      "win_rate_delta": 0.00244140625,
+      "win_delta_ci_95": [
+        -0.004638671875,
+        0.00958251953125
+      ],
+      "mean_score_delta": 0.3038330078125,
+      "score_ci_95": [
+        0.05840619655836865,
+        0.5492598190666313
+      ],
+      "same_winner_score_margin_rounds_call": 0.06317138671875,
+      "same_win": 0.7911376953125
+    },
+    {
+      "policy": "rules",
+      "from_slots": 0,
+      "to_slots": 2,
+      "win_rate_delta": 0.00140380859375,
+      "win_delta_ci_95": [
+        -0.00439453125,
+        0.00732421875
+      ],
+      "mean_score_delta": -0.2421875,
+      "score_ci_95": [
+        -0.4457442208071912,
+        -0.03863077919280877
+      ],
+      "same_winner_score_margin_rounds_call": 0.20953369140625,
+      "same_win": 0.84771728515625
+    },
+    {
+      "policy": "learned-call",
+      "from_slots": 0,
+      "to_slots": 2,
+      "win_rate_delta": -0.0018310546875,
+      "win_delta_ci_95": [
+        -0.00799560546875,
+        0.0040283203125
+      ],
+      "mean_score_delta": -0.2000732421875,
+      "score_ci_95": [
+        -0.41258976942022296,
+        0.012443285045222935
+      ],
+      "same_winner_score_margin_rounds_call": 0.2110595703125,
+      "same_win": 0.83935546875
+    },
+    {
+      "policy": "rules",
+      "from_slots": 0,
+      "to_slots": 4,
+      "win_rate_delta": 0.00164794921875,
+      "win_delta_ci_95": [
+        -0.0042724609375,
+        0.0076904296875
+      ],
+      "mean_score_delta": -0.25494384765625,
+      "score_ci_95": [
+        -0.4562908116536405,
+        -0.05359688365885951
+      ],
+      "same_winner_score_margin_rounds_call": 0.2230224609375,
+      "same_win": 0.84979248046875
+    },
+    {
+      "policy": "learned-call",
+      "from_slots": 0,
+      "to_slots": 4,
+      "win_rate_delta": -0.00213623046875,
+      "win_delta_ci_95": [
+        -0.00823974609375,
+        0.00372314453125
+      ],
+      "mean_score_delta": -0.23046875,
+      "score_ci_95": [
+        -0.440690548571514,
+        -0.020246951428485982
+      ],
+      "same_winner_score_margin_rounds_call": 0.22491455078125,
+      "same_win": 0.84173583984375
+    },
+    {
+      "policy": "rules",
+      "from_slots": 0,
+      "to_slots": 8,
+      "win_rate_delta": 0.00164794921875,
+      "win_delta_ci_95": [
+        -0.00445556640625,
+        0.0074462890625
+      ],
+      "mean_score_delta": -0.25494384765625,
+      "score_ci_95": [
+        -0.4562908116536405,
+        -0.05359688365885951
+      ],
+      "same_winner_score_margin_rounds_call": 0.2230224609375,
+      "same_win": 0.84979248046875
+    },
+    {
+      "policy": "learned-call",
+      "from_slots": 0,
+      "to_slots": 8,
+      "win_rate_delta": -0.00213623046875,
+      "win_delta_ci_95": [
+        -0.0081787109375,
+        0.00384521484375
+      ],
+      "mean_score_delta": -0.23046875,
+      "score_ci_95": [
+        -0.440690548571514,
+        -0.020246951428485982
+      ],
+      "same_winner_score_margin_rounds_call": 0.22491455078125,
+      "same_win": 0.84173583984375
+    },
+    {
+      "policy": "rules",
+      "from_slots": 0,
+      "to_slots": 16,
+      "win_rate_delta": 0.00164794921875,
+      "win_delta_ci_95": [
+        -0.0041519165039062495,
+        0.0076904296875
+      ],
+      "mean_score_delta": -0.25494384765625,
+      "score_ci_95": [
+        -0.4562908116536405,
+        -0.05359688365885951
+      ],
+      "same_winner_score_margin_rounds_call": 0.2230224609375,
+      "same_win": 0.84979248046875
+    },
+    {
+      "policy": "learned-call",
+      "from_slots": 0,
+      "to_slots": 16,
+      "win_rate_delta": -0.00213623046875,
+      "win_delta_ci_95": [
+        -0.00823974609375,
+        0.00384521484375
+      ],
+      "mean_score_delta": -0.23046875,
+      "score_ci_95": [
+        -0.440690548571514,
+        -0.020246951428485982
+      ],
+      "same_winner_score_margin_rounds_call": 0.22491455078125,
+      "same_win": 0.84173583984375
+    }
+  ],
+  "saturation_checks": [
+    {
+      "from_slots": 4,
+      "to_slots": 8,
+      "policy_fixture_pairs": 196608,
+      "fields": {
+        "win": 0,
+        "score": 0,
+        "margin": 0,
+        "rounds": 0,
+        "calls": 0,
+        "failed_calls": 0,
+        "reaction_grabs": 0
+      },
+      "extra_grabs_4plus": 0,
+      "extra_grabs_8plus": 0,
+      "empty_slots_per_window_at_high": 7.716191353698063
+    },
+    {
+      "from_slots": 8,
+      "to_slots": 16,
+      "policy_fixture_pairs": 196608,
+      "fields": {
+        "win": 0,
+        "score": 0,
+        "margin": 0,
+        "rounds": 0,
+        "calls": 0,
+        "failed_calls": 0,
+        "reaction_grabs": 0
+      },
+      "extra_grabs_4plus": 0,
+      "extra_grabs_8plus": 0,
+      "empty_slots_per_window_at_high": 15.716191353698063
+    }
+  ],
+  "notes": [
+    "Win intervals resample paired fixture differences; score intervals use paired normal standard errors.",
+    "The legacy zero-slot setting runs the simulator's event-driven reaction loop.",
+    "Fixed-window outcomes use learned-call weights and twelve focal tactics; non-focal seats follow the CUDA study's fixed rule lineup."
+  ]
+}

@@ -1,0 +1,93 @@
+{
+  "fixtures": 512,
+  "reaction_slots": 4,
+  "binary": {
+    "wins": 79,
+    "rate": 0.154296875
+  },
+  "all_slot_search": {
+    "wins": 62,
+    "rate": 0.12109375
+  },
+  "paired": {
+    "gains": 46,
+    "losses": 63,
+    "win_rate_delta": -0.033203125,
+    "bootstrap_95": [
+      -0.07421875,
+      0.005859375
+    ]
+  },
+  "average_per_match": {
+    "wide_decisions": 27.27734375,
+    "candidate_actions": 4.196477158814263,
+    "full_match_evaluations": 8.0
+  },
+  "by_seat_and_memory": [
+    {
+      "seat": 0,
+      "forgetting": 0,
+      "fixtures": 64,
+      "binary_wins": 10,
+      "wide_wins": 11,
+      "paired_delta": 0.015625
+    },
+    {
+      "seat": 1,
+      "forgetting": 0,
+      "fixtures": 64,
+      "binary_wins": 10,
+      "wide_wins": 8,
+      "paired_delta": -0.03125
+    },
+    {
+      "seat": 2,
+      "forgetting": 0,
+      "fixtures": 64,
+      "binary_wins": 10,
+      "wide_wins": 11,
+      "paired_delta": 0.015625
+    },
+    {
+      "seat": 3,
+      "forgetting": 0,
+      "fixtures": 64,
+      "binary_wins": 14,
+      "wide_wins": 5,
+      "paired_delta": -0.140625
+    },
+    {
+      "seat": 0,
+      "forgetting": 1,
+      "fixtures": 64,
+      "binary_wins": 6,
+      "wide_wins": 10,
+      "paired_delta": 0.0625
+    },
+    {
+      "seat": 1,
+      "forgetting": 1,
+      "fixtures": 64,
+      "binary_wins": 12,
+      "wide_wins": 5,
+      "paired_delta": -0.109375
+    },
+    {
+      "seat": 2,
+      "forgetting": 1,
+      "fixtures": 64,
+      "binary_wins": 11,
+      "wide_wins": 4,
+      "paired_delta": -0.109375
+    },
+    {
+      "seat": 3,
+      "forgetting": 1,
+      "fixtures": 64,
+      "binary_wins": 6,
+      "wide_wins": 8,
+      "paired_delta": 0.03125
+    }
+  ],
+  "method": "paired percentile bootstrap over fixtures; all-slot PUCT uses eight full-match evaluations per decision or one per legal option when the menu is larger"
+}

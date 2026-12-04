@@ -93,6 +93,8 @@ python run_cambio_wide_search.py --output work/wide-pilot --games 24 --workers 8
 
 Each setting plays all 24 fixtures against the same three opponents and uses both memory profiles. The runner records match wins, timing, options evaluated, and attempted reactions. Use `--conditions` to select specific policies and `--rule-only --slot-counts 0,2,4` to compare timing with the original engine. See the [pilot results](cambio_wide_search_results/findings.md) for the measured costs and match outcomes.
 
+The CUDA follow-up compares 0, 1, 2, 4, 8, and 16 slots on matched complete matches, then tests a full-match search that treats each replacement slot as its own candidate. Results and reproduction steps are in [the CUDA findings report](cambio_wide_search_results/cuda_slots/findings.md). Build `cambio_cuda_slots.cu` and `cambio_cuda_wide_search.cu` from a Visual Studio x64 developer prompt with `nvcc`; the first reproduces the slot sweep and the second accepts a packed checkpoint written with `run_cambio_cuda_selfplay.save_weights()`.
+
 ## Public knowledge and missed matches
 
 The `opening_aware` policy breaks equal-value swap ties toward cards their owners have not seen. The `pass_only` policy uses a different clue: after a clean single-card match window closes without a match, it lowers the weight of that rank for cards their owners had seen. The rank remains possible because players can forget or choose to pass. `pass_aware` combines both signals.
