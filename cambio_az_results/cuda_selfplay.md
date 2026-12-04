@@ -13,7 +13,7 @@ Each lineup used 24,576 new paired deals. The hybrid table seated three copies o
 | Three starting hybrids | 6,204 (25.24%) | 6,728 (27.38%) | +2.13 pp (95% CI +1.49 to +2.77) |
 | Mixed table | 6,655 (27.08%) | 6,737 (27.41%) | +0.33 pp (95% CI −0.31 to +0.98) |
 
-Four-continuation search during evaluation reduced the trained agent's match win rate on the same 1,536 deals per lineup. It went from 389 to 139 wins on the hybrid table and from 451 to 140 wins on the mixed table. The default arena therefore uses the trained policy directly. The search trains the network using round outcomes, while the arena measures the sole winner of a full match.
+Search during play reduced the trained agent's match win rate at both budgets tested. With four continuations, wins fell from 389 to 139 on the hybrid table and from 451 to 140 on the mixed table across 1,536 deals per lineup. With 16 continuations on a 768-deal subset per lineup, the declines were smaller, at −5.21 percentage points (95% CI −8.82 to −1.60) and −10.16 points (−13.89 to −6.42). The default arena uses the trained policy directly. The search trains the network using round outcomes, while the arena measures the sole winner of a full match.
 
 ## Reproduce the pilot
 
