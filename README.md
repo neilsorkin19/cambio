@@ -79,6 +79,20 @@ See the [one-hour continuation](cambio_az_results/cuda_selfplay_hour.md) for the
 
 See the [match-win training hour](cambio_az_results/cuda_match_win_hour.md) for a full-match self-play run using cumulative scores and bounded public history, its paired arena results, and an independent checkpoint holdout.
 
+## Wider decisions and timed reactions
+
+The experimental Python tournament compares wider action search with a smaller search and a rules policy on the same deals. Fixed reaction slots give each eligible player a choice to pass or attempt a grab. At most one grab resolves per slot. The next slot starts from the updated table, so a player can pass, see a play or power resolve, and react later. The next draw starts after the window closes.
+
+An attempt can target an occupied card whose rank the player knows is wrong. Such an attempt uses the normal wrong-grab rule, including a face-down deck penalty when a card is available. Players only see their own observations during search. The simulator samples hidden cards and compares candidate actions across the same sampled worlds.
+
+Run the paired pilot on eight CPU workers:
+
+```powershell
+python run_cambio_wide_search.py --output work/wide-pilot --games 24 --workers 8 --slot-counts 2,4 --budget 20 --seed 20261205
+```
+
+Each setting plays all 24 fixtures against the same three opponents and uses both memory profiles. The runner records match wins, timing, options evaluated, and attempted reactions. Use `--conditions` to select specific policies and `--rule-only --slot-counts 0,2,4` to compare timing with the original engine. See the [pilot results](cambio_wide_search_results/findings.md) for the measured costs and match outcomes.
+
 ## Public knowledge and missed matches
 
 The `opening_aware` policy breaks equal-value swap ties toward cards their owners have not seen. The `pass_only` policy uses a different clue: after a clean single-card match window closes without a match, it lowers the weight of that rank for cards their owners had seen. The rank remains possible because players can forget or choose to pass. `pass_aware` combines both signals.

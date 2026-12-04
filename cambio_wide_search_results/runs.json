@@ -1,0 +1,130 @@
+{
+  "timing_control": {
+    "config": {
+      "games": 128,
+      "seed": 20261205,
+      "conditions": [
+        "rules"
+      ],
+      "slot_counts": [
+        0,
+        2,
+        4
+      ],
+      "budget": 32,
+      "workers": 4,
+      "batch": 48,
+      "tables": [
+        "physical",
+        "forgetful"
+      ],
+      "opponents": [
+        "evolved",
+        "repeat_evolved",
+        "cautious"
+      ],
+      "rule_only": true,
+      "intentional_wrong": true
+    },
+    "status": "complete",
+    "game_rows": 384,
+    "interval": "fixture bootstrap percentile 95%"
+  },
+  "pilot": {
+    "config": {
+      "games": 24,
+      "seed": 20261205,
+      "conditions": [
+        "rules",
+        "narrow",
+        "slots",
+        "wide",
+        "wide-no-wrong"
+      ],
+      "slot_counts": [
+        2,
+        4
+      ],
+      "budget": 20,
+      "workers": 8,
+      "batch": 16,
+      "tables": [
+        "physical",
+        "forgetful"
+      ],
+      "opponents": [
+        "evolved",
+        "repeat_evolved",
+        "cautious"
+      ],
+      "rule_only": false,
+      "intentional_wrong": true
+    },
+    "status": "complete",
+    "game_rows": 240,
+    "interval": "fixture bootstrap percentile 95%"
+  },
+  "grab_diagnostics": {
+    "config": {
+      "games": 8,
+      "seed": 20261206,
+      "conditions": [
+        "rules",
+        "wide",
+        "wide-no-wrong"
+      ],
+      "slot_counts": [
+        2,
+        4
+      ],
+      "budget": 20,
+      "workers": 8,
+      "batch": 16,
+      "tables": [
+        "physical",
+        "forgetful"
+      ],
+      "opponents": [
+        "evolved",
+        "repeat_evolved",
+        "cautious"
+      ],
+      "rule_only": false,
+      "intentional_wrong": true
+    },
+    "status": "complete",
+    "game_rows": 48,
+    "interval": "fixture bootstrap percentile 95%"
+  },
+  "known_match_control": {
+    "config": {
+      "games": 24,
+      "seed": 20261205,
+      "conditions": [
+        "rules",
+        "wide-known-only"
+      ],
+      "slot_counts": [
+        2,
+        4
+      ],
+      "budget": 20,
+      "workers": 8,
+      "batch": 16,
+      "tables": [
+        "physical",
+        "forgetful"
+      ],
+      "opponents": [
+        "evolved",
+        "repeat_evolved",
+        "cautious"
+      ],
+      "rule_only": false,
+      "intentional_wrong": true
+    },
+    "status": "complete",
+    "game_rows": 96,
+    "interval": "fixture bootstrap percentile 95%"
+  }
+}
