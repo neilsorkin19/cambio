@@ -1,0 +1,374 @@
+{
+  "config": {
+    "seed": 83365131,
+    "games": 192,
+    "arena_games": 1536,
+    "simulations": 2,
+    "arena_simulations": 0,
+    "horizon": 10,
+    "fit_passes": 3,
+    "learning_rate": 0.001,
+    "replay_epochs": 6,
+    "replay_samples": 262144,
+    "train_heads": "all",
+    "league_tolerance": 0.01,
+    "bootstrap_crc": 1214825179,
+    "bootstrap_heads": "all",
+    "expanded_league": true,
+    "objective": "match"
+  },
+  "champion": "model_0000.json",
+  "archive": "model_0000.json",
+  "epochs": [
+    {
+      "epoch": 1,
+      "fixture_epoch": 1,
+      "checkpoint": "model_0001.json",
+      "replay": "selfplay_0001.npz",
+      "arena_file": "arena_0001.csv",
+      "promoted": false,
+      "train_games": 192,
+      "decisions": 4152,
+      "train_seconds": 19.301,
+      "fit_seconds": 1.787,
+      "arena_seconds": 7.334,
+      "training": {
+        "samples": 4152,
+        "policy_loss": 0.8609966039657593,
+        "value_loss": 0.08610916882753372
+      },
+      "arena": {
+        "champion table": {
+          "games_per_agent": 1536,
+          "challenger_wins": 358,
+          "champion_wins": 375,
+          "difference": -0.011067708333333334,
+          "lower_95_one_sided": -0.02895611740578974
+        },
+        "mixed league": {
+          "games_per_agent": 1536,
+          "challenger_wins": 389,
+          "champion_wins": 442,
+          "difference": -0.034505208333333336,
+          "lower_95_one_sided": -0.05508922027920207
+        }
+      },
+      "anchor_arena": null
+    },
+    {
+      "epoch": 2,
+      "fixture_epoch": 2,
+      "checkpoint": "model_0002.json",
+      "replay": "selfplay_0002.npz",
+      "arena_file": "arena_0002.csv",
+      "promoted": false,
+      "train_games": 192,
+      "decisions": 4067,
+      "train_seconds": 19.851,
+      "fit_seconds": 0.046,
+      "arena_seconds": 6.705,
+      "training": {
+        "samples": 8219,
+        "policy_loss": 0.8147715330123901,
+        "value_loss": 0.0671716034412384
+      },
+      "arena": {
+        "champion table": {
+          "games_per_agent": 1536,
+          "challenger_wins": 341,
+          "champion_wins": 399,
+          "difference": -0.037760416666666664,
+          "lower_95_one_sided": -0.0555522633155721
+        },
+        "mixed league": {
+          "games_per_agent": 1536,
+          "challenger_wins": 385,
+          "champion_wins": 445,
+          "difference": -0.0390625,
+          "lower_95_one_sided": -0.058156407172654495
+        }
+      },
+      "anchor_arena": null
+    },
+    {
+      "epoch": 3,
+      "fixture_epoch": 3,
+      "checkpoint": "model_0003.json",
+      "replay": "selfplay_0003.npz",
+      "arena_file": "arena_0003.csv",
+      "promoted": false,
+      "train_games": 192,
+      "decisions": 4032,
+      "train_seconds": 20.097,
+      "fit_seconds": 0.058,
+      "arena_seconds": 5.785,
+      "training": {
+        "samples": 12251,
+        "policy_loss": 0.7817062139511108,
+        "value_loss": 0.06265530735254288
+      },
+      "arena": {
+        "champion table": {
+          "games_per_agent": 1536,
+          "challenger_wins": 237,
+          "champion_wins": 387,
+          "difference": -0.09765625,
+          "lower_95_one_sided": -0.11680104089522131
+        },
+        "mixed league": {
+          "games_per_agent": 1536,
+          "challenger_wins": 240,
+          "champion_wins": 454,
+          "difference": -0.13932291666666666,
+          "lower_95_one_sided": -0.16102022880063802
+        }
+      },
+      "anchor_arena": null
+    },
+    {
+      "epoch": 4,
+      "fixture_epoch": 4,
+      "checkpoint": "model_0004.json",
+      "replay": "selfplay_0004.npz",
+      "arena_file": "arena_0004.csv",
+      "promoted": false,
+      "train_games": 192,
+      "decisions": 4029,
+      "train_seconds": 19.613,
+      "fit_seconds": 0.075,
+      "arena_seconds": 4.72,
+      "training": {
+        "samples": 16280,
+        "policy_loss": 0.753682017326355,
+        "value_loss": 0.05966085195541382
+      },
+      "arena": {
+        "champion table": {
+          "games_per_agent": 1536,
+          "challenger_wins": 135,
+          "champion_wins": 369,
+          "difference": -0.15234375,
+          "lower_95_one_sided": -0.17145854291823648
+        },
+        "mixed league": {
+          "games_per_agent": 1536,
+          "challenger_wins": 118,
+          "champion_wins": 425,
+          "difference": -0.19986979166666666,
+          "lower_95_one_sided": -0.2201297772423699
+        }
+      },
+      "anchor_arena": null
+    },
+    {
+      "epoch": 5,
+      "fixture_epoch": 5,
+      "checkpoint": "model_0005.json",
+      "replay": "selfplay_0005.npz",
+      "arena_file": "arena_0005.csv",
+      "promoted": false,
+      "train_games": 192,
+      "decisions": 3932,
+      "train_seconds": 18.716,
+      "fit_seconds": 0.091,
+      "arena_seconds": 4.259,
+      "training": {
+        "samples": 20212,
+        "policy_loss": 0.7414025068283081,
+        "value_loss": 0.05796866863965988
+      },
+      "arena": {
+        "champion table": {
+          "games_per_agent": 1536,
+          "challenger_wins": 79,
+          "champion_wins": 387,
+          "difference": -0.20052083333333334,
+          "lower_95_one_sided": -0.21987098758600862
+        },
+        "mixed league": {
+          "games_per_agent": 1536,
+          "challenger_wins": 68,
+          "champion_wins": 424,
+          "difference": -0.23177083333333334,
+          "lower_95_one_sided": -0.2518558563604082
+        }
+      },
+      "anchor_arena": null
+    },
+    {
+      "epoch": 6,
+      "fixture_epoch": 6,
+      "checkpoint": "model_0006.json",
+      "replay": "selfplay_0006.npz",
+      "arena_file": "arena_0006.csv",
+      "promoted": false,
+      "train_games": 192,
+      "decisions": 4057,
+      "train_seconds": 20.656,
+      "fit_seconds": 0.105,
+      "arena_seconds": 4.312,
+      "training": {
+        "samples": 24269,
+        "policy_loss": 0.7318444848060608,
+        "value_loss": 0.056544624269008636
+      },
+      "arena": {
+        "champion table": {
+          "games_per_agent": 1536,
+          "challenger_wins": 66,
+          "champion_wins": 388,
+          "difference": -0.20963541666666666,
+          "lower_95_one_sided": -0.2289338348243007
+        },
+        "mixed league": {
+          "games_per_agent": 1536,
+          "challenger_wins": 63,
+          "champion_wins": 424,
+          "difference": -0.23502604166666666,
+          "lower_95_one_sided": -0.2550155814915035
+        }
+      },
+      "anchor_arena": null
+    },
+    {
+      "epoch": 7,
+      "fixture_epoch": 7,
+      "checkpoint": "model_0007.json",
+      "replay": "selfplay_0007.npz",
+      "arena_file": "arena_0007.csv",
+      "promoted": false,
+      "train_games": 192,
+      "decisions": 3941,
+      "train_seconds": 19.384,
+      "fit_seconds": 0.11,
+      "arena_seconds": 4.436,
+      "training": {
+        "samples": 24058,
+        "policy_loss": 0.7322324514389038,
+        "value_loss": 0.0673193484544754
+      },
+      "arena": {
+        "champion table": {
+          "games_per_agent": 1536,
+          "challenger_wins": 61,
+          "champion_wins": 385,
+          "difference": -0.2109375,
+          "lower_95_one_sided": -0.2300314071726545
+        },
+        "mixed league": {
+          "games_per_agent": 1536,
+          "challenger_wins": 79,
+          "champion_wins": 413,
+          "difference": -0.21744791666666666,
+          "lower_95_one_sided": -0.23741495981933003
+        }
+      },
+      "anchor_arena": null
+    },
+    {
+      "epoch": 8,
+      "fixture_epoch": 8,
+      "checkpoint": "model_0008.json",
+      "replay": "selfplay_0008.npz",
+      "arena_file": "arena_0008.csv",
+      "promoted": false,
+      "train_games": 192,
+      "decisions": 3937,
+      "train_seconds": 17.902,
+      "fit_seconds": 0.105,
+      "arena_seconds": 4.398,
+      "training": {
+        "samples": 23928,
+        "policy_loss": 0.7320913076400757,
+        "value_loss": 0.07987084239721298
+      },
+      "arena": {
+        "champion table": {
+          "games_per_agent": 1536,
+          "challenger_wins": 66,
+          "champion_wins": 382,
+          "difference": -0.20572916666666666,
+          "lower_95_one_sided": -0.22474275998334722
+        },
+        "mixed league": {
+          "games_per_agent": 1536,
+          "challenger_wins": 66,
+          "champion_wins": 436,
+          "difference": -0.24088541666666666,
+          "lower_95_one_sided": -0.2608380845886008
+        }
+      },
+      "anchor_arena": null
+    },
+    {
+      "epoch": 9,
+      "fixture_epoch": 9,
+      "checkpoint": "model_0009.json",
+      "replay": "selfplay_0009.npz",
+      "arena_file": "arena_0009.csv",
+      "promoted": false,
+      "train_games": 192,
+      "decisions": 3972,
+      "train_seconds": 20.079,
+      "fit_seconds": 0.105,
+      "arena_seconds": 4.389,
+      "training": {
+        "samples": 23868,
+        "policy_loss": 0.7300876379013062,
+        "value_loss": 0.07698115706443787
+      },
+      "arena": {
+        "champion table": {
+          "games_per_agent": 1536,
+          "challenger_wins": 63,
+          "champion_wins": 382,
+          "difference": -0.20768229166666666,
+          "lower_95_one_sided": -0.2268090230091825
+        },
+        "mixed league": {
+          "games_per_agent": 1536,
+          "challenger_wins": 63,
+          "champion_wins": 440,
+          "difference": -0.24544270833333334,
+          "lower_95_one_sided": -0.26555566938530967
+        }
+      },
+      "anchor_arena": null
+    },
+    {
+      "epoch": 10,
+      "fixture_epoch": 10,
+      "checkpoint": "model_0010.json",
+      "replay": "selfplay_0010.npz",
+      "arena_file": "arena_0010.csv",
+      "promoted": false,
+      "train_games": 192,
+      "decisions": 3903,
+      "train_seconds": 18.767,
+      "fit_seconds": 0.107,
+      "arena_seconds": 4.282,
+      "training": {
+        "samples": 23742,
+        "policy_loss": 0.7291189432144165,
+        "value_loss": 0.08741754293441772
+      },
+      "arena": {
+        "champion table": {
+          "games_per_agent": 1536,
+          "challenger_wins": 66,
+          "champion_wins": 373,
+          "difference": -0.19986979166666666,
+          "lower_95_one_sided": -0.21902322559298049
+        },
+        "mixed league": {
+          "games_per_agent": 1536,
+          "challenger_wins": 69,
+          "champion_wins": 447,
+          "difference": -0.24609375,
+          "lower_95_one_sided": -0.2665043323575636
+        }
+      },
+      "anchor_arena": null
+    }
+  ]
+}

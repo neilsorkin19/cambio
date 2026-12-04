@@ -242,9 +242,11 @@ def parse_args():
         parser.error("Use a fixture skip from 0 to 1,023 and a positive finite time limit")
     if any(g % 24 or not 24 <= g <= FIXTURE_BLOCK for g in (args.games, args.arena_games)):
         parser.error("Both game counts must be positive multiples of 24, at most 1,048,576")
-    if (args.simulations < 2 or args.arena_simulations < 0 or args.arena_simulations == 1
+    # The first two visits deliberately try both actions once; a budget of two
+    # therefore gives every training decision the same 50/50 policy target.
+    if (args.simulations < 3 or args.arena_simulations < 0 or args.arena_simulations == 1
             or not 1 <= args.horizon <= 400 or not 32 <= args.gpu_batch <= 4096):
-        parser.error("Use >=2 search simulations (or 0 in arena), horizon 1–400, batch 32–4,096")
+        parser.error("Use >=3 search simulations (or 0 in arena), horizon 1–400, batch 32–4,096")
     if not (args.fit_passes >= 1 and args.replay_samples >= args.replay_epochs >= 1
             and 0 < args.learning_rate <= 1 and 0 <= args.league_tolerance <= 1):
         parser.error("Check fit passes, learning rate, replay window, and league tolerance")

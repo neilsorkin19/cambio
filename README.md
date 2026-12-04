@@ -77,6 +77,8 @@ The league keeps the policies fixed and evaluates the trained checkpoint in two-
 
 See the [one-hour continuation](cambio_az_results/cuda_selfplay_hour.md) for the full comparison across training settings and opponents.
 
+See the [match-win training hour](cambio_az_results/cuda_match_win_hour.md) for a full-match self-play run using cumulative scores and bounded public history, its paired arena results, and an independent checkpoint holdout.
+
 ## Public knowledge and missed matches
 
 The `opening_aware` policy breaks equal-value swap ties toward cards their owners have not seen. The `pass_only` policy uses a different clue: after a clean single-card match window closes without a match, it lowers the weight of that rank for cards their owners had seen. The rank remains possible because players can forget or choose to pass. `pass_aware` combines both signals.
